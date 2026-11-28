@@ -2,14 +2,27 @@
 Website for Osu_News, weekly osu! news on YouTube, TikTok and Instagram.
 
 ## Add a news item
-Edit `news.json` on GitHub (pencil icon). Add an object at the top of the list, with a comma after it:
+1. Create `news/newsN.json` (one file per news):
 ```json
-{ "date": "2026-12-05", "title": "Title", "text": "Short text", "link": "https://optional-link" },
+{ "date": "2026-12-05", "title": "Title", "text": "Short text", "link": "https://optional-link" }
 ```
+2. Add its name to `news/index.json`: `["news1.json","news2.json","news4.json"]`
+
 ## Add an article
-Edit `articles.json`. `id` must be unique, lowercase, with dashes. In `body`, use `\n\n` between paragraphs and start a title with `## `.
-```json
-{ "id": "my-article", "date": "2026-12-05", "title": "Title", "summary": "Short summary", "body": "Paragraph 1.\n\n## Title\n\nParagraph 2." },
+1. Create `articles/my-article.md` starting with this header, then write with Markdown:
 ```
-Commit the change and the site updates in 1 to 2 minutes.
+---
+title: My title
+date: 2026-12-05
+summary: Short summary for the list
+tags: update, tournament
+cover: images/my-cover.png
+---
+Your text here...
+```
+2. Add `"my-article.md"` to `articles/index.json`. Put images in `images/`.
+See `articles/test-article.md` for every supported format
+(titles, lists, quotes, images, tables, code, YouTube video).
+
+If something does not show, press F12 > Console: it names the file that is broken.
 Links (Discord, YouTube...) are in `site.js`.
