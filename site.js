@@ -15,7 +15,7 @@ document.querySelector("header").innerHTML = `
   <a class="logo" href="index.html"><span class="dot"></span>Osu_News</a>
   <button class="burger" aria-label="Menu" aria-expanded="false">Menu</button>
   <nav>${PAGES.map(([h,t])=>`<a href="${h}" ${h.startsWith(page)?'aria-current="page"':''}>${t}</a>`).join("")}
-  <a class="btn small" href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a></nav>`;
+  <button class="theme" aria-label="Toggle light/dark theme">◐</button><a class="btn small" href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a></nav>`;
 document.querySelector("footer").innerHTML = `
   <p><strong>Osu_News</strong>: osu! news, every week. Fan channel, not affiliated with ppy / osu!.</p>
   <p><a href="${CONFIG.youtube}" target="_blank" rel="noopener">YouTube</a>
@@ -84,7 +84,7 @@ function md(src) {
     let m;
     if (!l.trim()) { i++; continue; }
     if (l.startsWith("```")) { i++; const c = []; while (i < L.length && !L[i].startsWith("```")) c.push(L[i++]); i++; out.push(`<pre><code>${esc(c.join("\n"))}</code></pre>`); }
-    else if ((m = l.match(/^(#{2,3}) (.+)/))) { out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); i++; }
+    else if ((m = l.match(/^(#{2,3}) (.+)/))) { out.push(`<h${m[1].length} id="s${out.length}">${inline(m[2])}</h${m[1].length}>`); i++; }
     else if (/^---+$/.test(l.trim())) { out.push("<hr>"); i++; }
     else if ((m = l.match(/^youtube:\s*([\w-]{11})\s*$/))) { out.push(`<div class="video"><iframe src="https://www.youtube.com/embed/${m[1]}" title="YouTube video" loading="lazy" allowfullscreen></iframe></div>`); i++; }
     else if ((m = l.match(/^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/)) && okUrl(m[2])) { out.push(`<figure><img src="${m[2]}" alt="${esc(m[1])}" loading="lazy">${m[1] ? `<figcaption>${esc(m[1])}</figcaption>` : ""}</figure>`); i++; }
@@ -100,24 +100,67 @@ function md(src) {
   return out.join("\n");
 }
 
-const newsCard = n => `<article class="card news-item"><time datetime="${esc(n.date)}">${fmt(n.date)}</time>
+const newsCard = n => `<article class="card news-item">${n.image && okUrl(n.image) ? `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy">` : ""}<time datetime="${esc(n.date)}">${fmt(n.date)}</time>
   <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${okUrl(n.link) && n.link ? `<p><a href="${esc(n.link)}" target="_blank" rel="noopener">Read more</a></p>` : ""}</article>`;
 const tags = a => a.length ? `<p class="tags">${a.map(t => `<span>${esc(t)}</span>`).join("")}</p>` : "";
+const artCard = x => `<a class="card" href="article.html?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="" loading="lazy">` : ""}<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${tags(x.tags)}</a>`;
 
 const newsEl = document.getElementById("news-list");
-if (newsEl) loadNews().then(a => newsEl.innerHTML = a.length ? a.map(newsCard).join("") : empty("No news yet. Come back soon!")).catch(() => fail(newsEl));
+if (newsEl) loadNews().then(a => {
+  if (!a.length) { newsEl.innerHTML = empty("No news yet. Come back soon!"); return; }
+  let n = 6;
+  const draw = () => { newsEl.innerHTML = a.slice(0, n).map(newsCard).join("") + (a.length > n ? '<button class="btn ghost" id="more">Load more</button>' : ""); const b = document.getElementById("more"); if (b) b.onclick = () => { n += 6; draw(); }; };
+  draw();
+}).catch(() => fail(newsEl));
 
 const latestEl = document.getElementById("latest-news");
 if (latestEl) loadNews().then(a => latestEl.innerHTML = a.length ? a.slice(0, 3).map(newsCard).join("") : empty("No news yet.")).catch(() => fail(latestEl));
 
 const artEl = document.getElementById("articles-list");
-if (artEl) loadArticles().then(a => artEl.innerHTML = a.length ? a.map(x => `<a class="card" href="article.html?id=${encodeURIComponent(x.id)}">
-  ${okUrl(x.cover) && x.cover ? `<img class="cover" src="${esc(x.cover)}" alt="" loading="lazy">` : ""}<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${tags(x.tags)}</a>`).join("") : empty("No articles yet.")).catch(() => fail(artEl));
+if (artEl) loadArticles().then(a => {
+  if (!a.length) { artEl.innerHTML = empty("No articles yet."); return; }
+  const all = [...new Set(a.flatMap(x => x.tags))].sort();
+  let tag = "", q = "";
+  document.getElementById("filters").innerHTML = `<input type="search" id="q" placeholder="Search articles…" aria-label="Search articles"><div class="tags" id="chips">${["All", ...all].map(t => `<button class="chip" data-t="${t === "All" ? "" : esc(t)}">${esc(t)}</button>`).join("")}</div>`;
+  const draw = () => {
+    const r = a.filter(x => (!tag || x.tags.includes(tag)) && `${x.title} ${x.summary || ""} ${x.tags.join(" ")}`.toLowerCase().includes(q));
+    artEl.innerHTML = r.length ? r.map(artCard).join("") : empty("No article matches your search.");
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.t === tag));
+  };
+  document.getElementById("q").oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); };
+  document.getElementById("chips").onclick = e => { if (e.target.dataset.t !== undefined) { tag = e.target.dataset.t; draw(); } };
+  draw();
+}).catch(() => fail(artEl));
 
 const oneEl = document.getElementById("article");
 if (oneEl) loadArticles().then(a => {
-  const x = a.find(i => i.id === new URLSearchParams(location.search).get("id"));
+  const i = a.findIndex(x => x.id === new URLSearchParams(location.search).get("id")), x = a[i];
   if (!x) { oneEl.innerHTML = empty("Article not found. <a href='articles.html'>See all articles</a>"); return; }
   document.title = x.title + " | Osu_News";
-  oneEl.innerHTML = `<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h1>${esc(x.title)}</h1>${tags(x.tags)}${okUrl(x.cover) && x.cover ? `<img class="cover" src="${esc(x.cover)}" alt="">` : ""}${md(x.body)}<p><a href="articles.html">Back to all articles</a></p>`;
+  const html = md(x.body), mins = Math.max(1, Math.round(x.body.split(/\s+/).length / 200));
+  const heads = [...html.matchAll(/<h2 id="(s\d+)">(.*?)<\/h2>/g)];
+  const toc = heads.length >= 3 ? `<nav class="toc" aria-label="Contents"><strong>In this article</strong><ol>${heads.map(h => `<li><a href="#${h[1]}">${h[2]}</a></li>`).join("")}</ol></nav>` : "";
+  const link = (y, label) => y ? `<a class="card" href="article.html?id=${encodeURIComponent(y.id)}"><time>${label}</time><h3>${esc(y.title)}</h3></a>` : "<span></span>";
+  oneEl.innerHTML = `<p class="crumbs"><a href="index.html">Home</a> › <a href="articles.html">Articles</a></p><time datetime="${esc(x.date)}">${fmt(x.date)} · ${mins} min read</time><h1>${esc(x.title)}</h1>${tags(x.tags)}${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="">` : ""}${toc}${html}<div class="pager">${link(a[i + 1], "← Older")}${link(a[i - 1], "Newer →")}</div>`;
 }).catch(() => fail(oneEl));
+
+/* ---------- Theme toggle, icons, back to top ---------- */
+const root = document.documentElement;
+try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+document.querySelector(".theme").onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+  const n = dark ? "light" : "dark"; root.dataset.theme = n;
+  try { localStorage.setItem("theme", n); } catch (e) {}
+};
+const ICONS = {
+  youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="var(--card)"/>',
+  tiktok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2 4.2 5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2"/>',
+  discord: '<path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="9" cy="11.5" r="1.4" fill="var(--card)"/><circle cx="15" cy="11.5" r="1.4" fill="var(--card)"/>'
+};
+document.querySelectorAll(".card[data-link]").forEach(a => a.insertAdjacentHTML("afterbegin", `<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[a.dataset.link] || ""}</svg>`));
+const top = document.createElement("button");
+top.className = "totop"; top.textContent = "↑"; top.setAttribute("aria-label", "Back to top"); top.hidden = true;
+top.onclick = () => scrollTo({top: 0, behavior: "smooth"});
+document.body.append(top);
+addEventListener("scroll", () => top.hidden = scrollY < 600, {passive: true});
