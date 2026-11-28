@@ -1,7 +1,7 @@
 :root{--bg:#fff4f9;--ink:#2a1838;--soft:#6d5a7e;--pink:#ff66aa;--pink-d:#d63a86;--blue:#66ccff;--card:#fff;--line:#f1d3e3}
 @media (prefers-color-scheme:dark){:root{--bg:#1d1229;--ink:#fbeef6;--soft:#b9a4c9;--pink-d:#ff8cc0;--card:#2a1a3a;--line:#43295a}}
 *{box-sizing:border-box}html{scroll-padding-top:5rem}
-body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.65 "Figtree",system-ui,sans-serif}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:1.05rem/1.65 "Figtree",system-ui,sans-serif}
 h1,h2,h3,.logo{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em}
 a{color:var(--pink-d)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
@@ -15,7 +15,7 @@ nav a[aria-current]{color:var(--pink-d);text-decoration:underline;text-decoratio
 .btn{display:inline-block;background:var(--pink);color:#2a1838;font-weight:800;text-decoration:none;padding:.8rem 1.5rem;border-radius:99px;border:0;transition:transform .15s}
 nav .btn{color:#2a1838}.btn:hover{transform:scale(1.05)}.btn.small{padding:.4rem 1rem}
 .btn.ghost{background:none;color:var(--ink);border:2px solid var(--ink)}
-main{max-width:1080px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) clamp(1rem,4vw,2rem)}
+main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) clamp(1rem,4vw,2rem)}
 .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:2rem;align-items:center;min-height:62vh}
 .hero h1{font-size:clamp(2.6rem,7vw,5.2rem);font-weight:800;margin:0 0 1rem}
 .hero p{max-width:34rem;color:var(--soft);font-size:1.2rem}
