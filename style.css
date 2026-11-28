@@ -77,3 +77,16 @@ th,td{border:1px solid var(--line);padding:.5rem .8rem;text-align:left}th{backgr
 .tz tr.me{background:var(--pink);color:#2a1838}.tz small{font-weight:400;opacity:.8}
 .cc{display:inline-block;min-width:2rem;margin-right:.7rem;background:var(--line);border-radius:6px;padding:0 .35rem;font-size:.75rem;font-weight:800;text-align:center}
 .tz tr.me .cc{background:#fff6}.tz p{margin:0;padding:.7rem 1.2rem;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
+
+.release{display:grid;grid-template-columns:1.1fr .9fr;gap:1.2rem;margin-top:3rem;align-items:stretch}
+.release .tz{max-width:none;margin:0}
+.count-card{background:var(--ink);color:var(--bg);border-radius:24px;padding:1.8rem;display:flex;flex-direction:column;justify-content:center;gap:1rem}
+.count-card p{margin:0}.kicker{font:800 1.6rem "Bricolage Grotesque",sans-serif}
+#countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+.tile{background:var(--pink);color:#2a1838;border-radius:16px;padding:.8rem .2rem;text-align:center}
+.tile b{display:block;font:800 clamp(1.8rem,5vw,2.8rem)/1 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+.tile span{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.out{grid-column:1/-1;background:var(--pink);color:#2a1838;border-radius:16px;padding:1rem;text-align:center;font:800 1.5rem "Bricolage Grotesque",sans-serif}
+#release-note{font-weight:600}.follow{opacity:.75;font-size:.95rem}
+.flag{width:26px;height:17px;object-fit:cover;border-radius:3px;margin-right:.7rem;vertical-align:-3px;box-shadow:0 0 0 1px #0004}
+@media (max-width:860px){.release{grid-template-columns:1fr}}

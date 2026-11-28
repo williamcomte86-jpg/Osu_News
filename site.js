@@ -174,14 +174,19 @@ const nextRelease = (now = new Date()) => {
   if (t <= now) t.setUTCDate(t.getUTCDate() + 7);
   return t;
 };
+const p2 = n => String(n).padStart(2, "0");
 const cd = document.getElementById("countdown");
 if (cd) {
-  const note = document.getElementById("release-note"), p = n => String(n).padStart(2, "0");
+  const note = document.getElementById("release-note");
   const tick = () => {
     const now = new Date(), next = nextRelease(now), ms = next - now;
-    if (7 * 864e5 - ms < 3 * 36e5) cd.textContent = "New episode is out now!";
-    else { const s = Math.floor(ms / 1000); cd.textContent = `Next episode in ${Math.floor(s / 86400)}d ${p(Math.floor(s % 86400 / 3600))}h ${p(Math.floor(s % 3600 / 60))}m ${p(s % 60)}s`; }
-    if (note && !note.textContent) note.textContent = `Every ${next.toLocaleDateString("en-GB", {weekday: "long", timeZone: "UTC"})} at ${p(CONFIG.releaseHourGMT ?? 16)}:00 GMT · your time: ${next.toLocaleString("en-GB", {weekday: "long", hour: "2-digit", minute: "2-digit"})}`;
+    if (7 * 864e5 - ms < 3 * 36e5) cd.innerHTML = '<p class="out">New episode is out now!</p>';
+    else {
+      const s = Math.floor(ms / 1000);
+      cd.innerHTML = [[Math.floor(s / 86400), "days"], [Math.floor(s % 86400 / 3600), "hours"], [Math.floor(s % 3600 / 60), "min"], [s % 60, "sec"]]
+        .map(([n, l]) => `<div class="tile"><b>${p2(n)}</b><span>${l}</span></div>`).join("");
+    }
+    if (note && !note.textContent) note.textContent = `Every ${next.toLocaleDateString("en-GB", {weekday: "long", timeZone: "UTC"})} at ${p2(CONFIG.releaseHourGMT ?? 16)}:00 GMT · your time: ${next.toLocaleString("en-GB", {weekday: "long", hour: "2-digit", minute: "2-digit"})}`;
   };
   tick(); setInterval(tick, 1000);
 }
@@ -189,12 +194,11 @@ if (cd) {
 /* ---------- Release time around the world (home page) ---------- */
 const tzEl = document.getElementById("tz");
 if (tzEl) {
-  const zones = [["GB", "United Kingdom", "Europe/London"], ["FR", "Central Europe", "Europe/Paris"], ["US", "New York", "America/New_York"],
-    ["US", "Los Angeles", "America/Los_Angeles"], ["CA", "Toronto", "America/Toronto"], ["AU", "Sydney", "Australia/Sydney"], ["IN", "India", "Asia/Kolkata"]];
+  const zones = [["gb", "United Kingdom", "Europe/London"], ["eu", "Central Europe", "Europe/Paris"], ["us", "New York", "America/New_York"],
+    ["us", "Los Angeles", "America/Los_Angeles"], ["ca", "Toronto", "America/Toronto"], ["au", "Sydney", "Australia/Sydney"], ["in", "India", "Asia/Kolkata"]];
   const next = nextRelease(), mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const dayOf = z => next.toLocaleDateString("en-GB", {weekday: "long", timeZone: z});
-  const base = dayOf("UTC");
-  const row = ([c, n, z], me) => `<tr${me ? ' class="me"' : ""}><td><span class="cc">${c}</span>${n}</td><td>${next.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit", timeZone: z})}${dayOf(z) !== base ? ` <small>(${dayOf(z)})</small>` : ""}</td></tr>`;
-  tzEl.innerHTML = `<table><caption>Release time around the world</caption><tbody>${row(["▶", "Your time", mine], true)}${zones.map(z => row(z)).join("")}</tbody></table>
-    <p>Every ${base} at ${String(CONFIG.releaseHourGMT ?? 16).padStart(2, "0")}:00 GMT. Times adjust automatically for daylight saving.</p>`;
+  const dayOf = z => next.toLocaleDateString("en-GB", {weekday: "long", timeZone: z}), base = dayOf("UTC");
+  const row = (icon, n, z, me) => `<tr${me ? ' class="me"' : ""}><td>${icon}${n}</td><td>${next.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit", timeZone: z})}${dayOf(z) !== base ? ` <small>(${dayOf(z)})</small>` : ""}</td></tr>`;
+  tzEl.innerHTML = `<table><caption>Release time around the world</caption><tbody>${row('<span class="cc">YOU</span>', "Your time", mine, true)}${zones.map(([c, n, z]) => row(`<img class="flag" src="images/flags/${c}.svg" alt="" width="26" height="17">`, n, z)).join("")}</tbody></table>
+    <p>Times adjust automatically for daylight saving.</p>`;
 }
