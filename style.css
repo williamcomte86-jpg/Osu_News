@@ -1,0 +1,46 @@
+:root{--bg:#fff4f9;--ink:#2a1838;--soft:#6d5a7e;--pink:#ff66aa;--pink-d:#d63a86;--blue:#66ccff;--card:#fff;--line:#f1d3e3}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1229;--ink:#fbeef6;--soft:#b9a4c9;--pink-d:#ff8cc0;--card:#2a1a3a;--line:#43295a}}
+*{box-sizing:border-box}html{scroll-padding-top:5rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.65 "Figtree",system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em}
+a{color:var(--pink-d)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem clamp(1rem,4vw,3rem);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:1.4rem;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:.5rem}
+.dot{width:1.1rem;height:1.1rem;border-radius:50%;background:var(--pink);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--pink)}
+nav{display:flex;align-items:center;gap:1.4rem}
+nav a{text-decoration:none;color:var(--ink);font-weight:600}
+nav a[aria-current]{color:var(--pink-d);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.burger{display:none;font:inherit;font-weight:700;background:none;border:2px solid var(--ink);color:var(--ink);border-radius:99px;padding:.3rem .9rem}
+.btn{display:inline-block;background:var(--pink);color:#2a1838;font-weight:800;text-decoration:none;padding:.8rem 1.5rem;border-radius:99px;border:0;transition:transform .15s}
+nav .btn{color:#2a1838}.btn:hover{transform:scale(1.05)}.btn.small{padding:.4rem 1rem}
+.btn.ghost{background:none;color:var(--ink);border:2px solid var(--ink)}
+main{max-width:1080px;margin:0 auto;padding:clamp(1.5rem,5vw,4rem) clamp(1rem,4vw,2rem)}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:2rem;align-items:center;min-height:62vh}
+.hero h1{font-size:clamp(2.6rem,7vw,5.2rem);font-weight:800;margin:0 0 1rem}
+.hero p{max-width:34rem;color:var(--soft);font-size:1.2rem}
+.cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.5rem}
+.circle{position:relative;width:min(100%,320px);aspect-ratio:1;margin:auto;display:grid;place-items:center}
+.circle .hit{width:62%;aspect-ratio:1;border-radius:50%;background:var(--pink);border:8px solid #fff;box-shadow:0 0 0 4px var(--pink);display:grid;place-items:center;font:800 3.5rem "Bricolage Grotesque",sans-serif;color:#fff}
+.circle .approach{position:absolute;inset:0;border-radius:50%;border:5px solid var(--blue);animation:approach 2.4s cubic-bezier(.3,.6,.4,1) infinite}
+@keyframes approach{0%{transform:scale(1);opacity:.2}85%{transform:scale(.64);opacity:1}100%{transform:scale(.64);opacity:0}}
+@media (prefers-reduced-motion:reduce){.circle .approach{animation:none;transform:scale(.7)}}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);margin:3rem 0 1rem;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:1.4rem;text-decoration:none;color:var(--ink);display:block}
+a.card:hover{border-color:var(--pink)}
+.card h3{margin:0 0 .4rem;font-size:1.4rem}.card p{margin:0;color:var(--soft)}
+.card.yt{border-color:#ff4d4d}.card.tt{border-color:var(--blue)}.card.ig{border-color:#c77dff}.card.dc{border-color:#7289da}
+.week{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;background:var(--ink);color:var(--bg);border-radius:24px;padding:1.5rem 2rem;margin-top:3rem}
+.week strong{font:800 1.6rem "Bricolage Grotesque",sans-serif}
+#yt iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:20px}
+.note{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:1.2rem}
+code{background:var(--line);padding:.1rem .4rem;border-radius:6px}
+footer{border-top:1px solid var(--line);padding:2rem clamp(1rem,4vw,3rem);color:var(--soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+footer a{margin-right:1rem}
+.prose{max-width:42rem}
+@media (max-width:760px){
+ .hero{grid-template-columns:1fr;min-height:0}.circle{width:200px;order:-1}
+ .burger{display:block}
+ nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;padding:1rem;background:var(--bg);border-bottom:1px solid var(--line)}
+ .open nav{display:flex}}
