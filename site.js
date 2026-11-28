@@ -185,3 +185,16 @@ if (cd) {
   };
   tick(); setInterval(tick, 1000);
 }
+
+/* ---------- Release time around the world (home page) ---------- */
+const tzEl = document.getElementById("tz");
+if (tzEl) {
+  const zones = [["GB", "United Kingdom", "Europe/London"], ["FR", "Central Europe", "Europe/Paris"], ["US", "New York", "America/New_York"],
+    ["US", "Los Angeles", "America/Los_Angeles"], ["CA", "Toronto", "America/Toronto"], ["AU", "Sydney", "Australia/Sydney"], ["IN", "India", "Asia/Kolkata"]];
+  const next = nextRelease(), mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const dayOf = z => next.toLocaleDateString("en-GB", {weekday: "long", timeZone: z});
+  const base = dayOf("UTC");
+  const row = ([c, n, z], me) => `<tr${me ? ' class="me"' : ""}><td><span class="cc">${c}</span>${n}</td><td>${next.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit", timeZone: z})}${dayOf(z) !== base ? ` <small>(${dayOf(z)})</small>` : ""}</td></tr>`;
+  tzEl.innerHTML = `<table><caption>Release time around the world</caption><tbody>${row(["▶", "Your time", mine], true)}${zones.map(z => row(z)).join("")}</tbody></table>
+    <p>Every ${base} at ${String(CONFIG.releaseHourGMT ?? 16).padStart(2, "0")}:00 GMT. Times adjust automatically for daylight saving.</p>`;
+}
