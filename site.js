@@ -5,8 +5,6 @@ const CONFIG = {
   instagram: "https://www.instagram.com/osu__news/",
   discord: "https://discord.gg/7Cp25stnEK",
   email: "contact@example.com",
-  releaseDay: 1,   // weekly episode day: 0=Sunday, 1=Monday ... 6=Saturday
-  releaseHourGMT: 16, // release hour in GMT/UTC (16 = 16:00 GMT)
   // Your YouTube channel ID (starts with UC...). YouTube Studio > Settings > Channel > Advanced settings
   youtubeChannelId: "UC4izmRi5D5MACagvP1NrY4g"
 };
@@ -167,21 +165,9 @@ toTop.onclick = () => scrollTo({top: 0, behavior: "smooth"});
 document.body.append(toTop);
 addEventListener("scroll", () => toTop.hidden = scrollY < 600, {passive: true});
 
-/* ---------- Live countdown to the next weekly episode (home page) ---------- */
-const nextRelease = (now = new Date()) => {
-  const t = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), CONFIG.releaseHourGMT ?? 16));
-  t.setUTCDate(t.getUTCDate() + ((CONFIG.releaseDay ?? 1) - now.getUTCDay() + 7) % 7);
-  if (t <= now) t.setUTCDate(t.getUTCDate() + 7);
-  return t;
-};
+/* ---------- Countdown to the next weekly episode (home page) ---------- */
 const cd = document.getElementById("countdown");
 if (cd) {
-  const note = document.getElementById("release-note"), p = n => String(n).padStart(2, "0");
-  const tick = () => {
-    const now = new Date(), next = nextRelease(now), ms = next - now;
-    if (7 * 864e5 - ms < 3 * 36e5) cd.textContent = "New episode is out now!";
-    else { const s = Math.floor(ms / 1000); cd.textContent = `Next episode in ${Math.floor(s / 86400)}d ${p(Math.floor(s % 86400 / 3600))}h ${p(Math.floor(s % 3600 / 60))}m ${p(s % 60)}s`; }
-    if (note && !note.textContent) note.textContent = `Every ${next.toLocaleDateString("en-GB", {weekday: "long", timeZone: "UTC"})} at ${p(CONFIG.releaseHourGMT ?? 16)}:00 GMT · your time: ${next.toLocaleString("en-GB", {weekday: "long", hour: "2-digit", minute: "2-digit"})}`;
-  };
-  tick(); setInterval(tick, 1000);
+  const d = ((CONFIG.releaseDay ?? 5) - new Date().getDay() + 7) % 7;
+  cd.textContent = d === 0 ? "New episode today!" : d === 1 ? "Next episode tomorrow" : `Next episode in ${d} days`;
 }
