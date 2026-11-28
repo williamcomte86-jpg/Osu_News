@@ -1,9 +1,0 @@
-[
-  {
-    "id": "example-article",
-    "date": "2026-11-28",
-    "title": "Example article",
-    "summary": "A short summary shown on the articles list.",
-    "body": "First paragraph of the article.\n\n## A section title\n\nSecond paragraph.\nA line break stays inside the same paragraph."
-  }
-]
