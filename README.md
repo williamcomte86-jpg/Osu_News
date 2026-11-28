@@ -7,7 +7,7 @@
 [Website](https://williamcomte86-jpg.github.io/Osu_News/) ·
 [YouTube](https://www.youtube.com/@Osu_News) ·
 [TikTok](https://www.tiktok.com/@osu_news) ·
-[Instagram](https://www.instagram.com/osu__news)
+[Instagram](https://www.instagram.com/osu__news) ·
 [Discord](https://discord.gg/7Cp25stnEK)
 
 </div>
