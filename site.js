@@ -28,7 +28,7 @@ document.querySelectorAll("[data-link]").forEach(a => { a.href = CONFIG[a.datase
 const yt = document.getElementById("yt");
 if (yt) {
   if (CONFIG.youtubeChannelId.startsWith("UC")) {
-    yt.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=UU${CONFIG.youtubeChannelId.slice(2)}" title="Latest Osu_News videos" loading="lazy" allowfullscreen></iframe>`;
+    yt.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=UU${CONFIG.youtubeChannelId.slice(2)}&hl=en" title="Latest Osu_News videos" loading="lazy" allowfullscreen></iframe>`;
   } else {
     yt.innerHTML = `<p class="note">Add your <code>youtubeChannelId</code> in <code>site.js</code> to show all your YouTube videos here.</p>`;
   }
@@ -164,3 +164,10 @@ toTop.className = "totop"; toTop.textContent = "↑"; toTop.setAttribute("aria-l
 toTop.onclick = () => scrollTo({top: 0, behavior: "smooth"});
 document.body.append(toTop);
 addEventListener("scroll", () => toTop.hidden = scrollY < 600, {passive: true});
+
+/* ---------- Countdown to the next weekly episode (home page) ---------- */
+const cd = document.getElementById("countdown");
+if (cd) {
+  const d = ((CONFIG.releaseDay ?? 5) - new Date().getDay() + 7) % 7;
+  cd.textContent = d === 0 ? "New episode today!" : d === 1 ? "Next episode tomorrow" : `Next episode in ${d} days`;
+}
