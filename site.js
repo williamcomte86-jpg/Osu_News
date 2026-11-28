@@ -159,8 +159,8 @@ const ICONS = {
   discord: '<path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="9" cy="11.5" r="1.4" fill="var(--card)"/><circle cx="15" cy="11.5" r="1.4" fill="var(--card)"/>'
 };
 document.querySelectorAll(".card[data-link]").forEach(a => a.insertAdjacentHTML("afterbegin", `<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[a.dataset.link] || ""}</svg>`));
-const top = document.createElement("button");
-top.className = "totop"; top.textContent = "↑"; top.setAttribute("aria-label", "Back to top"); top.hidden = true;
-top.onclick = () => scrollTo({top: 0, behavior: "smooth"});
-document.body.append(top);
-addEventListener("scroll", () => top.hidden = scrollY < 600, {passive: true});
+const toTop = document.createElement("button");
+toTop.className = "totop"; toTop.textContent = "↑"; toTop.setAttribute("aria-label", "Back to top"); toTop.hidden = true;
+toTop.onclick = () => scrollTo({top: 0, behavior: "smooth"});
+document.body.append(toTop);
+addEventListener("scroll", () => toTop.hidden = scrollY < 600, {passive: true});
