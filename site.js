@@ -2,8 +2,8 @@
 const CONFIG = {
   youtube: "https://www.youtube.com/@Osu_News",
   tiktok: "https://www.tiktok.com/@osu_news",
-  instagram: "https://www.instagram.com/osu_news",
-  discord: "https://discord.gg/YOUR-INVITE",
+  instagram: "https://www.instagram.com/osu__news/",
+  discord: "https://discord.gg/7Cp25stnEK",
   email: "contact@example.com",
   // Your YouTube channel ID (starts with UC...). YouTube Studio > Settings > Channel > Advanced settings
   youtubeChannelId: ""
