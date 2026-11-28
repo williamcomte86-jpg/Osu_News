@@ -2,11 +2,13 @@
 const CONFIG = {
   youtube: "https://www.youtube.com/@Osu_News",
   tiktok: "https://www.tiktok.com/@osu_news",
-  instagram: "https://www.instagram.com/osu_news",
-  discord: "https://discord.gg/YOUR-INVITE",
+  instagram: "https://www.instagram.com/osu__news/",
+  discord: "https://discord.gg/7Cp25stnEK",
   email: "contact@example.com",
+  releaseDay: 1,   // weekly episode day: 0=Sunday, 1=Monday ... 6=Saturday
+  releaseHourGMT: 16, // release hour in GMT/UTC (16 = 16:00 GMT)
   // Your YouTube channel ID (starts with UC...). YouTube Studio > Settings > Channel > Advanced settings
-  youtubeChannelId: ""
+  youtubeChannelId: "UC4izmRi5D5MACagvP1NrY4g"
 };
 /* =========================================================================== */
 const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["videos.html","Videos"],["socials.html","Socials"],["about.html","About"]];
@@ -28,7 +30,7 @@ document.querySelectorAll("[data-link]").forEach(a => { a.href = CONFIG[a.datase
 const yt = document.getElementById("yt");
 if (yt) {
   if (CONFIG.youtubeChannelId.startsWith("UC")) {
-    yt.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=UU${CONFIG.youtubeChannelId.slice(2)}" title="Latest Osu_News videos" loading="lazy" allowfullscreen></iframe>`;
+    yt.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=UU${CONFIG.youtubeChannelId.slice(2)}&hl=en" title="Latest Osu_News videos" loading="lazy" allowfullscreen></iframe>`;
   } else {
     yt.innerHTML = `<p class="note">Add your <code>youtubeChannelId</code> in <code>site.js</code> to show all your YouTube videos here.</p>`;
   }
@@ -159,8 +161,27 @@ const ICONS = {
   discord: '<path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="9" cy="11.5" r="1.4" fill="var(--card)"/><circle cx="15" cy="11.5" r="1.4" fill="var(--card)"/>'
 };
 document.querySelectorAll(".card[data-link]").forEach(a => a.insertAdjacentHTML("afterbegin", `<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[a.dataset.link] || ""}</svg>`));
-const top = document.createElement("button");
-top.className = "totop"; top.textContent = "↑"; top.setAttribute("aria-label", "Back to top"); top.hidden = true;
-top.onclick = () => scrollTo({top: 0, behavior: "smooth"});
-document.body.append(top);
-addEventListener("scroll", () => top.hidden = scrollY < 600, {passive: true});
+const toTop = document.createElement("button");
+toTop.className = "totop"; toTop.textContent = "↑"; toTop.setAttribute("aria-label", "Back to top"); toTop.hidden = true;
+toTop.onclick = () => scrollTo({top: 0, behavior: "smooth"});
+document.body.append(toTop);
+addEventListener("scroll", () => toTop.hidden = scrollY < 600, {passive: true});
+
+/* ---------- Live countdown to the next weekly episode (home page) ---------- */
+const nextRelease = (now = new Date()) => {
+  const t = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), CONFIG.releaseHourGMT ?? 16));
+  t.setUTCDate(t.getUTCDate() + ((CONFIG.releaseDay ?? 1) - now.getUTCDay() + 7) % 7);
+  if (t <= now) t.setUTCDate(t.getUTCDate() + 7);
+  return t;
+};
+const cd = document.getElementById("countdown");
+if (cd) {
+  const note = document.getElementById("release-note"), p = n => String(n).padStart(2, "0");
+  const tick = () => {
+    const now = new Date(), next = nextRelease(now), ms = next - now;
+    if (7 * 864e5 - ms < 3 * 36e5) cd.textContent = "New episode is out now!";
+    else { const s = Math.floor(ms / 1000); cd.textContent = `Next episode in ${Math.floor(s / 86400)}d ${p(Math.floor(s % 86400 / 3600))}h ${p(Math.floor(s % 3600 / 60))}m ${p(s % 60)}s`; }
+    if (note && !note.textContent) note.textContent = `Every ${next.toLocaleDateString("en-GB", {weekday: "long", timeZone: "UTC"})} at ${p(CONFIG.releaseHourGMT ?? 16)}:00 GMT · your time: ${next.toLocaleString("en-GB", {weekday: "long", hour: "2-digit", minute: "2-digit"})}`;
+  };
+  tick(); setInterval(tick, 1000);
+}
