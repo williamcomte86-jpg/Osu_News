@@ -1,33 +1,76 @@
+<div align="center">
+
 # Osu_News
-Website for Osu_News, weekly osu! news on YouTube, TikTok and Instagram.
 
-## Add a news item
-1. Create `news/newsN.json` (one file per news):
-```json
-{ "date": "2026-12-05", "title": "Title", "text": "Short text", "link": "https://optional-link" }
-```
-2. Add its name to `news/index.json`: `["news1.json","news2.json","news4.json"]`
+**Weekly osu! news: game updates, tournaments, records and the community.**
 
-## Add an article
-1. Create `articles/my-article.md` starting with this header, then write with Markdown:
-```
+[Website](https://williamcomte86-jpg.github.io/Osu_News/) ·
+[YouTube](https://www.youtube.com/@Osu_News) ·
+[TikTok](https://www.tiktok.com/@osu_news) ·
+[Instagram](https://www.instagram.com/osu__news)
+[Discord](https://discord.gg/7Cp25stnEK)
+
+</div>
+
 ---
-title: My title
-date: 2026-12-05
-summary: Short summary for the list
-tags: update, tournament
-cover: images/my-cover.png
----
-Your text here...
+
+## About
+
+Osu_News is a fan channel that publishes a recap of the osu! news **every Monday at 16:00 GMT**.
+This repository contains the source of the official website, hosted on GitHub Pages.
+
+## Features
+
+- Weekly **countdown** to the next episode, with the release time converted for every visitor and a table of the main time zones
+- **News** page, with a "Load more" button
+- **Articles** with search, tags, table of contents, reading time and previous / next links
+- **Videos** page with the latest YouTube uploads
+- All our **social links** and Discord in one place
+- Light and dark themes, responsive layout, custom 404 page
+- No framework, no build step, no tracking: plain HTML, CSS and JavaScript
+
+## Pages
+
+| Page | Description |
+|------|-------------|
+| `index.html` | Home: countdown, release times, latest news |
+| `news.html` | All news |
+| `articles.html` / `article.html` | Article list and reader |
+| `videos.html` | YouTube, TikTok and Instagram videos |
+| `socials.html` | All our links |
+| `about.html` | About the channel |
+
+## Project structure
+
 ```
-2. Add `"my-article.md"` to `articles/index.json`. Put images in `images/`.
-See `articles/test-article.md` for every supported format
-(titles, lists, quotes, images, tables, code, YouTube video).
+├── index.html, news.html, articles.html, ...   pages
+├── site.js            settings, menu, news, articles, countdown
+├── style.css          styles
+├── news/              one .json file per news item
+├── articles/          one .md (Markdown) file per article
+├── images/            images used by articles and news
+└── 404.html           "page not found" page
+```
 
-If something does not show, press F12 > Console: it names the file that is broken.
-Links (Discord, YouTube...) are in `site.js`.
+## Run it locally
 
-## Test on your computer
-News and articles do not load if you double-click the HTML files (browsers block it).
-Open a terminal in the site folder and run `python -m http.server 8000`,
-then go to http://localhost:8000. Or use the "Live Server" extension in VS Code.
+News and articles are loaded with `fetch`, so the site must be served over HTTP
+(opening the HTML files directly does not work). From the project folder:
+
+```bash
+python -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+## Get in touch
+
+- Have a news tip, a bug report or an idea? Join our **Discord** (link on the website).
+- You can also open an [issue](../../issues) on this repository.
+
+## Disclaimer
+
+Osu_News is a fan-made project and is **not affiliated with or endorsed by ppy or osu!**.
+osu! is a trademark of its respective owners.
+
+&copy; Osu_News. All rights reserved.
