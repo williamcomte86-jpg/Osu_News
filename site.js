@@ -4,6 +4,8 @@ const CONFIG = {
   tiktok: "https://www.tiktok.com/@osu_news",
   instagram: "https://www.instagram.com/osu__news/",
   discord: "https://discord.gg/7Cp25stnEK",
+  mapsSubmit: "https://docs.google.com/spreadsheets/d/1wo-vhFqNk5qq9GlxpaOmM5L-OtGx4rvsS9pwO6Mgrlg/edit?usp=sharing",   // community sheet: everyone adds their map of the week
+  mapsSelected: "https://docs.google.com/spreadsheets/d/1yNM-cRPzOotJBWvCIciCLOHahSFSLgRyN-GYGg6FWps/edit?usp=sharing", // maps picked by the Osu_News team
   email: "contact@example.com",
   releaseDay: 1,   // weekly episode day: 0=Sunday, 1=Monday ... 6=Saturday
   releaseHourGMT: 16, // release hour in GMT/UTC (16 = 16:00 GMT)
@@ -158,6 +160,8 @@ const ICONS = {
   youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="var(--card)"/>',
   tiktok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2 4.2 5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   instagram: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2"/>',
+  mapsSubmit: '<rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 9h16M4 15h16M10 9v12" fill="none" stroke="currentColor" stroke-width="2"/>',
+  mapsSelected: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   discord: '<path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="9" cy="11.5" r="1.4" fill="var(--card)"/><circle cx="15" cy="11.5" r="1.4" fill="var(--card)"/>'
 };
 document.querySelectorAll(".card[data-link]").forEach(a => a.insertAdjacentHTML("afterbegin", `<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[a.dataset.link] || ""}</svg>`));

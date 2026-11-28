@@ -90,3 +90,5 @@ th,td{border:1px solid var(--line);padding:.5rem .8rem;text-align:left}th{backgr
 #release-note{font-weight:600}.follow{opacity:.75;font-size:.95rem}
 .flag{width:26px;height:17px;object-fit:cover;border-radius:3px;margin-right:.7rem;vertical-align:-3px;box-shadow:0 0 0 1px #0004}
 @media (max-width:860px){.release{grid-template-columns:1fr}}
+
+.card.mp{border-color:#4cd9a0}.mp .ico{color:#4cd9a0}.card.sl{border-color:#ffc857}.sl .ico{color:#ffc857}
