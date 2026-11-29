@@ -102,3 +102,7 @@ th,td{border:1px solid var(--line);padding:.5rem .8rem;text-align:left}th{backgr
 .faq summary{cursor:pointer;font-weight:700}.faq details[open]{border-color:var(--pink)}.faq p{margin:.6rem 0 0;color:var(--soft)}
 .made{margin:3rem 0 1rem;text-align:center;font:800 clamp(1.4rem,4vw,2rem) "Bricolage Grotesque",sans-serif}
 .heart{width:1.3em;height:1.3em;fill:var(--pink);vertical-align:-.2em}
+
+.team.open{border-style:dashed}.team.open .avatar{background:none;border:3px dashed var(--pink);color:var(--pink-d)}
+.faq h3{margin:1.6rem 0 .2rem;font-size:1.3rem}.faq h3:first-child{margin-top:0}
+.card.jb{border-color:#7ae582}.jb .ico{color:#7ae582}
