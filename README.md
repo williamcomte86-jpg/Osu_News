@@ -7,7 +7,7 @@
 [Website](https://osu-news.com/) ·
 [YouTube](https://www.youtube.com/@Osu_News) ·
 [TikTok](https://www.tiktok.com/@osu_news) ·
-[Instagram](https://www.instagram.com/osu_news)
+[Instagram](https://www.instagram.com/osu__news)
 
 </div>
 
@@ -64,8 +64,9 @@ Then open <http://localhost:8000>.
 
 ## Get in touch
 
-- Have a news tip, a bug report or an idea? Join our **Discord** (link on the website).
-- You can also open an [issue](../../issues) on this repository.
+- **Support** (problem with the website, general issues): support@osu-news.com
+- **Contact** (join the team, improvement ideas): contact@osu-news.com
+- Or join our **Discord** (https://discord.gg/7Cp25stnEK), or open an [issue](../../issues) on this repository.
 
 ## Disclaimer
 
