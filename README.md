@@ -4,11 +4,10 @@
 
 **Weekly osu! news: game updates, tournaments, records and the community.**
 
-[Website](https://williamcomte86-jpg.github.io/Osu_News/) ·
+[Website](https://osu-news.com/) ·
 [YouTube](https://www.youtube.com/@Osu_News) ·
 [TikTok](https://www.tiktok.com/@osu_news) ·
-[Instagram](https://www.instagram.com/osu__news) ·
-[Discord](https://discord.gg/7Cp25stnEK)
+[Instagram](https://www.instagram.com/osu_news)
 
 </div>
 
