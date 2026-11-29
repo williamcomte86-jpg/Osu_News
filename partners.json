@@ -1,8 +1,38 @@
 [
   {
-    "name": "Example partner",
-    "type": "Mapper",
-    "description": "A few words about who they are and why we recommend them.",
+    "category": "site",
+    "name": "osu!",
+    "description": "The rhythm game we cover every week. osu! is made by ppy: we are a fan channel and not affiliated with it.",
     "link": "https://osu.ppy.sh"
+  },
+  {
+    "category": "site",
+    "name": "Osekai",
+    "description": "Open-source project with medal unlock solutions, alternative rankings and more.",
+    "link": "https://osekai.net"
+  },
+  {
+    "category": "site",
+    "name": "o!rdr",
+    "description": "Free and easy replay video renderer: pick your replay, choose your settings and get your video.",
+    "link": "https://ordr.issou.best"
+  },
+  {
+    "category": "app",
+    "name": "OpenTabletDriver",
+    "description": "Open-source, low-latency tablet driver, great for playing osu!.",
+    "link": "https://opentabletdriver.net"
+  },
+  {
+    "category": "app",
+    "name": "danser-go",
+    "description": "Open-source osu! visualisation tool that can also render replays as videos.",
+    "link": "https://github.com/Wieku/danser-go"
+  },
+  {
+    "category": "app",
+    "name": "Mapping Tools",
+    "description": "The core program for all things mapping.",
+    "link": "https://github.com/OliBomby/Mapping_Tools"
   }
 ]

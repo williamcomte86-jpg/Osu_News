@@ -251,7 +251,11 @@ if (mapsEl) jsonDir("maps").then(a => mapsEl.innerHTML = a.length ? a.map(m => `
 
 
 const ptEl = document.getElementById("partners-list");
-if (ptEl) fetch("partners.json?v=" + Date.now()).then(r => r.json()).then(a => ptEl.innerHTML = a.length ? a.map(p => `<article class="card"><time>${esc(p.type)}</time><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p>${link(p.link, "Visit")}</article>`).join("") : empty("Coming soon.")).catch(() => fail(ptEl));
+if (ptEl) fetch("partners.json?v=" + Date.now()).then(r => r.json()).then(a => {
+  const groups = [["site", "Friendly &amp; recommended sites"], ["app", "Friendly &amp; recommended apps"], ["other", "More friends"]];
+  ptEl.innerHTML = groups.map(([k, t]) => { const l = a.filter(p => k === "other" ? !["site", "app"].includes(p.category) : p.category === k);
+    return l.length ? `<h2>${t}</h2><div class="grid">${l.map(p => `<article class="card"><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p>${link(p.link, "Visit")}</article>`).join("")}</div>` : ""; }).join("") || empty("Coming soon.");
+}).catch(() => fail(ptEl));
 
 /* ---------- Discord widget (needs discordServerId in CONFIG) ---------- */
 const dwEl = document.getElementById("dw");
