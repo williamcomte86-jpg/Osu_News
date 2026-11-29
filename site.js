@@ -15,11 +15,12 @@ const CONFIG = {
 };
 /* =========================================================================== */
 const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["videos.html","Videos"],["socials.html","Socials"],["about.html","About"]];
+const url = h => h === "index.html" ? "./" : h.replace(".html", "");
 const page = document.body.dataset.page;
 document.querySelector("header").innerHTML = `
-  <a class="logo" href="index.html"><span class="dot"></span>Osu_News</a>
+  <a class="logo" href="./"><span class="dot"></span>Osu_News</a>
   <button class="burger" aria-label="Menu" aria-expanded="false">Menu</button>
-  <nav>${PAGES.map(([h,t])=>`<a href="${h}" ${h.startsWith(page)?'aria-current="page"':''}>${t}</a>`).join("")}
+  <nav>${PAGES.map(([h,t])=>`<a href="${url(h)}" ${h.startsWith(page)?'aria-current="page"':''}>${t}</a>`).join("")}
   <button class="theme" aria-label="Toggle light/dark theme">◐</button><a class="btn small" href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a></nav>`;
 document.querySelector("footer").innerHTML = `
   <p><strong>Osu_News</strong>: osu! news, every week. Fan channel, not affiliated with ppy / osu!.</p>
@@ -113,7 +114,7 @@ function md(src) {
 const newsCard = n => `<article class="card news-item">${n.image && okUrl(n.image) ? `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy">` : ""}<time datetime="${esc(n.date)}">${fmt(n.date)}</time>
   <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${okUrl(n.link) && n.link ? `<p><a href="${esc(n.link)}" target="_blank" rel="noopener">Read more</a></p>` : ""}</article>`;
 const tags = a => a.length ? `<p class="tags">${a.map(t => `<span>${esc(t)}</span>`).join("")}</p>` : "";
-const artCard = x => `<a class="card" href="article.html?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="" loading="lazy">` : ""}<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${tags(x.tags)}</a>`;
+const artCard = x => `<a class="card" href="article?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="" loading="lazy">` : ""}<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${tags(x.tags)}</a>`;
 
 const newsEl = document.getElementById("news-list");
 if (newsEl) loadNews().then(a => {
@@ -145,13 +146,13 @@ if (artEl) loadArticles().then(a => {
 const oneEl = document.getElementById("article");
 if (oneEl) loadArticles().then(a => {
   const i = a.findIndex(x => x.id === new URLSearchParams(location.search).get("id")), x = a[i];
-  if (!x) { oneEl.innerHTML = empty("Article not found. <a href='articles.html'>See all articles</a>"); return; }
+  if (!x) { oneEl.innerHTML = empty("Article not found. <a href='articles'>See all articles</a>"); return; }
   document.title = x.title + " | Osu_News";
   const html = md(x.body), mins = Math.max(1, Math.round(x.body.split(/\s+/).length / 200));
   const heads = [...html.matchAll(/<h2 id="(s\d+)">(.*?)<\/h2>/g)];
   const toc = heads.length >= 3 ? `<nav class="toc" aria-label="Contents"><strong>In this article</strong><ol>${heads.map(h => `<li><a href="#${h[1]}">${h[2]}</a></li>`).join("")}</ol></nav>` : "";
-  const link = (y, label) => y ? `<a class="card" href="article.html?id=${encodeURIComponent(y.id)}"><time>${label}</time><h3>${esc(y.title)}</h3></a>` : "<span></span>";
-  oneEl.innerHTML = `<p class="crumbs"><a href="index.html">Home</a> › <a href="articles.html">Articles</a></p><time datetime="${esc(x.date)}">${fmt(x.date)} · ${mins} min read</time><h1>${esc(x.title)}</h1>${tags(x.tags)}${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="">` : ""}${toc}${html}<div class="pager">${link(a[i + 1], "← Older")}${link(a[i - 1], "Newer →")}</div>`;
+  const link = (y, label) => y ? `<a class="card" href="article?id=${encodeURIComponent(y.id)}"><time>${label}</time><h3>${esc(y.title)}</h3></a>` : "<span></span>";
+  oneEl.innerHTML = `<p class="crumbs"><a href="./">Home</a> › <a href="articles">Articles</a></p><time datetime="${esc(x.date)}">${fmt(x.date)} · ${mins} min read</time><h1>${esc(x.title)}</h1>${tags(x.tags)}${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="">` : ""}${toc}${html}<div class="pager">${link(a[i + 1], "← Older")}${link(a[i - 1], "Newer →")}</div>`;
 }).catch(() => fail(oneEl));
 
 /* ---------- Theme toggle, icons, back to top ---------- */

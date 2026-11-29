@@ -92,6 +92,3 @@ th,td{border:1px solid var(--line);padding:.5rem .8rem;text-align:left}th{backgr
 @media (max-width:860px){.release{grid-template-columns:1fr}}
 
 .card.mp{border-color:#4cd9a0}.mp .ico{color:#4cd9a0}.card.sl{border-color:#ffc857}.sl .ico{color:#ffc857}
-
-.card.sp{border-color:#ff9f5a}.sp .ico{color:#ff9f5a}.card.ct{border-color:#5ad7ff}.ct .ico{color:#5ad7ff}
-.card .addr{margin-top:.6rem;font-weight:700;color:var(--pink-d);overflow-wrap:anywhere}
