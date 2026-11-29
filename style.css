@@ -95,3 +95,10 @@ th,td{border:1px solid var(--line);padding:.5rem .8rem;text-align:left}th{backgr
 
 .card.sp{border-color:#ff9f5a}.sp .ico{color:#ff9f5a}.card.ct{border-color:#5ad7ff}.ct .ico{color:#5ad7ff}
 .card .addr{margin-top:.6rem;font-weight:700;color:var(--pink-d);overflow-wrap:anywhere}
+
+.team{text-align:center}.avatar{width:5rem;height:5rem;border-radius:50%;margin:0 auto .8rem;display:grid;place-items:center;background:var(--pink);color:#2a1838;font:800 1.6rem "Bricolage Grotesque",sans-serif;object-fit:cover}
+.prose ul{padding-left:1.2rem}.prose li{margin:.3rem 0}
+.faq{max-width:46rem;display:grid;gap:.6rem}.faq details{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.9rem 1.2rem}
+.faq summary{cursor:pointer;font-weight:700}.faq details[open]{border-color:var(--pink)}.faq p{margin:.6rem 0 0;color:var(--soft)}
+.made{margin:3rem 0 1rem;text-align:center;font:800 clamp(1.4rem,4vw,2rem) "Bricolage Grotesque",sans-serif}
+.heart{width:1.3em;height:1.3em;fill:var(--pink);vertical-align:-.2em}
