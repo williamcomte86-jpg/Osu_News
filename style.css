@@ -106,3 +106,5 @@ th,td{border:1px solid var(--line);padding:.5rem .8rem;text-align:left}th{backgr
 .team.open{border-style:dashed}.team.open .avatar{background:none;border:3px dashed var(--pink);color:var(--pink-d)}
 .faq h3{margin:1.6rem 0 .2rem;font-size:1.3rem}.faq h3:first-child{margin-top:0}
 .card.jb{border-color:#7ae582}.jb .ico{color:#7ae582}
+
+img.avatar{display:block;background:var(--line)}
