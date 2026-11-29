@@ -1,0 +1,22 @@
+name: Discord - new news, articles and announcements
+on:
+  push:
+    branches: [main]
+    paths: ['news/*.json', 'articles/*.md', 'announcements/*.json']
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Post new content to Discord
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          WH_NEWS: ${{ secrets.DISCORD_WEBHOOK_NEWS }}
+          WH_ARTICLES: ${{ secrets.DISCORD_WEBHOOK_ARTICLES }}
+          WH_ANN: ${{ secrets.DISCORD_WEBHOOK_ANNOUNCEMENTS }}
+        run: python3 .github/scripts/notify.py

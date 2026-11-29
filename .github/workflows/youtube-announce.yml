@@ -1,0 +1,22 @@
+name: Discord - new YouTube videos
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: state
+          key: yt-${{ github.run_id }}
+          restore-keys: yt-
+      - name: Announce new videos
+        env:
+          CHANNEL_ID: UC4izmRi5D5MACagvP1NrY4g
+          WH_ANN: ${{ secrets.DISCORD_WEBHOOK_ANNOUNCEMENTS }}
+        run: python3 .github/scripts/youtube.py

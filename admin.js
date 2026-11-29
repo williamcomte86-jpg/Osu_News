@@ -1,0 +1,97 @@
+/* Osu_News admin panel. Publishes through the GitHub API: only people with write access to the repository AND a valid token can use it. */
+(() => {
+  const REPO = "williamcomte86-jpg/Osu_News", BRANCH = "main";
+  const app = document.getElementById("admin");
+  let token = ""; try { token = sessionStorage.getItem("gh") || ""; } catch (e) {}
+  const slug = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+  const b64 = s => btoa(unescape(encodeURIComponent(s))), unb64 = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ""))));
+  const one = s => String(s || "").replace(/\s*\n\s*/g, " ").trim();
+  const api = async (path, opt = {}) => {
+    const r = await fetch("https://api.github.com/" + path, {cache: "no-store", ...opt, headers: {Accept: "application/vnd.github+json", Authorization: "Bearer " + token, ...(opt.body ? {"Content-Type": "application/json"} : {})}});
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || "HTTP " + r.status); return j;
+  };
+  const getFile = p => api(`repos/${REPO}/contents/${p}?ref=${BRANCH}`).then(j => ({sha: j.sha, text: unb64(j.content)})).catch(() => null);
+  const putFile = (p, content, msg, sha, raw) => api(`repos/${REPO}/contents/${p}`, {method: "PUT", body: JSON.stringify({message: msg, branch: BRANCH, content: raw ? content : b64(content), ...(sha ? {sha} : {})})});
+  const readIndex = async dir => { const f = await getFile(dir + "/index.json"); return {sha: f && f.sha, list: f ? JSON.parse(f.text) : []}; };
+  const writeIndex = (dir, ix, msg) => putFile(dir + "/index.json", JSON.stringify(ix.list, null, 2) + "\n", msg, ix.sha);
+  const upload = async file => {
+    const name = Date.now() + "-" + file.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-");
+    const data = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.readAsDataURL(file); });
+    await putFile("images/uploads/" + name, data, "Upload " + name, null, true); return "images/uploads/" + name;
+  };
+  const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v));
+
+  // [name, type, label, required, options]
+  const FORMS = {
+    news: {label: "News", dir: "news", fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["text", "textarea", "Text", 1], ["link", "url", "Source link (optional)"], ["image", "file", "Image (optional)"]],
+      build: v => ({name: `${v.date}-${slug(v.title)}.json`, body: JSON.stringify(clean({date: v.date, title: one(v.title), text: one(v.text), link: v.link, image: v.image}), null, 2)})},
+    article: {label: "Article", dir: "articles", fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["summary", "text", "Summary", 1], ["tags", "text", "Tags (comma separated)"], ["cover", "file", "Cover image (optional)"], ["body", "textarea", "Article (Markdown)", 1]],
+      build: v => ({name: `${slug(v.title)}.md`, body: `---\ntitle: ${one(v.title)}\ndate: ${v.date}\nsummary: ${one(v.summary)}\ntags: ${one(v.tags)}\n${v.cover ? "cover: " + v.cover + "\n" : ""}---\n${v.body}\n`})},
+    event: {label: "Event", dir: "events", fields: [["date", "date", "Date", 1], ["time", "time", "Time in GMT (optional)"], ["title", "text", "Title", 1], ["type", "text", "Type (Tournament, Stream...)"], ["description", "textarea", "Description"], ["link", "url", "Link (optional)"]],
+      build: v => ({name: `${v.date}-${slug(v.title)}.json`, body: JSON.stringify(clean({date: v.date, time: v.time, title: one(v.title), type: one(v.type), description: one(v.description), link: v.link}), null, 2)})},
+    map: {label: "Map of the week", dir: "maps", fields: [["date", "date", "Week of", 1], ["title", "text", "Title", 1], ["artist", "text", "Artist", 1], ["mapper", "text", "Mapper", 1], ["note", "textarea", "Why we picked it"], ["link", "url", "osu! link"], ["image", "file", "Image (optional)"]],
+      build: v => ({name: `${v.date}-${slug(v.title)}.json`, body: JSON.stringify(clean({date: v.date, title: one(v.title), artist: one(v.artist), mapper: one(v.mapper), note: one(v.note), link: v.link, image: v.image}), null, 2)})},
+    announce: {label: "Discord announcement", dir: "announcements", noIndex: true, fields: [["platform", "select", "Platform", 1, ["YouTube", "TikTok", "Instagram"]], ["title", "text", "Title", 1], ["url", "url", "Post link", 1], ["message", "textarea", "Message (optional)"]],
+      build: v => ({name: `${Date.now()}-${slug(v.platform)}.json`, body: JSON.stringify(clean({platform: v.platform, title: one(v.title), url: v.url, message: one(v.message)}), null, 2)})}
+  };
+
+  const field = ([n, t, l, req, opt]) => `<label for="f_${n}">${esc(l)}${req ? " *" : ""}</label>` + (t === "textarea" ? `<textarea id="f_${n}" ${req ? "required" : ""} ${n === "body" ? 'style="min-height:18rem"' : ""}></textarea>` : t === "select" ? `<select id="f_${n}">${opt.map(o => `<option>${esc(o)}</option>`).join("")}</select>` : `<input id="f_${n}" type="${t}" ${req ? "required" : ""}>`);
+  const say = (m, ok) => { const s = app.querySelector(".status"); if (s) { s.className = "status " + (ok ? "ok" : "err"); s.textContent = m; } };
+
+  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["manage", "Manage / delete"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
+
+  async function show(cur, user) {
+    app.innerHTML = tabs(cur, user) + `<div id="pane"></div><p class="status" role="status"></p>`;
+    app.querySelector("#out").onclick = () => { try { sessionStorage.removeItem("gh"); } catch (e) {} token = ""; login(); };
+    app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => show(b.dataset.t, user));
+    const pane = app.querySelector("#pane");
+    if (cur === "manage") return manage(pane);
+    const F = FORMS[cur];
+    pane.innerHTML = `<form>${F.fields.map(field).join("")}<div class="row"><button class="btn" type="submit">Publish</button></div></form>`;
+    const form = pane.querySelector("form"); form.querySelectorAll("input[type=date]").forEach(i => i.valueAsDate = new Date());
+    form.onsubmit = async e => {
+      e.preventDefault(); const btn = form.querySelector("button"); btn.disabled = true; say("Publishing…", true);
+      try {
+        const v = {}; for (const f of F.fields) { const el = form.querySelector("#f_" + f[0]); v[f[0]] = f[1] === "file" ? "" : el.value.trim(); if (f[1] === "file" && el.files[0]) { say("Uploading image…", true); v[f[0]] = await upload(el.files[0]); } }
+        const {name, body} = F.build(v);
+        if (await getFile(`${F.dir}/${name}`)) throw new Error("A file with this name already exists. Change the title or date.");
+        await putFile(`${F.dir}/${name}`, body, `Add ${F.dir}/${name}`);
+        if (!F.noIndex) { const ix = await readIndex(F.dir); if (!ix.list.includes(name)) ix.list.push(name); await writeIndex(F.dir, ix, `Add ${name} to ${F.dir}`); }
+        say(`Published ${name}. The site updates in 1-2 minutes.${F.noIndex ? " The Discord message is sent shortly after." : ""}`, true); form.reset();
+        form.querySelectorAll("input[type=date]").forEach(i => i.valueAsDate = new Date());
+      } catch (er) { say("Error: " + er.message, false); }
+      btn.disabled = false;
+    };
+  }
+
+  async function manage(pane) {
+    pane.innerHTML = `<label for="dirsel">Section</label><select id="dirsel">${["news", "articles", "events", "maps"].map(d => `<option>${d}</option>`).join("")}</select><div id="items"></div>`;
+    const draw = async () => {
+      const dir = pane.querySelector("#dirsel").value, box = pane.querySelector("#items"); box.textContent = "Loading…";
+      try {
+        const ix = await readIndex(dir);
+        box.innerHTML = ix.list.length ? ix.list.map(n => `<div class="item"><span>${esc(n)}</span><button class="chip" data-del="${esc(n)}">Delete</button></div>`).join("") : "<p>Nothing here.</p>";
+        box.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+          const n = b.dataset.del; if (!confirm(`Delete ${dir}/${n}? The change goes live in 1-2 minutes.`)) return;
+          try { const cur = await readIndex(dir); cur.list = cur.list.filter(x => x !== n); await writeIndex(dir, cur, `Remove ${n} from ${dir}`);
+            const f = await getFile(`${dir}/${n}`); if (f) await api(`repos/${REPO}/contents/${dir}/${n}`, {method: "DELETE", body: JSON.stringify({message: `Delete ${dir}/${n}`, sha: f.sha, branch: BRANCH})});
+            say("Deleted " + n, true); draw(); } catch (er) { say("Error: " + er.message, false); }
+        });
+      } catch (er) { box.textContent = "Error: " + er.message; }
+    };
+    pane.querySelector("#dirsel").onchange = draw; draw();
+  }
+
+  async function start() {
+    try {
+      const repo = await api("repos/" + REPO);
+      if (!repo.permissions || !repo.permissions.push) throw new Error("This token has no write access to the repository.");
+      const me = await api("user"); show("news", me.login);
+    } catch (er) { try { sessionStorage.removeItem("gh"); } catch (e) {} token = ""; login(er.message); }
+  }
+  function login(msg) {
+    app.innerHTML = `<p>Restricted area. Sign in with a GitHub token that has write access to the Osu_News repository (see the admin guide).</p><label for="tk">GitHub token</label><input id="tk" type="password" autocomplete="off"><div class="row"><button class="btn" id="go">Sign in</button></div><p class="status err" role="status">${msg ? esc(msg) : ""}</p>`;
+    app.querySelector("#go").onclick = () => { token = app.querySelector("#tk").value.trim(); try { sessionStorage.setItem("gh", token); } catch (e) {} start(); };
+  }
+  token ? start() : login();
+})();

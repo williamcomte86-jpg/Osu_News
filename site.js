@@ -16,7 +16,7 @@ const CONFIG = {
   youtubeChannelId: "UC4izmRi5D5MACagvP1NrY4g"
 };
 /* =========================================================================== */
-const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["episodes.html","Episodes"],["maps.html","Maps"],["socials.html","Socials"],["about.html","About"]];
+const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["episodes.html","Episodes"],["maps.html","Maps"],["events.html","Events"],["socials.html","Socials"],["about.html","About"]];
 const url = h => h === "index.html" ? "./" : h.replace(".html", "");
 const page = document.body.dataset.page;
 document.querySelector("header").innerHTML = `
@@ -260,3 +260,31 @@ if (ptEl) fetch("partners.json?v=" + Date.now()).then(r => r.json()).then(a => {
 /* ---------- Discord widget (needs discordServerId in CONFIG) ---------- */
 const dwEl = document.getElementById("dw");
 if (dwEl && CONFIG.discordServerId) fetch(`https://discord.com/api/guilds/${CONFIG.discordServerId}/widget.json`).then(r => r.json()).then(w => { if (w.name) dwEl.innerHTML = `<div class="card dwidget"><span class="online" aria-hidden="true"></span><span><strong>${w.presence_count}</strong> online in <strong>${esc(w.name)}</strong></span>${w.instant_invite && okUrl(w.instant_invite) ? `<a class="btn small" href="${esc(w.instant_invite)}" target="_blank" rel="noopener">Join</a>` : ""}</div>`; }).catch(() => {});
+
+/* ---------- Events calendar (events/*.json) ---------- */
+const hasTime = e => /^\d{2}:\d{2}$/.test(e.time || "");
+const evTime = e => hasTime(e) ? new Date(`${e.date}T${e.time}:00Z`) : new Date(`${e.date}T23:59:59Z`);
+const evIcs = e => {
+  const f = d => d.toISOString().replace(/[-:]|\.\d{3}/g, ""), st = evTime(e);
+  const when = hasTime(e) ? ["DTSTART:" + f(st), "DTEND:" + f(new Date(+st + 36e5))] : ["DTSTART;VALUE=DATE:" + e.date.replace(/-/g, ""), "DTEND;VALUE=DATE:" + e.date.replace(/-/g, "")];
+  const t = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Osu_News//EN", "BEGIN:VEVENT", "UID:" + e.date + "-" + encodeURIComponent(e.title) + "@osu-news.com", "DTSTAMP:" + f(new Date()), ...when, "SUMMARY:" + e.title, "DESCRIPTION:" + (e.description || "").replace(/\n/g, " "), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  return "data:text/calendar;charset=utf-8," + encodeURIComponent(t);
+};
+const evCard = e => {
+  const d = new Date(e.date + "T12:00:00Z"), n = Math.ceil((evTime(e) - Date.now()) / 864e5);
+  const when = hasTime(e) ? evTime(e).toLocaleString("en-GB", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"}) + " (your time) · " + e.time + " GMT" : fmt(e.date);
+  return `<article class="card event"><div class="datebox"><b>${d.getUTCDate()}</b><span>${d.toLocaleDateString("en-GB", {month: "short", timeZone: "UTC"})}</span></div><div>
+    ${e.type ? `<p class="tags"><span>${esc(e.type)}</span></p>` : ""}<h3>${esc(e.title)}</h3><p>${when}${n > 0 ? ` · in ${n} day${n > 1 ? "s" : ""}` : n === 0 ? " · today" : ""}</p>
+    ${e.description ? `<p>${esc(e.description)}</p>` : ""}<p class="evlinks">${okUrl(e.link) && e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">More info</a>` : ""}<a download="${esc(e.title)}.ics" href="${evIcs(e)}">Add to calendar</a></p></div></article>`;
+};
+const loadEvents = () => loadFolder("events", t => JSON.parse(t)).then(a => a.sort((x, y) => evTime(x) - evTime(y)));
+const upcoming = e => +evTime(e) >= Date.now() - 3 * 36e5;
+const evEl = document.getElementById("events-list");
+if (evEl) loadEvents().then(a => {
+  const up = a.filter(upcoming), past = a.filter(e => !upcoming(e)).reverse();
+  let m = "", out = "";
+  up.forEach(e => { const k = e.date.slice(0, 7); if (k !== m) { m = k; out += `<h2>${new Date(k + "-01T12:00:00Z").toLocaleDateString("en-GB", {month: "long", year: "numeric", timeZone: "UTC"})}</h2>`; } out += evCard(e) + " "; });
+  evEl.innerHTML = (out ? `<div class="stack">${out.replace(/<\/article> /g, "</article>")}</div>` : empty("No upcoming event yet. Come back soon!")) + (past.length ? `<details class="faq"><summary>Past events (${past.length})</summary><div class="stack" style="margin-top:1rem">${past.map(evCard).join("")}</div></details>` : "");
+}).catch(() => fail(evEl));
+const nxEl = document.getElementById("next-events");
+if (nxEl) loadEvents().then(a => { const up = a.filter(upcoming).slice(0, 3); if (up.length) { nxEl.innerHTML = up.map(evCard).join(""); document.getElementById("next-events-wrap").hidden = false; } }).catch(() => {});
