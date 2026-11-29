@@ -208,7 +208,8 @@ if (cd) {
 const tzEl = document.getElementById("tz");
 if (tzEl) {
   const zones = [["gb", "United Kingdom", "Europe/London"], ["eu", "Central Europe", "Europe/Paris"], ["us", "New York", "America/New_York"],
-    ["us", "Los Angeles", "America/Los_Angeles"], ["ca", "Toronto", "America/Toronto"], ["au", "Sydney", "Australia/Sydney"], ["in", "India", "Asia/Kolkata"]];
+    ["us", "Los Angeles", "America/Los_Angeles"], ["ca", "Toronto", "America/Toronto"], ["au", "Sydney", "Australia/Sydney"], ["in", "India", "Asia/Kolkata"],
+    ["cn", "China", "Asia/Shanghai"], ["jp", "Japan", "Asia/Tokyo"], ["ru", "Russia (Moscow)", "Europe/Moscow"]];
   const next = nextRelease(), mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const dayOf = z => next.toLocaleDateString("en-GB", {weekday: "long", timeZone: z}), base = dayOf("UTC");
   const row = (icon, n, z, me) => `<tr${me ? ' class="me"' : ""}><td>${icon}${n}</td><td>${next.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit", timeZone: z})}${dayOf(z) !== base ? ` <small>(${dayOf(z)})</small>` : ""}</td></tr>`;
