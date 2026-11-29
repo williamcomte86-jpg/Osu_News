@@ -66,7 +66,7 @@ Then open <http://localhost:8000>.
 
 - **Support** (problem with the website, general issues): support@osu-news.com
 - **Contact** (join the team, improvement ideas): contact@osu-news.com
-- Or join our **Discord** (https://discord.gg/7Cp25stnEK), or open an [issue](../../issues) on this repository.
+- Or join our **Discord** (link on the website), or open an [issue](../../issues) on this repository.
 
 ## Disclaimer
 

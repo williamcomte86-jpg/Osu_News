@@ -9,26 +9,27 @@ const CONFIG = {
   emailSupport: "support@osu-news.com", // problems with the site, general issues
   emailContact: "contact@osu-news.com", // join the team, improvement ideas
   emailJobs: "jobs@osu-news.com", // applications to join the team
+  discordServerId: "", // optional: Discord server ID (Server Settings > Widget) to show the online counter
   releaseDay: 1,   // weekly episode day: 0=Sunday, 1=Monday ... 6=Saturday
   releaseHourGMT: 16, // release hour in GMT/UTC (16 = 16:00 GMT)
   // Your YouTube channel ID (starts with UC...). YouTube Studio > Settings > Channel > Advanced settings
   youtubeChannelId: "UC4izmRi5D5MACagvP1NrY4g"
 };
 /* =========================================================================== */
-const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["videos.html","Videos"],["socials.html","Socials"],["about.html","About"]];
+const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["episodes.html","Episodes"],["maps.html","Maps"],["socials.html","Socials"],["about.html","About"]];
 const url = h => h === "index.html" ? "./" : h.replace(".html", "");
 const page = document.body.dataset.page;
 document.querySelector("header").innerHTML = `
   <a class="logo" href="./"><span class="dot"></span>Osu_News</a>
   <button class="burger" aria-label="Menu" aria-expanded="false">Menu</button>
-  <nav>${PAGES.map(([h,t])=>`<a href="${url(h)}" ${h.startsWith(page)?'aria-current="page"':''}>${t}</a>`).join("")}
+  <nav aria-label="Main">${PAGES.map(([h,t])=>`<a href="${url(h)}" ${h.startsWith(page)?'aria-current="page"':''}>${t}</a>`).join("")}
   <button class="theme" aria-label="Toggle light/dark theme">◐</button><a class="btn small" href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a></nav>`;
 document.querySelector("footer").innerHTML = `
   <p><strong>Osu_News</strong>: osu! news, every week. Fan channel, not affiliated with ppy / osu!.</p>
   <p><a href="${CONFIG.youtube}" target="_blank" rel="noopener">YouTube</a>
   <a href="${CONFIG.tiktok}" target="_blank" rel="noopener">TikTok</a>
   <a href="${CONFIG.instagram}" target="_blank" rel="noopener">Instagram</a>
-  <a href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a></p>`;
+  <a href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a> <a href="partners">Partners</a> <a href="legal">Legal &amp; privacy</a></p>`;
 const b = document.querySelector(".burger");
 b.onclick = () => { const o = document.body.classList.toggle("open"); b.setAttribute("aria-expanded", o); };
 document.querySelectorAll("[data-link]").forEach(a => {
@@ -64,7 +65,7 @@ async function loadFolder(dir, parse) {
   res.forEach((r, i) => r.status === "rejected" && console.warn(`Skipped ${dir}/${names[i]}:`, r.reason));
   return res.filter(r => r.status === "fulfilled").map(r => r.value).sort((a, b) => new Date(b.date) - new Date(a.date));
 }
-const loadNews = () => loadFolder("news", t => JSON.parse(t));
+const loadNews = () => loadFolder("news", (t, n) => ({...JSON.parse(t), _id: n.replace(".json", "")}));
 const loadArticles = () => loadFolder("articles", (t, n) => ({...front(t), id: n.replace(/\.md$/, "")}));
 
 /* Front matter: a block between two --- lines at the top of the .md file */
@@ -112,8 +113,8 @@ function md(src) {
   return out.join("\n");
 }
 
-const newsCard = n => `<article class="card news-item">${n.image && okUrl(n.image) ? `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy">` : ""}<time datetime="${esc(n.date)}">${fmt(n.date)}</time>
-  <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${okUrl(n.link) && n.link ? `<p><a href="${esc(n.link)}" target="_blank" rel="noopener">Read more</a></p>` : ""}</article>`;
+const newsCard = n => `<article class="card news-item" id="${esc(n._id)}">${n.image && okUrl(n.image) ? `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy">` : ""}<time datetime="${esc(n.date)}">${fmt(n.date)}</time>
+  <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${okUrl(n.link) && n.link ? `<p><a href="${esc(n.link)}" target="_blank" rel="noopener">Read more</a></p>` : ""}${shareBar("https://osu-news.com/news#" + n._id, n.title)}</article>`;
 const tags = a => a.length ? `<p class="tags">${a.map(t => `<span>${esc(t)}</span>`).join("")}</p>` : "";
 const artCard = x => `<a class="card" href="article?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="" loading="lazy">` : ""}<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${tags(x.tags)}</a>`;
 
@@ -153,7 +154,7 @@ if (oneEl) loadArticles().then(a => {
   const heads = [...html.matchAll(/<h2 id="(s\d+)">(.*?)<\/h2>/g)];
   const toc = heads.length >= 3 ? `<nav class="toc" aria-label="Contents"><strong>In this article</strong><ol>${heads.map(h => `<li><a href="#${h[1]}">${h[2]}</a></li>`).join("")}</ol></nav>` : "";
   const link = (y, label) => y ? `<a class="card" href="article?id=${encodeURIComponent(y.id)}"><time>${label}</time><h3>${esc(y.title)}</h3></a>` : "<span></span>";
-  oneEl.innerHTML = `<p class="crumbs"><a href="./">Home</a> › <a href="articles">Articles</a></p><time datetime="${esc(x.date)}">${fmt(x.date)} · ${mins} min read</time><h1>${esc(x.title)}</h1>${tags(x.tags)}${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="">` : ""}${toc}${html}<div class="pager">${link(a[i + 1], "← Older")}${link(a[i - 1], "Newer →")}</div>`;
+  oneEl.innerHTML = `<p class="crumbs"><a href="./">Home</a> › <a href="articles">Articles</a></p><time datetime="${esc(x.date)}">${fmt(x.date)} · ${mins} min read</time><h1>${esc(x.title)}</h1>${tags(x.tags)}${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="">` : ""}${toc}${html}${shareBar(location.origin + "/article?id=" + encodeURIComponent(x.id), x.title)}<div class="pager">${link(a[i + 1], "← Older")}${link(a[i - 1], "Newer →")}</div>`;
 }).catch(() => fail(oneEl));
 
 /* ---------- Theme toggle, icons, back to top ---------- */
@@ -178,7 +179,7 @@ const ICONS = {
 document.querySelectorAll(".card[data-link]").forEach(a => a.insertAdjacentHTML("afterbegin", `<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[a.dataset.link] || ""}</svg>`));
 const toTop = document.createElement("button");
 toTop.className = "totop"; toTop.textContent = "↑"; toTop.setAttribute("aria-label", "Back to top"); toTop.hidden = true;
-toTop.onclick = () => scrollTo({top: 0, behavior: "smooth"});
+toTop.onclick = () => scrollTo({top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
 document.body.append(toTop);
 addEventListener("scroll", () => toTop.hidden = scrollY < 600, {passive: true});
 
@@ -218,3 +219,43 @@ if (tzEl) {
   tzEl.innerHTML = `<table><caption>Release time around the world</caption><tbody>${row('<span class="cc">YOU</span>', "Your time", mine, true)}${zones.map(([c, n, z]) => row(`<img class="flag" src="images/flags/${c}.svg" alt="" width="26" height="17">`, n, z)).join("")}</tbody></table>
     <p>Times adjust automatically for daylight saving.</p>`;
 }
+/* ---------- Share buttons ---------- */
+const shareBar = (url, title) => `<p class="share"><span>Share:</span><button type="button" class="chip" data-copy="${esc(url)}">Copy link</button><a class="chip" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}">X</a>${navigator.share ? `<button type="button" class="chip" data-share="${esc(url)}" data-title="${esc(title)}">More…</button>` : ""}</p>`;
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-copy]"), sh = e.target.closest("[data-share]");
+  if (c) navigator.clipboard.writeText(c.dataset.copy).then(() => { c.textContent = "Copied!"; setTimeout(() => c.textContent = "Copy link", 1500); }).catch(() => {});
+  if (sh) navigator.share({title: sh.dataset.title, url: sh.dataset.share}).catch(() => {});
+});
+
+/* ---------- Accessibility: skip link ---------- */
+const mainEl = document.querySelector("main");
+if (mainEl) { mainEl.id = "main"; mainEl.tabIndex = -1; document.body.insertAdjacentHTML("afterbegin", '<a class="skip" href="#main">Skip to content</a>'); }
+
+/* ---------- Add to calendar (home page) ---------- */
+const calEl = document.getElementById("cal");
+if (calEl) {
+  const ical = d => d.toISOString().replace(/[-:]|\.\d{3}/g, ""), st = nextRelease(), en = new Date(+st + 36e5);
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Osu_News//EN", "BEGIN:VEVENT", "UID:weekly-episode@osu-news.com", "DTSTAMP:" + ical(new Date()), "DTSTART:" + ical(st), "DTEND:" + ical(en),
+    "RRULE:FREQ=WEEKLY", "SUMMARY:New Osu_News episode", "DESCRIPTION:Weekly osu! news - https://osu-news.com", "URL:https://osu-news.com", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const g = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("New Osu_News episode")}&dates=${ical(st)}/${ical(en)}&recur=${encodeURIComponent("RRULE:FREQ=WEEKLY")}&details=${encodeURIComponent("Weekly osu! news - https://osu-news.com")}`;
+  calEl.innerHTML = `<a class="btn small" download="osu-news.ics" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}">Add to calendar (.ics)</a><a class="btn small" target="_blank" rel="noopener" href="${g}">Google Calendar</a>`;
+}
+
+/* ---------- Maps of the week, episodes, partners ---------- */
+const jsonDir = d => loadFolder(d, t => JSON.parse(t));
+const link = (u, label) => okUrl(u) && u ? `<p><a href="${esc(u)}" target="_blank" rel="noopener">${label}</a></p>` : "";
+const mapsEl = document.getElementById("maps-list");
+if (mapsEl) jsonDir("maps").then(a => mapsEl.innerHTML = a.length ? a.map(m => `<article class="card">${m.image && okUrl(m.image) ? `<img class="cover" src="${esc(m.image)}" alt="" loading="lazy">` : ""}<time datetime="${esc(m.date)}">Week of ${fmt(m.date)}</time><h3>${esc(m.title)}</h3><p>${esc(m.artist)} · mapped by <strong>${esc(m.mapper)}</strong></p>${m.note ? `<p>${esc(m.note)}</p>` : ""}${link(m.link, "View on osu!")}</article>`).join("") : empty("No map picked yet.")).catch(() => fail(mapsEl));
+
+const okId = id => /^[\w-]{11}$/.test(id || "");
+const epEl = document.getElementById("episodes-list");
+if (epEl) jsonDir("episodes").then(a => epEl.innerHTML = a.filter(e => okId(e.youtube)).map(e => `<a class="card" href="https://www.youtube.com/watch?v=${e.youtube}" target="_blank" rel="noopener"><img class="cover" src="https://i.ytimg.com/vi/${e.youtube}/hqdefault.jpg" alt="" loading="lazy"><time datetime="${esc(e.date)}">${fmt(e.date)}</time><h3>${esc(e.title)}</h3><p>${esc(e.summary)}</p></a>`).join("") || empty("No episode yet.")).catch(() => fail(epEl));
+const lvEl = document.getElementById("latest-video");
+if (lvEl) jsonDir("episodes").then(a => { const e = a.find(x => okId(x.youtube)); if (e) lvEl.innerHTML = `<h2>Latest episode</h2><div class="video"><iframe src="https://www.youtube.com/embed/${e.youtube}" title="${esc(e.title)}" loading="lazy" allowfullscreen></iframe></div><p><strong>${esc(e.title)}</strong> · ${fmt(e.date)}</p>`; }).catch(() => {});
+
+const ptEl = document.getElementById("partners-list");
+if (ptEl) fetch("partners.json?v=" + Date.now()).then(r => r.json()).then(a => ptEl.innerHTML = a.length ? a.map(p => `<article class="card"><time>${esc(p.type)}</time><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p>${link(p.link, "Visit")}</article>`).join("") : empty("Coming soon.")).catch(() => fail(ptEl));
+
+/* ---------- Discord widget (needs discordServerId in CONFIG) ---------- */
+const dwEl = document.getElementById("dw");
+if (dwEl && CONFIG.discordServerId) fetch(`https://discord.com/api/guilds/${CONFIG.discordServerId}/widget.json`).then(r => r.json()).then(w => { if (w.name) dwEl.innerHTML = `<div class="card dwidget"><span class="online" aria-hidden="true"></span><span><strong>${w.presence_count}</strong> online in <strong>${esc(w.name)}</strong></span>${w.instant_invite && okUrl(w.instant_invite) ? `<a class="btn small" href="${esc(w.instant_invite)}" target="_blank" rel="noopener">Join</a>` : ""}</div>`; }).catch(() => {});
