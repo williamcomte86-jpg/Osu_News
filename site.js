@@ -214,6 +214,8 @@ if (tzEl) {
     ["us", "Los Angeles", "America/Los_Angeles"], ["ca", "Toronto", "America/Toronto"], ["au", "Sydney", "Australia/Sydney"], ["in", "India", "Asia/Kolkata"],
     ["cn", "China", "Asia/Shanghai"], ["jp", "Japan", "Asia/Tokyo"], ["ru", "Russia (Moscow)", "Europe/Moscow"]];
   const next = nextRelease(), mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const wall = z => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone: z, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23"}).formatToParts(next).map(x => [x.type, x.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute); };
+  zones.sort((a, b) => wall(a[2]) - wall(b[2])); // earliest local time first
   const dayOf = z => next.toLocaleDateString("en-GB", {weekday: "long", timeZone: z}), base = dayOf("UTC");
   const row = (icon, n, z, me) => `<tr${me ? ' class="me"' : ""}><td>${icon}${n}</td><td>${next.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit", timeZone: z})}${dayOf(z) !== base ? ` <small>(${dayOf(z)})</small>` : ""}</td></tr>`;
   tzEl.innerHTML = `<table><caption>Release time around the world</caption><tbody>${row('<span class="cc">YOU</span>', "Your time", mine, true)}${zones.map(([c, n, z]) => row(`<img class="flag" src="images/flags/${c}.svg" alt="" width="26" height="17">`, n, z)).join("")}</tbody></table>
@@ -247,11 +249,6 @@ const link = (u, label) => okUrl(u) && u ? `<p><a href="${esc(u)}" target="_blan
 const mapsEl = document.getElementById("maps-list");
 if (mapsEl) jsonDir("maps").then(a => mapsEl.innerHTML = a.length ? a.map(m => `<article class="card">${m.image && okUrl(m.image) ? `<img class="cover" src="${esc(m.image)}" alt="" loading="lazy">` : ""}<time datetime="${esc(m.date)}">Week of ${fmt(m.date)}</time><h3>${esc(m.title)}</h3><p>${esc(m.artist)} · mapped by <strong>${esc(m.mapper)}</strong></p>${m.note ? `<p>${esc(m.note)}</p>` : ""}${link(m.link, "View on osu!")}</article>`).join("") : empty("No map picked yet.")).catch(() => fail(mapsEl));
 
-const okId = id => /^[\w-]{11}$/.test(id || "");
-const epEl = document.getElementById("episodes-list");
-if (epEl) jsonDir("episodes").then(a => epEl.innerHTML = a.filter(e => okId(e.youtube)).map(e => `<a class="card" href="https://www.youtube.com/watch?v=${e.youtube}" target="_blank" rel="noopener"><img class="cover" src="https://i.ytimg.com/vi/${e.youtube}/hqdefault.jpg" alt="" loading="lazy"><time datetime="${esc(e.date)}">${fmt(e.date)}</time><h3>${esc(e.title)}</h3><p>${esc(e.summary)}</p></a>`).join("") || empty("No episode yet.")).catch(() => fail(epEl));
-const lvEl = document.getElementById("latest-video");
-if (lvEl) jsonDir("episodes").then(a => { const e = a.find(x => okId(x.youtube)); if (e) lvEl.innerHTML = `<h2>Latest episode</h2><div class="video"><iframe src="https://www.youtube.com/embed/${e.youtube}" title="${esc(e.title)}" loading="lazy" allowfullscreen></iframe></div><p><strong>${esc(e.title)}</strong> · ${fmt(e.date)}</p>`; }).catch(() => {});
 
 const ptEl = document.getElementById("partners-list");
 if (ptEl) fetch("partners.json?v=" + Date.now()).then(r => r.json()).then(a => ptEl.innerHTML = a.length ? a.map(p => `<article class="card"><time>${esc(p.type)}</time><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p>${link(p.link, "Visit")}</article>`).join("") : empty("Coming soon.")).catch(() => fail(ptEl));
