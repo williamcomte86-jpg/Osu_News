@@ -368,7 +368,8 @@ if (evPage) Promise.all([loadEvents(), loadNews().catch(() => [])]).then(([evs, 
   const cats = (e.categories || []).map(c => typeof c === "string" ? {name: c} : c);
   const links = (e.links || []).filter(l => l.url && okUrl(l.url));
   const rel = news.filter(n => n.event === e._id);
-  const emb = e.bracketEmbed && /^https:\/\//.test(e.bracketEmbed) ? `<div class="video"><iframe src="${esc(e.bracketEmbed)}" title="Bracket" loading="lazy"></iframe></div>` : "";
+  const emb = e.bracketEmbed && /^https:\/\//.test(e.bracketEmbed) ? `<div class="bracket-wrap"><div class="bracket locked"><iframe src="${esc(e.bracketEmbed)}" title="Bracket" loading="lazy" allowfullscreen></iframe><button class="bracket-lock" type="button"><span>Click to explore the bracket</span></button></div>
+    <div class="bracket-bar"><span class="bracket-hint">Scroll the page normally: the bracket is locked.</span><button class="chip" type="button" data-b="lock" hidden>Done, back to the page</button><button class="chip" type="button" data-b="full">Full screen</button><a class="chip" href="${esc(e.bracket && okUrl(e.bracket) ? e.bracket : e.bracketEmbed)}" target="_blank" rel="noopener">Open in a new tab</a></div></div>` : "";
   evPage.innerHTML = `<p class="crumbs"><a href="./">Home</a> › <a href="events">Events</a></p>
     ${evCats(e).length ? `<p class="tags">${evCats(e).map(c => `<span>${esc(c)}</span>`).join("")}</p>` : ""}<h1>${esc(e.title)}</h1>
     <p class="evmeta"><strong>${esc(evWhen(e))}</strong> · ${evStatus(e)}</p>
@@ -382,7 +383,27 @@ if (evPage) Promise.all([loadEvents(), loadNews().catch(() => [])]).then(([evs, 
     ${links.length ? `<h2>Useful links</h2><div class="cta">${links.map(l => `<a class="btn ghost small" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || l.url)}</a>`).join("")}</div>` : ""}
     ${rel.length ? `<h2>News about this event</h2><div class="stack">${rel.map(newsCard).join("")}</div>` : ""}
     ${shareBar("https://osu-news.com/e/" + encodeURIComponent(e._id), e.title)}`;
+  bracketControls(evPage.querySelector(".bracket-wrap"));
 }).catch(() => fail(evPage));
+
+/* Bracket: locked by default so the mouse wheel / finger scrolls the page instead of getting stuck in the embed.
+   Click to explore; it locks again when the pointer leaves it, on "Done", or with Escape. */
+function bracketControls(wrap) {
+  if (!wrap) return;
+  const box = wrap.querySelector(".bracket"), hint = wrap.querySelector(".bracket-hint"), done = wrap.querySelector('[data-b="lock"]'), full = wrap.querySelector('[data-b="full"]');
+  const set = locked => {
+    box.classList.toggle("locked", locked); done.hidden = locked;
+    hint.textContent = locked ? "Scroll the page normally: the bracket is locked." : "Exploring the bracket: move the pointer out of it (or tap outside) to scroll the page again.";
+  };
+  wrap.querySelector(".bracket-lock").onclick = () => set(false);
+  done.onclick = () => set(true);
+  const out = ev => { if (!box.classList.contains("locked") && !document.fullscreenElement && !wrap.contains(ev.target)) set(true); };
+  document.addEventListener("mousemove", out); document.addEventListener("pointerdown", out);
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape") set(true); });
+  if (!box.requestFullscreen) full.hidden = true;
+  full.onclick = () => { set(false); box.requestFullscreen().catch(() => {}); };
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) set(true); });
+}
 
 /* ---------- Visit statistics (GoatCounter, no cookies) and click tracking ---------- */
 if (CONFIG.goatcounter && document.body.dataset.page !== "admin.html") {
