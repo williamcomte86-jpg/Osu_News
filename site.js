@@ -313,7 +313,7 @@ if (evPage) Promise.all([loadEvents(), loadNews().catch(() => [])]).then(([evs, 
   evPage.innerHTML = `<p class="crumbs"><a href="./">Home</a> › <a href="events">Events</a></p>
     ${evCats(e).length ? `<p class="tags">${evCats(e).map(c => `<span>${esc(c)}</span>`).join("")}</p>` : ""}<h1>${esc(e.title)}</h1>
     <p class="evmeta"><strong>${esc(evWhen(e))}</strong> · ${evStatus(e)}</p>
-    ${e.image && okUrl(e.image) ? `<img class="cover" src="${esc(e.image)}" alt="">` : ""}
+    ${e.image && okUrl(e.image) ? `<img class="cover natural" src="${esc(e.image)}" alt="">` : ""}
     ${e.description ? `<p class="lead">${esc(e.description)}</p>` : ""}
     <div class="cta"><a class="btn small" download="${esc(e.title)}.ics" href="${evIcs(e)}">Add to calendar</a>${e.bracket && okUrl(e.bracket) ? `<a class="btn small" href="${esc(e.bracket)}" target="_blank" rel="noopener">Open the bracket</a>` : ""}</div>
     ${cats.length ? `<h2>Categories</h2><div class="grid">${cats.map(c => `<div class="card"><h3>${esc(c.name)}</h3>${c.description ? `<p>${esc(c.description)}</p>` : ""}</div>`).join("")}</div>` : ""}

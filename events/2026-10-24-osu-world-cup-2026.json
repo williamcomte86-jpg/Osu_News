@@ -1,0 +1,30 @@
+{
+  "start": "2026-10-24",
+  "end": "2026-12-13",
+  "title": "osu! World Cup 2026",
+  "categories": [
+    {
+      "name": "Tournament",
+      "description": "The osu! World Cup 2026: national teams compete in the official bracket."
+    }
+  ],
+  "description": "The osu! World Cup 2026 runs from 24 October to 13 December 2026. Follow the bracket and the matches here.",
+  "details": "## About the tournament\n\nThe **osu! World Cup 2026** takes place from **24 October to 13 December 2026**.\n\nRules, schedule and map pools are on the official information page. Follow the matches on the bracket, and use the tournament sheet to follow the details of the event.\n\nWe cover the highlights in our weekly episodes and on our Discord.",
+  "bracket": "https://challonge.com/OWC2026",
+  "bracketEmbed": "https://challonge.com/OWC2026/module",
+  "links": [
+    {
+      "label": "Official information page",
+      "url": "https://osu.ppy.sh/wiki/fr/Tournaments/OWC/2026"
+    },
+    {
+      "label": "Bracket on Challonge",
+      "url": "https://challonge.com/OWC2026"
+    },
+    {
+      "label": "Tournament sheet (Google Sheets)",
+      "url": "https://docs.google.com/spreadsheets/d/136yKaeBtlxHo7o7TQxHflLOw1T67ahn8vF2FTJ0IjFc/edit?rm=minimal&gid=1075626328#gid=1075626328"
+    }
+  ],
+  "image": "images/events/OWC_2026/photo_base.jpg"
+}

@@ -131,3 +131,5 @@ nav{gap:1.1rem}
 #event #article{max-width:none}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem 0}.stat{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.9rem;text-align:center}
 .stat b{display:block;font:800 2rem/1 "Bricolage Grotesque",sans-serif}.stat span{font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--soft)}
+
+.cover.natural{aspect-ratio:auto;object-fit:contain}
