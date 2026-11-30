@@ -23,9 +23,9 @@
 
   // [name, type, label, required, options]
   const FORMS = {
-    news: {label: "News", dir: "news", fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["text", "textarea", "Text", 1], ["link", "url", "Source link (optional)"], ["event", "eventsel", "Related event (optional)"], ["image", "file", "Image (optional)"]],
+    news: {label: "News", dir: "news", draftable: true, fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["text", "textarea", "Text", 1], ["link", "url", "Source link (optional)"], ["event", "eventsel", "Related event (optional)"], ["image", "file", "Image (optional)"]],
       build: v => ({name: `${v.date}-${slug(v.title)}.json`, body: JSON.stringify(clean({date: v.date, title: one(v.title), text: one(v.text), link: v.link, event: v.event, image: v.image}), null, 2)})},
-    article: {label: "Article", dir: "articles", fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["summary", "text", "Summary", 1], ["tags", "text", "Tags (comma separated)"], ["cover", "file", "Cover image (optional)"], ["body", "textarea", "Article (Markdown)", 1]],
+    article: {label: "Article", dir: "articles", draftable: true, fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["summary", "text", "Summary", 1], ["tags", "text", "Tags (comma separated)"], ["cover", "file", "Cover image (optional)"], ["body", "textarea", "Article (Markdown)", 1]],
       build: v => ({name: `${slug(v.title)}.md`, body: `---\ntitle: ${one(v.title)}\ndate: ${v.date}\nsummary: ${one(v.summary)}\ntags: ${one(v.tags)}\n${v.cover ? "cover: " + v.cover + "\n" : ""}---\n${v.body}\n`})},
     event: {label: "Event", dir: "events", fields: [["start", "date", "Start date", 1], ["end", "date", "End date (same as start for one day)"], ["time", "time", "Start time in GMT (optional)"], ["title", "text", "Title", 1], ["categories", "textarea", "Categories (one per line: Name | short description)"], ["description", "textarea", "Short description (shown in the calendar)", 1], ["details", "textarea", "Full page text (Markdown, optional)"], ["bracket", "url", "Bracket link (optional)"], ["bracketEmbed", "url", "Bracket embed link, https (optional)"], ["links", "textarea", "Useful links (one per line: Label | URL)"], ["image", "file", "Cover image (optional)"]],
       build: v => {
@@ -42,6 +42,15 @@
         const monday = d.toISOString().slice(0, 10);
         return {name: `${monday}.json`, body: JSON.stringify(clean({date: monday, link: v.link, note: one(v.note), custom: v.custom, pending: true}), null, 2), after: `Week of ${monday}: title, artist, mapper, difficulty, stars and cover are added from osu! in 1-2 minutes. The map appears on the site and on Discord when that episode is released (Monday 16:00 GMT).`};
       }},
+    vote: {label: "Community vote", dir: "votes", fields: [["week", "date", "Episode where the winner is presented (moved to its Monday)", 1], ["candidates", "textarea", "Candidate maps: one osu! link per line (2 to 10, ideally 3 to 5)", 1], ["days", "select", "Vote duration (days)", 1, ["1", "2", "3", "4", "5", "6", "7"]], ["note", "textarea", "Message under the poll (optional)"]],
+      build: v => {
+        const links = v.candidates.split("\n").map(l => l.trim()).filter(Boolean);
+        if (links.length < 2 || links.length > 10) throw new Error("Give between 2 and 10 osu! links, one per line.");
+        const bad = links.find(l => !/^https:\/\/osu\.ppy\.sh\/(beatmapsets|beatmaps|b|s)\/\d+/.test(l)); if (bad) throw new Error("Not an osu! beatmap link: " + bad);
+        const d = new Date(v.week + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
+        const monday = d.toISOString().slice(0, 10);
+        return {name: `${monday}.json`, body: JSON.stringify(clean({week: monday, candidates: links.map(link => ({link})), days: +v.days || 3, note: one(v.note), pending: true}), null, 2), after: "In 1-2 minutes the maps are filled from osu! and the poll is posted in the map-of-the-week channel. The counts on the site are updated every 2 hours."};
+      }},
     announce: {label: "Discord announcement", dir: "announcements", noIndex: true, fields: [["platform", "select", "Platform", 1, ["YouTube", "TikTok", "Instagram"]], ["title", "text", "Title", 1], ["url", "url", "Post link", 1], ["message", "textarea", "Message (optional)"]],
       build: v => ({name: `${Date.now()}-${slug(v.platform)}.json`, body: JSON.stringify(clean({platform: v.platform, title: one(v.title), url: v.url, message: one(v.message)}), null, 2)})}
   };
@@ -49,32 +58,168 @@
   const field = ([n, t, l, req, opt]) => `<label for="f_${n}">${esc(l)}${req ? " *" : ""}</label>` + (t === "textarea" ? `<textarea id="f_${n}" ${req ? "required" : ""} ${n === "body" ? 'style="min-height:18rem"' : ""}></textarea>` : t === "eventsel" ? `<select id="f_${n}"><option value="">None</option></select>` : t === "select" ? `<select id="f_${n}">${opt.map(o => `<option>${esc(o)}</option>`).join("")}</select>` : `<input id="f_${n}" type="${t}" ${req ? "required" : ""}>`);
   const say = (m, ok) => { const s = app.querySelector(".status"); if (s) { s.className = "status " + (ok ? "ok" : "err"); s.textContent = m; } };
 
-  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["manage", "Manage / delete"], ["stats", "Statistics"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
+  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["results", "Event results"], ["drafts", "Drafts"], ["manage", "Manage / delete"], ["stats", "Statistics"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
 
-  async function show(cur, user) {
-    app.innerHTML = tabs(cur, user) + `<div id="pane"></div><p class="status" role="status"></p>`;
+  /* publishes a built file: file + index (one place, used by Publish and by "Publish now" on a draft) */
+  async function publishBuilt(F, built) {
+    const {name, body} = built;
+    if (await getFile(`${F.dir}/${name}`)) throw new Error("A file with this name already exists (for a map: there is already a map for this week, delete it first in Manage / delete). Change the title or date.");
+    await putFile(`${F.dir}/${name}`, body, `Add ${F.dir}/${name}`);
+    if (!F.noIndex) { const ix = await readIndex(F.dir); if (!ix.list.includes(name)) ix.list.push(name); await writeIndex(F.dir, ix, `Add ${name} to ${F.dir}`); }
+  }
+  const delFile = async (p, msg) => { const f = await getFile(p); if (f) await api(`repos/${REPO}/contents/${p}`, {method: "DELETE", body: JSON.stringify({message: msg, sha: f.sha, branch: BRANCH})}); };
+
+  async function show(cur, user, draft) {
+    app.innerHTML = tabs(cur, user) + `<div id="pane"></div><p class="status" role="status"></p><div id="preview"></div>`;
     app.querySelector("#out").onclick = () => { try { sessionStorage.removeItem("gh"); } catch (e) {} token = ""; login(); };
     app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => show(b.dataset.t, user));
     const pane = app.querySelector("#pane");
     if (cur === "manage") return manage(pane);
     if (cur === "stats") return stats(pane);
+    if (cur === "results") return results(pane);
+    if (cur === "drafts") return drafts(pane, user);
     const F = FORMS[cur];
-    pane.innerHTML = `<form>${F.fields.map(field).join("")}<div class="row"><button class="btn" type="submit">Publish</button></div></form>`;
+    const extra = F.draftable ? `<label for="f__when">Publish later (optional: date and time in your time zone)</label><input id="f__when" type="datetime-local">
+      <p class="hint">Leave empty to publish now. With a date, the post is saved and published automatically at that time (within the hour).</p>` : "";
+    const buttons = F.draftable ? `<button class="btn ghost" type="button" id="b_prev">Preview</button><button class="btn ghost" type="button" id="b_draft">Save as draft</button>` : "";
+    pane.innerHTML = `${draft ? `<p class="note">Editing the draft <strong>${esc(draft.path)}</strong>. Images already uploaded are kept unless you choose a new one.</p>` : ""}<form>${F.fields.map(field).join("")}${extra}<div class="row">${buttons}<button class="btn" type="submit">${draft ? "Publish this draft" : "Publish"}</button></div></form>`;
     const form = pane.querySelector("form");
     const evSel = pane.querySelector("#f_event");
-    if (evSel) fetch("events/index.json?v=" + Date.now()).then(r => r.json()).then(l => l.forEach(n => evSel.insertAdjacentHTML("beforeend", `<option value="${esc(n.replace(".json", ""))}">${esc(n.replace(".json", ""))}</option>`))).catch(() => {}); form.querySelectorAll("input[type=date]").forEach(i => i.value = new Date().toLocaleDateString("en-CA"));
+    const setToday = () => form.querySelectorAll("input[type=date]").forEach(i => { if (!i.value) i.value = new Date().toLocaleDateString("en-CA"); });
+    const fill = () => { if (!draft) return; for (const [k, val] of Object.entries(draft.values)) { const el = form.querySelector("#f_" + k); if (el && el.type !== "file") el.value = val; } };
+    if (evSel) fetch("events/index.json?v=" + Date.now()).then(r => r.json()).then(l => { l.forEach(n => evSel.insertAdjacentHTML("beforeend", `<option value="${esc(n.replace(".json", ""))}">${esc(n.replace(".json", ""))}</option>`)); fill(); }).catch(() => {});
+    fill(); setToday();
+    if (cur === "vote") { form.querySelector("#f_days").value = "3"; voteStatus(pane); }
+    if (draft && draft.publish_at) { const d = new Date(draft.publish_at); form.querySelector("#f__when").value = new Date(+d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
+
+    /* reads the form. doUpload=false (preview): local images are shown without being uploaded */
+    const collect = async doUpload => {
+      const v = {};
+      for (const f of F.fields) {
+        const el = form.querySelector("#f_" + f[0]);
+        if (f[1] !== "file") { v[f[0]] = el.value.trim(); continue; }
+        v[f[0]] = draft && draft.values[f[0]] || "";
+        if (el.files[0]) { if (doUpload) { say("Uploading image…", true); v[f[0]] = await upload(el.files[0]); } else v[f[0]] = URL.createObjectURL(el.files[0]); }
+      }
+      return v;
+    };
+    const when = () => { const w = form.querySelector("#f__when"); return w && w.value ? new Date(w.value) : null; };
+    const done = msg => { say(msg, true); form.reset(); setToday(); app.querySelector("#preview").innerHTML = ""; draft = null; };
+
+    if (F.draftable) {
+      form.querySelector("#b_prev").onclick = async () => {
+        if (!form.reportValidity()) return;
+        const v = await collect(false), box = app.querySelector("#preview");
+        if (cur === "news") box.innerHTML = `<h2>Preview</h2><p class="hint">This is how the news card will look.</p><div class="stack">${newsCard({...v, _id: "preview"})}</div>`;
+        else box.innerHTML = `<h2>Preview</h2><div class="card preview-box"><div id="article"><time>${fmt(v.date)}</time><h1>${esc(v.title)}</h1>${tags(one(v.tags).split(",").map(t => t.trim()).filter(Boolean))}${v.cover ? `<img class="cover" src="${esc(v.cover)}" alt="">` : ""}${md(v.body)}</div></div>`;
+        box.scrollIntoView({behavior: "smooth"});
+      };
+      form.querySelector("#b_draft").onclick = async () => {
+        if (!form.reportValidity()) return;
+        try { const r = await saveDraft(cur, F, await collect(true), when()); if (draft && saveDraft.last !== draft.path) await delFile(draft.path, `Rename draft ${draft.path}`); done(r); } catch (er) { say("Error: " + er.message, false); }
+      };
+    }
     form.onsubmit = async e => {
-      e.preventDefault(); const btn = form.querySelector("button"); btn.disabled = true; say("Publishing…", true);
+      e.preventDefault(); const btn = form.querySelector("button[type=submit]"); btn.disabled = true;
       try {
-        const v = {}; for (const f of F.fields) { const el = form.querySelector("#f_" + f[0]); v[f[0]] = f[1] === "file" ? "" : el.value.trim(); if (f[1] === "file" && el.files[0]) { say("Uploading image…", true); v[f[0]] = await upload(el.files[0]); } }
-        const built = F.build(v), {name, body} = built;
-        if (await getFile(`${F.dir}/${name}`)) throw new Error("A file with this name already exists (for a map: there is already a map for this week, delete it first in Manage / delete). Change the title or date.");
-        await putFile(`${F.dir}/${name}`, body, `Add ${F.dir}/${name}`);
-        if (!F.noIndex) { const ix = await readIndex(F.dir); if (!ix.list.includes(name)) ix.list.push(name); await writeIndex(F.dir, ix, `Add ${name} to ${F.dir}`); }
-        say(`Published ${name}. The site updates in 1-2 minutes.${F.noIndex ? " The Discord message is sent shortly after." : ""} ${built.after || ""}`, true); form.reset();
-        form.querySelectorAll("input[type=date]").forEach(i => i.value = new Date().toLocaleDateString("en-CA"));
+        const v = await collect(true), w = when();
+        if (w && +w > Date.now() + 6e4) { const r = await saveDraft(cur, F, v, w); if (draft && saveDraft.last !== draft.path) await delFile(draft.path, `Rename draft ${draft.path}`); done(r); btn.disabled = false; return; }
+        say("Publishing…", true);
+        const built = F.build(v);
+        await publishBuilt(F, built);
+        if (draft) await delFile(draft.path, `Publish draft ${draft.path}`);
+        done(`Published ${built.name}. The site updates in 1-2 minutes.${F.noIndex ? " The Discord message is sent shortly after." : ""} ${built.after || ""}`);
       } catch (er) { say("Error: " + er.message, false); }
       btn.disabled = false;
+    };
+  }
+
+  /* a draft = drafts/<type>-<name>.json with the form values and the file ready to publish */
+  async function saveDraft(cur, F, v, w) {
+    if (w && F.fields.some(f => f[0] === "date")) v.date = new Date(+w - w.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); // the post is dated on its publication day
+    const built = F.build(v), path = `drafts/${cur}-${built.name.replace(/\.(json|md)$/, "")}.json`;
+    const old = await getFile(path);
+    const data = {type: cur, dir: F.dir, values: v, file: {name: built.name, body: built.body}, publish_at: w ? w.toISOString() : "", saved: new Date().toISOString()};
+    await putFile(path, JSON.stringify(data, null, 2) + "\n", `${old ? "Update" : "Save"} draft ${path}`, old && old.sha);
+    saveDraft.last = path;
+    return w ? `Scheduled: ${built.name} will be published on ${w.toLocaleString("en-GB", {dateStyle: "long", timeStyle: "short"})} (within the hour). See the Drafts tab.` : `Draft saved (${path}). Find it in the Drafts tab.`;
+  }
+
+  async function drafts(pane, user) {
+    pane.innerHTML = "<p>Loading drafts…</p>";
+    let list = [];
+    try { list = (await api(`repos/${REPO}/contents/drafts?ref=${BRANCH}`)).filter(f => f.name.endsWith(".json")); } catch (e) { list = []; }
+    if (!list.length) { pane.innerHTML = `<p class="note">No draft. Use "Save as draft" or "Publish later" in the News or Article tab.</p>`; return; }
+    const items = await Promise.all(list.map(async f => ({path: f.path, ...JSON.parse((await getFile(f.path)).text)})));
+    items.sort((a, b) => (a.publish_at || "9") < (b.publish_at || "9") ? -1 : 1);
+    pane.innerHTML = `<p class="hint">Drafts are not on the site. Scheduled drafts are published automatically (checked every hour). Note: the repository is public, so a draft can be read on GitHub.</p>` + items.map((d, i) => `<div class="item"><span><strong>${esc(d.values.title || d.file.name)}</strong> <small>(${esc(d.type)})</small><br><small>${d.publish_at ? "Scheduled: " + new Date(d.publish_at).toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}) : "Draft, not scheduled"}</small></span>
+      <span class="row" style="margin:0"><button class="chip" data-a="edit" data-i="${i}">Edit</button><button class="chip" data-a="pub" data-i="${i}">Publish now</button><button class="chip" data-a="del" data-i="${i}">Delete</button></span></div>`).join("");
+    pane.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => {
+      const d = items[+b.dataset.i], F = FORMS[d.type];
+      if (b.dataset.a === "edit") return show(d.type, user, d);
+      try {
+        if (b.dataset.a === "pub") { if (!confirm(`Publish "${d.values.title}" now?`)) return; say("Publishing…", true); await publishBuilt(F, d.file); await delFile(d.path, `Publish draft ${d.path}`); say(`Published ${d.file.name}. The site updates in 1-2 minutes.`, true); }
+        else { if (!confirm(`Delete the draft "${d.values.title}"?`)) return; await delFile(d.path, `Delete draft ${d.path}`); say("Draft deleted.", true); }
+        drafts(pane, user);
+      } catch (er) { say("Error: " + er.message, false); }
+    });
+  }
+
+  /* latest votes, with a button to turn the winner into the map of the week */
+  async function voteStatus(pane) {
+    const box = document.createElement("div"); box.innerHTML = "<h2>Latest votes</h2><p>Loading…</p>"; pane.append(box);
+    try {
+      const ix = await readIndex("votes"), names = ix.list.slice(-4).reverse();
+      if (!names.length) { box.innerHTML = "<h2>Latest votes</h2><p class=\"hint\">No vote yet.</p>"; return; }
+      const votes = await Promise.all(names.map(async n => ({n, ...JSON.parse((await getFile("votes/" + n)).text)})));
+      box.innerHTML = "<h2>Latest votes</h2>" + votes.map((v, i) => {
+        const state = v.error ? `Error: ${esc(v.error)}` : v.pending ? "Waiting for the osu! details…" : !v.discord ? "Waiting to be posted on Discord…" : v.closed ? "Closed" : "Open";
+        const list = (v.candidates || []).map((c, k) => `${k === v.winner ? "🏆 " : ""}${esc(c.title ? `${c.artist} - ${c.title} [${c.difficulty}]` : c.link)}${c.votes != null ? ` · <strong>${c.votes}</strong> vote(s)` : ""}`).join("<br>");
+        const btn = v.closed && v.winner != null ? `<button class="chip" data-w="${i}">Use the winner as map of the week (${esc(v.week)})</button>` : "";
+        return `<div class="item"><span><strong>Episode of ${esc(v.week)}</strong> · ${state}<br><small>${list}</small></span>${btn}</div>`;
+      }).join("");
+      box.querySelectorAll("[data-w]").forEach(b => b.onclick = async () => {
+        const v = votes[+b.dataset.w], c = v.candidates[v.winner];
+        if (!confirm(`Make "${c.artist} - ${c.title}" the map of the week for the episode of ${v.week}?`)) return;
+        try { const built = FORMS.map.build({date: v.week, link: c.link, note: `Chosen by the community vote (${c.votes} of ${v.total_votes} votes).`, custom: ""}); await publishBuilt(FORMS.map, built); say(built.after, true); }
+        catch (er) { say("Error: " + er.message, false); }
+      });
+    } catch (er) { box.innerHTML = `<h2>Latest votes</h2><p class="status err">${esc(er.message)}</p>`; }
+  }
+
+  /* results and gallery of an event */
+  async function results(pane) {
+    const ix = await readIndex("events");
+    pane.innerHTML = `<label for="rev">Event</label><select id="rev">${ix.list.slice().reverse().map(n => `<option value="${esc(n)}">${esc(n.replace(".json", ""))}</option>`).join("")}</select>
+      <label for="rres">Results (one per line: Place | Name | Link (optional) | Image (optional))</label><textarea id="rres" style="min-height:9rem" placeholder="1 | PlayerName | https://osu.ppy.sh/users/123"></textarea>
+      <label for="rresimg">Images for the results (optional, one per line, in the same order)</label><input id="rresimg" type="file" accept="image/*" multiple>
+      <label for="rgal">Gallery (one per line: Image | Title | Author | Link)</label><textarea id="rgal" style="min-height:7rem"></textarea>
+      <label for="rgalimg">Add images to the gallery (optional)</label><input id="rgalimg" type="file" accept="image/*" multiple>
+      <div class="row"><button class="btn" id="rsave">Save results</button></div>`;
+    const sel = pane.querySelector("#rev"), cell = s => (s || "").trim();
+    let cur = null;
+    const load = async () => {
+      cur = await getFile("events/" + sel.value); const e = JSON.parse(cur.text);
+      pane.querySelector("#rres").value = (e.results || []).map(r => [r.place, r.name, r.link, r.image].map(x => x || "").join(" | ").replace(/( \| )+$/, "")).join("\n");
+      pane.querySelector("#rgal").value = (e.gallery || []).map(g => [g.image, g.title, g.author, g.link].map(x => x || "").join(" | ").replace(/( \| )+$/, "")).join("\n");
+    };
+    sel.onchange = () => load().catch(er => say("Error: " + er.message, false)); await load();
+    pane.querySelector("#rsave").onclick = async () => {
+      try {
+        say("Saving…", true);
+        const lines = id => pane.querySelector(id).value.split("\n").map(l => l.trim()).filter(Boolean).map(l => l.split("|").map(cell));
+        const res = lines("#rres").map(([place, name, link, image]) => clean({place, name, link, image}));
+        const rf = [...pane.querySelector("#rresimg").files];
+        for (let k = 0; k < rf.length && k < res.length; k++) res[k].image = await upload(rf[k]);
+        const gal = lines("#rgal").map(([image, title, author, link]) => clean({image, title, author, link}));
+        for (const f of pane.querySelector("#rgalimg").files) gal.push({image: await upload(f), title: f.name.replace(/\.[^.]+$/, "")});
+        const fresh = await getFile("events/" + sel.value), e = JSON.parse(fresh.text);
+        if (res.length) e.results = res; else delete e.results;
+        if (gal.length) e.gallery = gal; else delete e.gallery;
+        await putFile("events/" + sel.value, JSON.stringify(e, null, 2) + "\n", `Results for ${sel.value}`, fresh.sha);
+        say(`Saved ${res.length} result(s) and ${gal.length} gallery image(s). The event page updates in 1-2 minutes.`, true); await load();
+        pane.querySelector("#rresimg").value = ""; pane.querySelector("#rgalimg").value = "";
+      } catch (er) { say("Error: " + er.message, false); }
     };
   }
 

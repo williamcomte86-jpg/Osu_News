@@ -1,0 +1,48 @@
+name: Scheduled posts
+on:
+  schedule:
+    - cron: '17 * * * *'   # every hour
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: site-bot
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Publish due drafts
+        id: pub
+        run: python3 .github/scripts/publish_scheduled.py
+      - name: Save, update RSS and republish the site
+        id: save
+        if: steps.pub.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "before=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          python3 .github/scripts/build_feed.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A news articles drafts feed.xml
+          git commit -m "Publish scheduled posts"
+          ok=0
+          for i in 1 2 3; do if git pull --rebase origin main && git push origin HEAD:main; then ok=1; break; fi; sleep 5; done
+          [ $ok = 1 ] || { echo "::error::Could not save. Check Settings > Actions > General > Workflow permissions = Read and write."; exit 1; }
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+      # a commit made by this workflow does not start the Discord workflow: post the new items from here
+      - name: Announce on Discord
+        if: steps.pub.outputs.published == 'true'
+        env:
+          BEFORE: ${{ steps.save.outputs.before }}
+          AFTER: HEAD
+          WH_NEWS: ${{ secrets.DISCORD_WEBHOOK_NEWS }}
+          WH_ARTICLES: ${{ secrets.DISCORD_WEBHOOK_ARTICLES }}
+          WH_ANN: ${{ secrets.DISCORD_WEBHOOK_ANNOUNCEMENTS }}
+        run: python3 .github/scripts/notify.py

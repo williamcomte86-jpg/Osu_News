@@ -1,0 +1,32 @@
+name: RSS feed
+on:
+  push:
+    branches: [main]
+    paths: ['news/**', 'articles/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: site-bot
+  cancel-in-progress: false
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build feed.xml
+        run: python3 .github/scripts/build_feed.py
+      - name: Save feed.xml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add feed.xml
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update RSS feed"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

@@ -146,3 +146,29 @@ nav{gap:1.1rem}
 .mapmeta .stars{background:var(--pink);color:#2a1838}.mapnote{font-style:italic}
 .maps-grid{align-items:start}
 @media (max-width:760px){.mapday{grid-template-columns:1fr}}
+/* live banner */
+.livebar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;background:var(--card);border:2px solid var(--pink);border-radius:99px;padding:.5rem 1.2rem;margin:0 0 1.5rem;font-size:.95rem}
+.livebar a{font-weight:700;text-decoration:none}.livebar a:hover{text-decoration:underline}.livebar small{font-weight:400;color:var(--soft)}
+.livedot{width:.7rem;height:.7rem;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 0 #ff4d4d88;animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 .5rem #ff4d4d00}100%{box-shadow:0 0 0 0 #ff4d4d00}}
+@media (prefers-reduced-motion:reduce){.livedot{animation:none}}
+@media (max-width:760px){.livebar{border-radius:18px}}
+/* event results + gallery */
+.results{align-items:start}.result .place{font:800 1.6rem "Bricolage Grotesque",sans-serif;margin:0;color:var(--ink)}
+.result.gold{border-color:#f5c542}.result.gold .place{color:#c99a12}.result.silver{border-color:#b8c2cc}.result.bronze{border-color:#cd8a52}
+.result .cover{margin:0 0 .8rem}
+.gallery{columns:3 14rem;column-gap:1rem}.gallery figure{break-inside:avoid;margin:0 0 1rem;background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.gallery img{width:100%;height:auto;display:block}.gallery figcaption{padding:.5rem .8rem;font-weight:600;font-size:.9rem}.gallery figcaption span{color:var(--soft);font-weight:400}
+
+/* admin: drafts, preview */
+.hint{color:var(--soft);font-size:.9rem;margin:.3rem 0}.adm .item small{color:var(--soft)}
+#preview{margin-top:2rem}.preview-box #article{max-width:none}.preview-box{padding:1.6rem}
+
+.card.rss{border-color:#ffa94d}
+
+/* community vote */
+.vote{margin:0 0 2rem;border-color:var(--blue)}.vote-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+.vote h2{margin:.2rem 0;font-size:clamp(1.4rem,3.5vw,2rem)}.kick{margin:0;font-weight:700;color:var(--soft);font-size:.9rem}
+.vote-grid{align-items:start}.cand .cover{margin:0 0 .7rem}.cand h3 a{color:var(--ink);text-decoration:none}.cand.win{border-color:#f5c542}
+.badge{display:inline-block;margin:0 0 .3rem;background:#f5c542;color:#2a1838;border-radius:99px;padding:0 .7rem;font-weight:800;font-size:.85rem}
+.bar{height:.6rem;background:var(--line);border-radius:99px;overflow:hidden;margin:.7rem 0 .2rem}.bar span{display:block;height:100%;background:var(--pink);border-radius:99px}

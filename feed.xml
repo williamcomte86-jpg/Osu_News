@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+<channel>
+<title>Osu_News</title>
+<link>https://osu-news.com/</link>
+<description>osu! news every week: game updates, tournaments, records and the community.</description>
+<language>en</language>
+<atom:link href="https://osu-news.com/feed.xml" rel="self" type="application/rss+xml"/>
+<image><url>https://osu-news.com/og-image.png</url><title>Osu_News</title><link>https://osu-news.com/</link></image>
+<lastBuildDate>Mon, 30 Nov 2026 12:00:00 +0000</lastBuildDate>
+<item>
+<title>OWC 2026 finals map pool</title><link>https://osu-news.com/article?id=owc-2026-finals-map-pool</link><guid isPermaLink="false">news-2026-11-30-owc-2026-finals-map-pool</guid>
+<pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><category>News</category><description>The finals map pool of the osu! World Cup 2026 is here: 20 maps across No Mod, Hidden, Hard Rock, Double Time, Free Mod and the Tiebreaker. Watch the showcase and find every map in our article.</description>
+</item>
+<item>
+<title>Winter 2026 Fanart Contest is open</title><link>https://osu-news.com/article?id=winter-2026-fanart-contest</link><guid isPermaLink="false">news-2026-11-30-winter-2026-fanart-contest</guid>
+<pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><category>News</category><description>Draw an osu! (or community) mascot in a winter setting! Entries are open until 11 December 2026. Rewards: main menu feature, osu!supporter, profile badges and banners. All the details are in our article.</description>
+<media:content url="https://osu-news.com/images/events/winter_2026_fanart/winter_2026_banner.jpg" medium="image"/>
+</item>
+<item>
+<title>osu! World Cup 2026 - Finals map pool</title><link>https://osu-news.com/article?id=owc-2026-finals-map-pool</link><guid isPermaLink="false">article-owc-2026-finals-map-pool</guid>
+<pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><category>Article</category><description>The full finals map pool of the osu! World Cup 2026 (20 maps), with the official showcase video.</description>
+</item>
+<item>
+<title>Winter 2026 Fanart Contest - theme, rules and rewards</title><link>https://osu-news.com/article?id=winter-2026-fanart-contest</link><guid isPermaLink="false">article-winter-2026-fanart-contest</guid>
+<pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><category>Article</category><description>The last osu! fanart contest of 2026 is open until 11 December: draw an osu! mascot in a winter setting and win main menu art, osu!supporter, badges and profile banners.</description>
+<media:content url="https://osu-news.com/images/events/winter_2026_fanart/winter_2026_banner.jpg" medium="image"/>
+</item>
+</channel>
+</rss>

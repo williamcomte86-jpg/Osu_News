@@ -31,7 +31,7 @@ document.querySelector("footer").innerHTML = `
   <p><a href="${CONFIG.youtube}" target="_blank" rel="noopener">YouTube</a>
   <a href="${CONFIG.tiktok}" target="_blank" rel="noopener">TikTok</a>
   <a href="${CONFIG.instagram}" target="_blank" rel="noopener">Instagram</a>
-  <a href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a> <a href="partners">Partners</a> <a href="legal">Legal &amp; privacy</a></p>`;
+  <a href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a> <a href="partners">Partners</a> <a href="legal">Legal &amp; privacy</a> <a href="feed.xml">RSS</a></p>`;
 const b = document.querySelector(".burger");
 b.onclick = () => { const o = document.body.classList.toggle("open"); b.setAttribute("aria-expanded", o); };
 document.querySelectorAll("[data-link]").forEach(a => {
@@ -52,7 +52,7 @@ if (yt) {
 /* ---------- News (news/*.json) and articles (articles/*.md) ---------- */
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt = d => new Date(d).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
-const okUrl = u => /^(https?:\/\/[^\s"<>]+|[\w\-./]+)$/.test(u || "") && !/^javascript:/i.test(u);
+const okUrl = u => /^(https?:\/\/[^\s"<>]+|blob:https?:\/\/[^\s"<>]+|[\w\-./]+)$/.test(u || "") && !/^javascript:/i.test(u); // blob: = local preview in the admin panel
 const empty = m => `<p class="note">${m}</p>`;
 const fail = el => (el.innerHTML = empty(location.protocol === "file:" ? "This page cannot load news and articles when opened as a local file. Publish the site on GitHub Pages, or run a local server (see README)." : "Could not load the content. Check the index.json file of this folder."));
 
@@ -310,7 +310,7 @@ const evCard = e => {
   return `<article class="card event"><div class="datebox"><b>${d.getUTCDate()}</b><span>${d.toLocaleDateString("en-GB", {month: "short", timeZone: "UTC"})}</span></div><div>
     ${cats.length ? `<p class="tags">${cats.map(c => `<span>${esc(c)}</span>`).join("")}</p>` : ""}<h3><a href="event?id=${encodeURIComponent(e._id)}">${esc(e.title)}</a></h3>
     <p>${esc(evWhen(e))} · <strong>${evStatus(e)}</strong></p>
-    ${e.description ? `<p>${esc(e.description)}</p>` : ""}<p class="evlinks"><a href="event?id=${encodeURIComponent(e._id)}">Event page</a><a download="${esc(e.title)}.ics" href="${evIcs(e)}">Add to calendar</a></p></div></article>`;
+    ${e.description ? `<p>${esc(e.description)}</p>` : ""}<p class="evlinks"><a href="event?id=${encodeURIComponent(e._id)}">${(e.results || []).length ? "See the results" : "Event page"}</a><a download="${esc(e.title)}.ics" href="${evIcs(e)}">Add to calendar</a></p></div></article>`;
 };
 const loadEvents = () => loadFolder("events", (t, n) => { const o = JSON.parse(t); return {...o, date: o.start || o.date, _id: n.replace(".json", "")}; }).then(a => a.sort((x, y) => evStart(x) - evStart(y)));
 const upcoming = e => +evEnd(e) >= Date.now();
@@ -323,6 +323,25 @@ if (evEl) loadEvents().then(a => {
 }).catch(() => fail(evEl));
 const nxEl = document.getElementById("next-events");
 if (nxEl) loadEvents().then(a => { const up = a.filter(upcoming).slice(0, 3); if (up.length) { nxEl.innerHTML = up.map(evCard).join(""); document.getElementById("next-events-wrap").hidden = false; } }).catch(() => {});
+
+/* Results (podium) and gallery of an event. Fields in the event file:
+   "results": [{"place": "1", "name": "...", "link": "...", "image": "...", "note": "..."}]
+   "gallery": [{"image": "...", "title": "...", "author": "...", "link": "..."}] */
+const evResults = e => {
+  const r = (e.results || []).filter(x => x && x.name);
+  if (!r.length) return "";
+  const medal = p => ({"1": "gold", "2": "silver", "3": "bronze"})[String(p).replace(/\D/g, "")] || "";
+  return `<h2>Results</h2><div class="grid results">${r.map(x => {
+    const img = x.image && okUrl(x.image) ? `<a href="${esc(x.image)}" target="_blank" rel="noopener"><img class="cover" src="${esc(x.image)}" alt="${esc(x.name)}" loading="lazy"></a>` : "";
+    const name = x.link && okUrl(x.link) ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name);
+    return `<div class="card result ${medal(x.place)}">${img}<p class="place">${esc(x.place ? (/^\d+$/.test(x.place) ? "#" + x.place : x.place) : "")}</p><h3>${name}</h3>${x.note ? `<p>${esc(x.note)}</p>` : ""}</div>`;
+  }).join("")}</div>`;
+};
+const evGallery = e => {
+  const g = (e.gallery || []).filter(x => x && x.image && okUrl(x.image));
+  if (!g.length) return "";
+  return `<h2>Gallery</h2><div class="gallery">${g.map(x => `<figure><a href="${esc(x.link && okUrl(x.link) ? x.link : x.image)}" target="_blank" rel="noopener"><img src="${esc(x.image)}" alt="${esc(x.title || "")}" loading="lazy"></a>${x.title || x.author ? `<figcaption>${esc(x.title || "")}${x.author ? ` <span>by ${esc(x.author)}</span>` : ""}</figcaption>` : ""}</figure>`).join("")}</div>`;
+};
 
 /* Event detail page: event?id=<file name without .json> */
 const evPage = document.getElementById("event");
@@ -343,6 +362,7 @@ if (evPage) Promise.all([loadEvents(), loadNews().catch(() => [])]).then(([evs, 
     ${cats.length ? `<h2>Categories</h2><div class="grid">${cats.map(c => `<div class="card"><h3>${esc(c.name)}</h3>${c.description ? `<p>${esc(c.description)}</p>` : ""}</div>`).join("")}</div>` : ""}
     ${e.details ? `<h2>Information</h2><div id="article">${md(e.details)}</div>` : ""}
     ${emb ? `<h2>Bracket</h2>${emb}` : ""}
+    ${evResults(e)}${evGallery(e)}
     ${links.length ? `<h2>Useful links</h2><div class="cta">${links.map(l => `<a class="btn ghost small" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || l.url)}</a>`).join("")}</div>` : ""}
     ${rel.length ? `<h2>News about this event</h2><div class="stack">${rel.map(newsCard).join("")}</div>` : ""}
     ${shareBar(location.origin + "/event?id=" + encodeURIComponent(e._id), e.title)}`;
@@ -360,3 +380,30 @@ document.addEventListener("click", e => {
   const k = a.dataset.link || (a.protocol.startsWith("http") && a.hostname !== location.hostname ? "ext/" + a.hostname : "");
   if (k) goatcounter.count({path: "click/" + k, title: "Click: " + k, event: true});
 });
+/* ---------- "Live now" banner on the home page: events in progress ---------- */
+if (document.body.dataset.page === "index.html" && document.querySelector("main")) loadEvents().then(a => {
+  const now = Date.now(), live = a.filter(e => now >= +evStart(e) && now <= +evEnd(e));
+  if (!live.length) return;
+  const left = e => { const d = Math.ceil((+evEnd(e) - now) / 864e5); return d <= 1 ? "ends today" : `${d} days left`; };
+  document.querySelector("main").insertAdjacentHTML("afterbegin", `<div class="livebar" role="region" aria-label="Events in progress"><span class="livedot" aria-hidden="true"></span><strong>Live now</strong>${live.map(e => `<a href="event?id=${encodeURIComponent(e._id)}">${esc(e.title)} <small>· ${left(e)}</small></a>`).join("")}</div>`);
+}).catch(() => {});
+
+/* ---------- Community vote (Discord poll) on the map of the week page ---------- */
+const voteEl = document.getElementById("vote-box");
+if (voteEl) jsonDir("votes").then(a => {
+  const v = a.filter(x => !x.pending && !x.error && x.discord && (x.candidates || []).length)
+    .sort((x, y) => (y.week > x.week ? 1 : -1))[0];
+  if (!v) return;
+  const ends = v.ends_at ? new Date(v.ends_at) : null;
+  if (v.closed && ends && Date.now() - +ends > 10 * 864e5) return; // old vote: not shown any more
+  const total = v.total_votes || 0, open = !v.closed && (!ends || +ends > Date.now());
+  const left = ends ? Math.max(0, Math.ceil((+ends - Date.now()) / 36e5)) : 0;
+  const url = CONFIG.discordServerId && v.discord.channel_id ? `https://discord.com/channels/${CONFIG.discordServerId}/${v.discord.channel_id}/${v.discord.message_id}` : CONFIG.discord;
+  const status = open ? `Open · ${left > 48 ? Math.ceil(left / 24) + " days" : left + " h"} left` : v.closed ? "Closed" : "Counting the votes…";
+  voteEl.innerHTML = `<section class="vote card"><div class="vote-head"><div><p class="kick">Community vote · episode of ${fmt(v.week)}</p><h2>${open ? "Vote for the next map of the week!" : v.winner != null ? "The community has chosen!" : "Community vote"}</h2><p class="hint">${status}${total ? ` · ${total} vote${total > 1 ? "s" : ""}` : ""} · counts updated every 2 hours</p></div>${open ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Vote on Discord</a>` : ""}</div>
+    <div class="grid vote-grid">${v.candidates.map((c, i) => {
+      const pct = total ? Math.round((c.votes || 0) * 100 / total) : 0, win = i === v.winner;
+      return `<article class="card cand${win ? " win" : ""}">${c.image && okUrl(c.image) ? `<img class="cover" src="${esc(c.image)}" alt="" loading="lazy">` : ""}${win ? `<p class="badge">🏆 Winner</p>` : ""}<h3><a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.title)}</a></h3><p>${esc(c.artist)} · mapped by <strong>${esc(c.mapper)}</strong></p><p class="mapmeta"><span>[${esc(c.difficulty)}]</span><span class="stars">★ ${Number(c.stars || 0).toFixed(2)}</span></p>
+        <div class="bar" role="img" aria-label="${pct}% of the votes"><span style="width:${pct}%"></span></div><p class="hint">${c.votes || 0} vote${(c.votes || 0) > 1 ? "s" : ""} · ${pct}%</p></article>`;
+    }).join("")}</div></section>`;
+}).catch(() => {});
