@@ -18,7 +18,7 @@ const CONFIG = {
   youtubeChannelId: "UC4izmRi5D5MACagvP1NrY4g"
 };
 /* =========================================================================== */
-const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["episodes.html","Episodes"],["maps.html","Maps"],["events.html","Events"],["socials.html","Socials"],["about.html","About"]];
+const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["episodes.html","Episodes"],["maps.html","Map of the day"],["events.html","Events"],["socials.html","Socials"],["about.html","About"]];
 const url = h => h === "index.html" ? "./" : h.replace(".html", "");
 const page = document.body.dataset.page;
 document.querySelector("header").innerHTML = `
@@ -259,7 +259,18 @@ if (calEl) {
 const jsonDir = d => loadFolder(d, t => JSON.parse(t));
 const link = (u, label) => okUrl(u) && u ? `<p><a href="${esc(u)}" target="_blank" rel="noopener">${label}</a></p>` : "";
 const mapsEl = document.getElementById("maps-list");
-if (mapsEl) jsonDir("maps").then(a => mapsEl.innerHTML = a.length ? a.map(m => `<article class="card">${m.image && okUrl(m.image) ? `<img class="cover" src="${esc(m.image)}" alt="" loading="lazy">` : ""}<time datetime="${esc(m.date)}">Week of ${fmt(m.date)}</time><h3>${esc(m.title)}</h3><p>${esc(m.artist)} · mapped by <strong>${esc(m.mapper)}</strong></p>${m.note ? `<p>${esc(m.note)}</p>` : ""}${link(m.link, "View on osu!")}</article>`).join("") : empty("No map picked yet.")).catch(() => fail(mapsEl));
+if (mapsEl) jsonDir("maps").then(a => {
+  const today = new Date().toLocaleDateString("en-CA"); // visitor's local date, YYYY-MM-DD
+  const shown = a.filter(m => m.title && !m.pending && m.date <= today); // future days stay hidden until their day
+  if (!shown.length) { mapsEl.innerHTML = empty("No map of the day yet. Come back soon!"); return; }
+  const info = m => `<p>${esc(m.artist)} · mapped by <strong>${esc(m.mapper)}</strong></p>
+    <p class="mapmeta">${m.difficulty ? `<span>[${esc(m.difficulty)}]</span>` : ""}${m.stars ? `<span class="stars">★ ${Number(m.stars).toFixed(2)}</span>` : ""}${m.mode ? `<span>${esc(m.mode)}</span>` : ""}</p>
+    ${m.note ? `<p class="mapnote">${esc(m.note)}</p>` : ""}${okUrl(m.link) && m.link ? `<div class="actions"><a class="btn small" href="${esc(m.link)}" target="_blank" rel="noopener">View on osu!</a></div>` : ""}`;
+  const cover = m => m.image && okUrl(m.image) ? `<img class="cover" src="${esc(m.image)}" alt="" loading="lazy">` : "";
+  const [top, ...rest] = shown;
+  mapsEl.innerHTML = `<article class="card mapday">${cover(top)}<div><time datetime="${esc(top.date)}">${top.date === today ? "Today · " : ""}${fmt(top.date)}</time><h2>${esc(top.title)}</h2>${info(top)}</div></article>
+    ${rest.length ? `<h2>Previous maps</h2><div class="grid maps-grid">${rest.map(m => `<article class="card">${cover(m)}<time datetime="${esc(m.date)}">${fmt(m.date)}</time><h3>${esc(m.title)}</h3>${info(m)}</article>`).join("")}</div>` : ""}`;
+}).catch(() => fail(mapsEl));
 
 
 const ptEl = document.getElementById("partners-list");

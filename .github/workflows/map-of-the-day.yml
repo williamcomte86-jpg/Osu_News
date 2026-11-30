@@ -1,0 +1,39 @@
+name: Map of the day - osu! details and Discord
+on:
+  push:
+    branches: [main]
+    paths: ['maps/*.json']
+  schedule:
+    - cron: '7 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: map-of-the-day
+jobs:
+  maps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fill map details and announce
+        id: run
+        env:
+          OSU_CLIENT_ID: ${{ secrets.OSU_CLIENT_ID }}
+          OSU_CLIENT_SECRET: ${{ secrets.OSU_CLIENT_SECRET }}
+          DISCORD_WEBHOOK_MAPS: ${{ secrets.DISCORD_WEBHOOK_MAPS }}
+        run: python3 .github/scripts/map_of_the_day.py
+      - name: Save the changes
+        if: steps.run.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add maps
+          git diff --cached --quiet && exit 0
+          git commit -m "Map of the day: add osu! details"
+          git pull --rebase origin main
+          git push
+          # a commit made by this workflow does not always trigger the GitHub Pages build: ask for one
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

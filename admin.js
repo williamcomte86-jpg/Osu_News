@@ -35,8 +35,11 @@
         const links = lines(v.links).map(l => { const [label, ...r] = l.split("|"); return r.length ? {label: label.trim(), url: r.join("|").trim()} : {label: l, url: l}; });
         return {name: `${v.start}-${slug(v.title)}.json`, body: JSON.stringify(clean({start: v.start, end: v.end && v.end !== v.start ? v.end : "", time: v.time, title: one(v.title), categories: categories.length ? categories : "", description: one(v.description), details: v.details, bracket: v.bracket, bracketEmbed: v.bracketEmbed, links: links.length ? links : "", image: v.image}), null, 2)};
       }},
-    map: {label: "Map of the week", dir: "maps", fields: [["date", "date", "Week of", 1], ["title", "text", "Title", 1], ["artist", "text", "Artist", 1], ["mapper", "text", "Mapper", 1], ["note", "textarea", "Why we picked it"], ["link", "url", "osu! link"], ["image", "file", "Image (optional)"]],
-      build: v => ({name: `${v.date}-${slug(v.title)}.json`, body: JSON.stringify(clean({date: v.date, title: one(v.title), artist: one(v.artist), mapper: one(v.mapper), note: one(v.note), link: v.link, image: v.image}), null, 2)})},
+    map: {label: "Map of the day", dir: "maps", fields: [["date", "date", "Date (the day this map is shown)", 1], ["link", "url", "osu! beatmap link", 1], ["note", "textarea", "Why we picked it (optional)"]],
+      build: v => {
+        if (!/^https:\/\/osu\.ppy\.sh\/(beatmapsets|beatmaps|b|s)\/\d+/.test(v.link)) throw new Error("Paste an osu! beatmap link, for example https://osu.ppy.sh/beatmapsets/123456#osu/654321");
+        return {name: `${v.date}.json`, body: JSON.stringify(clean({date: v.date, link: v.link, note: one(v.note), pending: true}), null, 2), after: "Title, artist, mapper, difficulty, stars and cover are added automatically from osu! in 1-2 minutes."};
+      }},
     announce: {label: "Discord announcement", dir: "announcements", noIndex: true, fields: [["platform", "select", "Platform", 1, ["YouTube", "TikTok", "Instagram"]], ["title", "text", "Title", 1], ["url", "url", "Post link", 1], ["message", "textarea", "Message (optional)"]],
       build: v => ({name: `${Date.now()}-${slug(v.platform)}.json`, body: JSON.stringify(clean({platform: v.platform, title: one(v.title), url: v.url, message: one(v.message)}), null, 2)})}
   };
@@ -57,17 +60,17 @@
     pane.innerHTML = `<form>${F.fields.map(field).join("")}<div class="row"><button class="btn" type="submit">Publish</button></div></form>`;
     const form = pane.querySelector("form");
     const evSel = pane.querySelector("#f_event");
-    if (evSel) fetch("events/index.json?v=" + Date.now()).then(r => r.json()).then(l => l.forEach(n => evSel.insertAdjacentHTML("beforeend", `<option value="${esc(n.replace(".json", ""))}">${esc(n.replace(".json", ""))}</option>`))).catch(() => {}); form.querySelectorAll("input[type=date]").forEach(i => i.valueAsDate = new Date());
+    if (evSel) fetch("events/index.json?v=" + Date.now()).then(r => r.json()).then(l => l.forEach(n => evSel.insertAdjacentHTML("beforeend", `<option value="${esc(n.replace(".json", ""))}">${esc(n.replace(".json", ""))}</option>`))).catch(() => {}); form.querySelectorAll("input[type=date]").forEach(i => i.value = new Date().toLocaleDateString("en-CA"));
     form.onsubmit = async e => {
       e.preventDefault(); const btn = form.querySelector("button"); btn.disabled = true; say("Publishing…", true);
       try {
         const v = {}; for (const f of F.fields) { const el = form.querySelector("#f_" + f[0]); v[f[0]] = f[1] === "file" ? "" : el.value.trim(); if (f[1] === "file" && el.files[0]) { say("Uploading image…", true); v[f[0]] = await upload(el.files[0]); } }
-        const {name, body} = F.build(v);
-        if (await getFile(`${F.dir}/${name}`)) throw new Error("A file with this name already exists. Change the title or date.");
+        const built = F.build(v), {name, body} = built;
+        if (await getFile(`${F.dir}/${name}`)) throw new Error("A file with this name already exists (for a map: there is already a map on this day, delete it first in Manage / delete). Change the title or date.");
         await putFile(`${F.dir}/${name}`, body, `Add ${F.dir}/${name}`);
         if (!F.noIndex) { const ix = await readIndex(F.dir); if (!ix.list.includes(name)) ix.list.push(name); await writeIndex(F.dir, ix, `Add ${name} to ${F.dir}`); }
-        say(`Published ${name}. The site updates in 1-2 minutes.${F.noIndex ? " The Discord message is sent shortly after." : ""}`, true); form.reset();
-        form.querySelectorAll("input[type=date]").forEach(i => i.valueAsDate = new Date());
+        say(`Published ${name}. The site updates in 1-2 minutes.${F.noIndex ? " The Discord message is sent shortly after." : ""} ${built.after || ""}`, true); form.reset();
+        form.querySelectorAll("input[type=date]").forEach(i => i.value = new Date().toLocaleDateString("en-CA"));
       } catch (er) { say("Error: " + er.message, false); }
       btn.disabled = false;
     };

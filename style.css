@@ -139,3 +139,10 @@ nav{gap:1.1rem}
 #articles-list,#maps-list,#partners-list .grid{align-items:start}
 .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.9rem 0 0}.actions .btn.ghost{color:var(--ink)}
 .news-item .share{margin-top:.9rem}
+
+.mapday{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.5rem;align-items:center;border-color:var(--pink)}
+.mapday .cover{max-height:none;margin:0}.mapday h2{margin:.2rem 0 .4rem;font-size:clamp(1.6rem,4vw,2.4rem)}
+.mapmeta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}.mapmeta span{background:var(--line);border-radius:99px;padding:.05rem .7rem;font-size:.9rem;font-weight:700;color:var(--ink)}
+.mapmeta .stars{background:var(--pink);color:#2a1838}.mapnote{font-style:italic}
+.maps-grid{align-items:start}
+@media (max-width:760px){.mapday{grid-template-columns:1fr}}
