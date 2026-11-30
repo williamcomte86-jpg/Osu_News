@@ -1,14 +1,15 @@
-"""Map of the day: fills maps/*.json from the osu! API v2 and announces the map on Discord.
+"""Map of the week: fills maps/*.json from the osu! API v2 and announces the map on Discord.
 
 A moderator only adds {"date", "link", "note"} from the admin panel. This script:
 1. completes every file still marked "pending" with the beatmap details (osu! API v2, client credentials);
-2. posts the map of the day on Discord (once), when its date has come.
+2. posts the map on Discord (once), when its episode is released (Monday, release hour GMT).
 Secrets: OSU_CLIENT_ID, OSU_CLIENT_SECRET, DISCORD_WEBHOOK_MAPS.
 """
 import datetime, glob, json, os, re, sys, urllib.request
 
 SITE = "https://osu-news.com"
-UA = {"User-Agent": "Osu_News map of the day (https://osu-news.com)"}
+UA = {"User-Agent": "Osu_News map of the week (https://osu-news.com)"}
+RELEASE_HOUR = int(os.environ.get("RELEASE_HOUR_GMT", "16"))
 MODES = {"osu": "osu!", "taiko": "osu!taiko", "fruits": "osu!catch", "mania": "osu!mania"}
 
 
@@ -73,7 +74,7 @@ def announce(data):
     if data.get("note"):
         desc += "\n\n" + data["note"]
     desc += f"\n\n[View on osu!]({data['link']}) · [All maps]({SITE}/maps)"
-    embed = {"title": "Map of the day · " + datetime.date.fromisoformat(data["date"]).strftime("%d %B %Y"), "url": data["link"],
+    embed = {"title": "Map of the week · " + datetime.date.fromisoformat(data["date"]).strftime("%d %B %Y"), "url": data["link"],
              "description": desc[:4000], "color": 0xFF66AA, "image": {"url": data["image"]}, "footer": {"text": "Osu_News"}}
     try:
         http(hook, {"embeds": [embed]}, {"User-Agent": "DiscordBot (https://osu-news.com, 1.0)"})
@@ -83,7 +84,7 @@ def announce(data):
         return False
 
 
-today = datetime.datetime.now(datetime.timezone.utc).date()
+now = datetime.datetime.now(datetime.timezone.utc)
 changed = False
 for path in sorted(glob.glob("maps/*.json")):
     if path.endswith("index.json"):
@@ -102,9 +103,10 @@ for path in sorted(glob.glob("maps/*.json")):
         day = datetime.date.fromisoformat(data["date"])
     except Exception:
         day = None
-    # announce once, on its day (or just after, if it was added late); never old maps
-    if day and not data.get("pending") and not data.get("error") and data.get("title") and not data.get("announced") \
-            and today - datetime.timedelta(days=2) <= day <= today:
+    # announce once, when its episode is out (Monday at the release hour), or later that week if it was added late
+    release = datetime.datetime.combine(day, datetime.time(RELEASE_HOUR), datetime.timezone.utc) if day else None
+    if release and not data.get("pending") and not data.get("error") and data.get("title") and not data.get("announced") \
+            and release <= now < release + datetime.timedelta(days=7):
         if announce(data):
             data["announced"] = True
             changed = True

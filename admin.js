@@ -35,10 +35,12 @@
         const links = lines(v.links).map(l => { const [label, ...r] = l.split("|"); return r.length ? {label: label.trim(), url: r.join("|").trim()} : {label: l, url: l}; });
         return {name: `${v.start}-${slug(v.title)}.json`, body: JSON.stringify(clean({start: v.start, end: v.end && v.end !== v.start ? v.end : "", time: v.time, title: one(v.title), categories: categories.length ? categories : "", description: one(v.description), details: v.details, bracket: v.bracket, bracketEmbed: v.bracketEmbed, links: links.length ? links : "", image: v.image}), null, 2)};
       }},
-    map: {label: "Map of the day", dir: "maps", fields: [["date", "date", "Date (the day this map is shown)", 1], ["link", "url", "osu! beatmap link", 1], ["note", "textarea", "Why we picked it (optional)"]],
+    map: {label: "Map of the week", dir: "maps", fields: [["date", "date", "Episode date (any day of that week: it is moved to its Monday)", 1], ["link", "url", "osu! beatmap link", 1], ["note", "textarea", "Why we picked it (optional)"]],
       build: v => {
         if (!/^https:\/\/osu\.ppy\.sh\/(beatmapsets|beatmaps|b|s)\/\d+/.test(v.link)) throw new Error("Paste an osu! beatmap link, for example https://osu.ppy.sh/beatmapsets/123456#osu/654321");
-        return {name: `${v.date}.json`, body: JSON.stringify(clean({date: v.date, link: v.link, note: one(v.note), pending: true}), null, 2), after: "Title, artist, mapper, difficulty, stars and cover are added automatically from osu! in 1-2 minutes."};
+        const d = new Date(v.date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); // Monday of that week = episode day
+        const monday = d.toISOString().slice(0, 10);
+        return {name: `${monday}.json`, body: JSON.stringify(clean({date: monday, link: v.link, note: one(v.note), pending: true}), null, 2), after: `Week of ${monday}: title, artist, mapper, difficulty, stars and cover are added from osu! in 1-2 minutes. The map appears on the site and on Discord when that episode is released (Monday 16:00 GMT).`};
       }},
     announce: {label: "Discord announcement", dir: "announcements", noIndex: true, fields: [["platform", "select", "Platform", 1, ["YouTube", "TikTok", "Instagram"]], ["title", "text", "Title", 1], ["url", "url", "Post link", 1], ["message", "textarea", "Message (optional)"]],
       build: v => ({name: `${Date.now()}-${slug(v.platform)}.json`, body: JSON.stringify(clean({platform: v.platform, title: one(v.title), url: v.url, message: one(v.message)}), null, 2)})}
@@ -66,7 +68,7 @@
       try {
         const v = {}; for (const f of F.fields) { const el = form.querySelector("#f_" + f[0]); v[f[0]] = f[1] === "file" ? "" : el.value.trim(); if (f[1] === "file" && el.files[0]) { say("Uploading image…", true); v[f[0]] = await upload(el.files[0]); } }
         const built = F.build(v), {name, body} = built;
-        if (await getFile(`${F.dir}/${name}`)) throw new Error("A file with this name already exists (for a map: there is already a map on this day, delete it first in Manage / delete). Change the title or date.");
+        if (await getFile(`${F.dir}/${name}`)) throw new Error("A file with this name already exists (for a map: there is already a map for this week, delete it first in Manage / delete). Change the title or date.");
         await putFile(`${F.dir}/${name}`, body, `Add ${F.dir}/${name}`);
         if (!F.noIndex) { const ix = await readIndex(F.dir); if (!ix.list.includes(name)) ix.list.push(name); await writeIndex(F.dir, ix, `Add ${name} to ${F.dir}`); }
         say(`Published ${name}. The site updates in 1-2 minutes.${F.noIndex ? " The Discord message is sent shortly after." : ""} ${built.after || ""}`, true); form.reset();
