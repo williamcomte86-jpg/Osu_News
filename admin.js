@@ -101,13 +101,31 @@
       return;
     }
     const dash = `https://${code}.goatcounter.com`, iso = d => d.toISOString().replace(/\.\d{3}/, "");
-    const gc = (path, q) => fetch(`${dash}/api/v0/${path}?${new URLSearchParams(q)}`, {headers: {Authorization: "Bearer " + key, Accept: "application/json"}}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status + (r.status === 401 ? " (wrong key or missing permission)" : "")); return r.json(); });
-    const now = new Date(), day0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    /* GoatCounter limits how fast the API can be called (HTTP 429): one request at a time, wait and retry when limited, and keep results for 5 minutes. */
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const gc = async (path, q, tries = 4) => {
+      const url = `${dash}/api/v0/${path}?${new URLSearchParams(q)}`;
+      try { const c = JSON.parse(sessionStorage.getItem("gc:" + url) || "null"); if (c && Date.now() - c.t < 3e5) return c.d; } catch (e) {}
+      const r = await fetch(url, {headers: {Authorization: "Bearer " + key, Accept: "application/json"}});
+      if (r.status === 429 && tries > 0) {
+        const reset = Number(r.headers.get("X-Rate-Limit-Reset") || r.headers.get("Retry-After")) || 2;
+        pane.querySelector("#gcl").innerHTML = `<p>GoatCounter asks us to slow down, retrying in ${Math.ceil(reset)} s…</p>`;
+        await wait(Math.min(reset, 15) * 1000 + 300);
+        return gc(path, q, tries - 1);
+      }
+      if (!r.ok) throw new Error("HTTP " + r.status + (r.status === 401 || r.status === 403 ? " (wrong key or missing permission)" : r.status === 429 ? " (too many requests, try again in a minute)" : ""));
+      const d = await r.json();
+      try { sessionStorage.setItem("gc:" + url, JSON.stringify({t: Date.now(), d})); } catch (e) {}
+      await wait(400);
+      return d;
+    };
+    const now = new Date(Math.floor(Date.now() / 6e4) * 6e4), day0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     const R = [["Today", day0], ["Last 7 days", new Date(+day0 - 6 * 864e5)], ["Last 30 days", new Date(+day0 - 29 * 864e5)], ["All time", new Date("2026-01-01T00:00:00Z")]];
     pane.innerHTML = `<p>Loading statistics… <a href="${dash}" target="_blank" rel="noopener">Open the full GoatCounter dashboard</a> · <button class="chip" id="gcout">Forget key</button></p><div class="stats" id="gct"></div><div id="gcl"></div>`;
     pane.querySelector("#gcout").onclick = () => { try { sessionStorage.removeItem("gc"); } catch (e) {} stats(pane); };
     try {
-      const tot = await Promise.all(R.map(([, from]) => gc("stats/total", {start: iso(from), end: iso(now)})));
+      const tot = [];
+      for (const [, from] of R) tot.push(await gc("stats/total", {start: iso(from), end: iso(now)}));
       pane.querySelector("#gct").innerHTML = R.map(([l], i) => `<div class="stat"><b>${(tot[i].total ?? 0).toLocaleString("en-GB")}</b><span>${l}<br>page views</span><br><small>${(tot[i].total_events ?? 0).toLocaleString("en-GB")} link clicks</small></div>`).join("");
       const h = await gc("stats/hits", {start: iso(R[1][1]), end: iso(now), limit: 50});
       const rows = (h.hits || []).map(x => ({p: x.path, n: x.count ?? 0, ev: !!x.event}));
