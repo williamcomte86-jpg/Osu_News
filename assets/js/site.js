@@ -31,9 +31,71 @@ document.querySelector("footer").innerHTML = `
   <p><a href="${CONFIG.youtube}" target="_blank" rel="noopener">YouTube</a>
   <a href="${CONFIG.tiktok}" target="_blank" rel="noopener">TikTok</a>
   <a href="${CONFIG.instagram}" target="_blank" rel="noopener">Instagram</a>
-  <a href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a> <a href="partners">Partners</a> <a href="legal">Legal &amp; privacy</a> <a href="feed.xml">RSS</a></p>`;
+  <a href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a> <a href="partners">Partners</a> <a href="legal">Legal &amp; privacy</a> <a href="feed.xml">RSS</a></p>
+  <p><button type="button" class="btn ghost small" data-install hidden>Install the app</button></p>`;
 const b = document.querySelector(".burger");
 b.onclick = () => { const o = document.body.classList.toggle("open"); b.setAttribute("aria-expanded", o); };
+
+/* ---------- Phone layout: bottom tab bar + "More" sheet ---------- */
+const TAB_ICONS = {
+  home: '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7 9h7M7 12.5h7M7 16h4"/>',
+  events: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  map: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',
+  more: '<path d="M4 7h16M4 12h16M4 17h16"/>'
+};
+const ico = k => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TAB_ICONS[k]}</svg>`;
+const TABS = [["index.html", "Home", "home"], ["news.html", "News", "news"], ["events.html", "Events", "events"], ["maps.html", "Map", "map"]];
+const tabbar = document.createElement("nav");
+tabbar.className = "tabbar"; tabbar.setAttribute("aria-label", "Quick navigation");
+tabbar.innerHTML = TABS.map(([h, t, i]) => `<a href="${url(h)}" ${h.startsWith(page) || (h === "events.html" && page === "event.html") ? 'aria-current="page"' : ""}>${ico(i)}<span>${t}</span></a>`).join("")
+  + `<button type="button" class="more" aria-expanded="false" aria-controls="sheet">${ico("more")}<span>More</span></button>`;
+const sheet = document.createElement("div");
+sheet.className = "sheet"; sheet.id = "sheet"; sheet.hidden = true;
+sheet.innerHTML = `<div class="sheet-bg"></div><div class="sheet-card" role="dialog" aria-label="Menu"><span class="sheet-grip"></span>
+  <div class="sheet-links">${[...PAGES, ["partners.html", "Partners"]].map(([h, t]) => `<a href="${url(h)}" ${h.startsWith(page) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</div>
+  <div class="sheet-actions"><button type="button" class="btn small" data-install hidden>Install the app</button><a class="btn small" href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a><button type="button" class="btn ghost small sheet-theme">Light / dark</button></div></div>`;
+if (page !== "admin.html") document.body.append(tabbar, sheet); else document.body.classList.add("no-tabbar");
+const more = tabbar.querySelector(".more");
+const setSheet = o => { sheet.hidden = !o; more.setAttribute("aria-expanded", o); document.body.classList.toggle("sheet-open", o); };
+more.onclick = () => setSheet(sheet.hidden);
+sheet.querySelector(".sheet-bg").onclick = () => setSheet(false);
+sheet.querySelector(".sheet-theme").onclick = () => document.querySelector(".theme").click();
+addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) setSheet(false); });
+
+/* ---------- "Install the app" (PWA) ---------- */
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let installEvt = null;
+const canInstall = () => !isStandalone() && (installEvt || isIOS);
+const iosHelp = document.createElement("dialog");
+iosHelp.className = "ios-help";
+iosHelp.innerHTML = `<h2>Install Osu_News</h2><ol>
+  <li>Open <strong>osu-news.com</strong> in <strong>Safari</strong>.</li>
+  <li>Tap the <strong>Share</strong> button <span class="share-ico" aria-hidden="true">⬆</span> (bottom of the screen on iPhone, top on iPad).</li>
+  <li>Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li></ol>
+  <p>The app opens full screen, like any other app.</p><form method="dialog"><button class="btn small">Got it</button></form>`;
+document.body.append(iosHelp);
+const doInstall = async () => {
+  if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; refreshInstall(); }
+  else if (isIOS) { setSheet(false); iosHelp.showModal ? iosHelp.showModal() : iosHelp.setAttribute("open", ""); }
+};
+let dismissed = false; try { dismissed = localStorage.getItem("installBanner") === "no"; } catch (e) {}
+function refreshInstall() {
+  const ok = canInstall();
+  document.querySelectorAll("[data-install]").forEach(btn => { btn.hidden = !ok; btn.onclick = doInstall; });
+  const old = document.querySelector(".install-banner");
+  if (!ok || dismissed || page !== "index.html" || !matchMedia("(max-width:760px)").matches) { if (old) old.remove(); return; }
+  if (old) return;
+  const bn = document.createElement("div");
+  bn.className = "install-banner";
+  bn.innerHTML = `<img src="assets/images/app/icon-192.png" alt="" width="44" height="44"><p><strong>Osu_News on your phone</strong><br>Install the app: one tap from your home screen.</p><button type="button" class="btn small" data-install>Install</button><button type="button" class="x" aria-label="Hide">✕</button>`;
+  bn.querySelector(".x").onclick = () => { dismissed = true; try { localStorage.setItem("installBanner", "no"); } catch (e) {} bn.remove(); };
+  document.querySelector("main").prepend(bn);
+  bn.querySelector("[data-install]").onclick = doInstall;
+}
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; refreshInstall(); });
+addEventListener("appinstalled", () => { installEvt = null; refreshInstall(); });
 document.querySelectorAll("[data-link]").forEach(a => {
   const v = CONFIG[a.dataset.link] || "#";
   if (v.includes("@") && !v.startsWith("http")) a.href = "mailto:" + v;
@@ -448,3 +510,4 @@ if (voteEl) jsonDir("votes").then(a => {
 /* ---------- Installable app (PWA): offline support ---------- */
 if ("serviceWorker" in navigator && location.protocol === "https:" && document.body.dataset.page !== "admin.html")
   addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+refreshInstall();

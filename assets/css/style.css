@@ -197,3 +197,50 @@ nav{gap:1.1rem}
 .bracket-hint{flex:1 1 16rem;color:var(--soft);font-size:.9rem}
 .bracket-bar a.chip{text-decoration:none}
 @media (max-width:600px){.bracket{height:60vh}}
+
+/* ---------- Phone layout (bottom tab bar, "More" sheet, tighter spacing) ---------- */
+.tabbar,.sheet{display:none}
+.install-banner{display:flex;align-items:center;gap:.8rem;background:var(--card);border:2px solid var(--pink);border-radius:18px;padding:.8rem 1rem;margin:0 0 1.2rem}
+.install-banner img{border-radius:12px;flex:none}
+.install-banner p{margin:0;flex:1;font-size:.9rem;line-height:1.35;color:var(--soft)}.install-banner strong{color:var(--ink)}
+.install-banner .x{background:none;border:0;color:var(--soft);font-size:1.1rem;padding:.4rem;cursor:pointer}
+.ios-help{max-width:22rem;border:2px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:1.4rem}
+.ios-help::backdrop{background:#0008}.ios-help h2{margin:0 0 .6rem}.ios-help ol{padding-left:1.2rem}.ios-help li{margin:.4rem 0}
+.share-ico{display:inline-grid;place-items:center;width:1.4rem;height:1.4rem;border:2px solid currentColor;border-radius:5px;font-size:.8rem}
+@media (max-width:760px){
+ html{-webkit-tap-highlight-color:transparent}
+ body:not(.no-tabbar){padding-bottom:calc(4.4rem + env(safe-area-inset-bottom))}
+ header{padding:calc(.6rem + env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) .6rem max(1rem,env(safe-area-inset-left))}
+ body:not(.no-tabbar) header .burger,body:not(.no-tabbar) header nav{display:none!important}
+ main{padding:1.3rem max(1rem,env(safe-area-inset-left)) 2rem}
+ main h1{font-size:clamp(2rem,9vw,2.6rem)}
+ h2{font-size:1.55rem}
+ .hero{gap:1rem}.hero h1{font-size:2.5rem}.hero p{font-size:1.05rem}.circle{width:150px}.circle .hit{font-size:2.4rem;border-width:6px}
+ .card{padding:1.1rem;border-radius:16px}
+ .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ .chip{min-height:36px}
+ input,select,textarea{font-size:16px!important}
+ .cta{display:flex;flex-wrap:wrap;gap:.6rem}
+ footer{padding:1.5rem 1rem;font-size:.9rem}
+ .totop{bottom:calc(5.2rem + env(safe-area-inset-bottom));width:2.6rem;height:2.6rem;font-size:1.2rem}
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:fixed;top:auto;left:0;right:0;bottom:0;align-items:stretch;z-index:45;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:.35rem max(.3rem,env(safe-area-inset-left)) calc(.35rem + env(safe-area-inset-bottom))}
+ .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.3rem 0;min-height:48px;justify-content:center;font:600 .72rem/1 "Figtree",system-ui,sans-serif;color:var(--soft);text-decoration:none;background:none;border:0;cursor:pointer}
+ .tabbar svg{width:24px;height:24px}
+ .tabbar [aria-current],.tabbar .more[aria-expanded="true"]{color:var(--pink-d)}
+ .tabbar [aria-current] svg{stroke-width:2.6}
+ .sheet:not([hidden]){display:block;position:fixed;inset:0;z-index:44}
+ .sheet-bg{position:absolute;inset:0;background:#0007}
+ .sheet-card{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;padding:.6rem 1rem calc(5rem + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0005;animation:sheetup .2s ease-out}
+ .sheet-grip{display:block;width:2.6rem;height:.3rem;border-radius:9px;background:var(--line);margin:0 auto .8rem}
+ .sheet-links{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+ .sheet-links a{display:flex;align-items:center;min-height:48px;padding:0 1rem;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-weight:700;text-decoration:none}
+ .sheet-links a[aria-current]{border-color:var(--pink);color:var(--pink-d)}
+ .sheet-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+ .sheet-actions .btn{flex:1 1 8rem}
+ body.sheet-open{overflow:hidden}
+}
+@keyframes sheetup{from{transform:translateY(40%);opacity:.5}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet-card{animation:none}}
+@media (display-mode:standalone){footer [data-install]{display:none}}
+button.btn{font:inherit;font-weight:800;cursor:pointer}
+.tabbar a[aria-current]{text-decoration:none}

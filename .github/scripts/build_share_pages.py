@@ -26,7 +26,7 @@ def index(folder):
 def page(title, desc, image, target, kind):
     t, d, img, url = escape(title), escape((desc or "")[:300]), escape(absolute(image or "assets/images/og-image.png")), escape(target)
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{t} | Osu_News</title><meta name="description" content="{d}"><meta name="robots" content="noindex,follow">
 <link rel="canonical" href="{url}"><link rel="icon" href="/assets/images/logo.svg" type="image/svg+xml">
 <meta property="og:site_name" content="Osu_News"><meta property="og:type" content="{kind}"><meta property="og:title" content="{t}">
