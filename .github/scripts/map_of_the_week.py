@@ -85,11 +85,22 @@ def announce(data):
 
 
 now = datetime.datetime.now(datetime.timezone.utc)
-changed = False
+PHASE = os.environ.get("PHASE", "prepare")
+
+if PHASE == "announce":
+    # 2nd step, only after the "announced" marks were saved in the repository: no duplicate message possible
+    todo = json.load(open("/tmp/to_announce.json")) if os.path.exists("/tmp/to_announce.json") else []
+    for path in todo:
+        data = json.load(open(path, encoding="utf-8"))
+        print("announced" if announce(data) else "could not announce", path)
+    sys.exit(0)
+
+changed, to_announce = False, []
 for path in sorted(glob.glob("maps/*.json")):
     if path.endswith("index.json"):
         continue
-    data = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
     if data.get("pending") or not data.get("title"):
         try:
             fill(data)
@@ -107,11 +118,15 @@ for path in sorted(glob.glob("maps/*.json")):
     release = datetime.datetime.combine(day, datetime.time(RELEASE_HOUR), datetime.timezone.utc) if day else None
     if release and not data.get("pending") and not data.get("error") and data.get("title") and not data.get("announced") \
             and release <= now < release + datetime.timedelta(days=7):
-        if announce(data):
-            data["announced"] = True
-            changed = True
-            print("announced", path)
-    json.dump(data, open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
-    open(path, "a", encoding="utf-8").write("\n")
+        data["announced"] = True  # saved to the repo BEFORE the Discord message is sent
+        to_announce.append(path)
+        changed = True
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
 
-open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a").write(f"changed={'true' if changed else 'false'}\n")
+with open("/tmp/to_announce.json", "w") as f:
+    json.dump(to_announce, f)
+with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f:
+    f.write(f"changed={'true' if changed else 'false'}\n")
+print("to announce:", to_announce)

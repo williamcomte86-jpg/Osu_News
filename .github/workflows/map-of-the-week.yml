@@ -2,7 +2,7 @@ name: Map of the week - osu! details and Discord
 on:
   push:
     branches: [main]
-    paths: ['maps/*.json']
+    paths: ['maps/*.json', '!maps/index.json']   # the panel also updates index.json: one run per map, not two
   schedule:
     - cron: '7 16 * * 1'   # Mondays, a few minutes after the 16:00 GMT episode
   workflow_dispatch:
@@ -11,17 +11,20 @@ permissions:
   pages: write
 concurrency:
   group: map-of-the-week
+  cancel-in-progress: false
 jobs:
   maps:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fill map details and announce
+        with:
+          ref: main          # latest version, including what a previous run saved
+          fetch-depth: 0
+      - name: Fill map details (osu! API)
         id: run
         env:
           OSU_CLIENT_ID: ${{ secrets.OSU_CLIENT_ID }}
           OSU_CLIENT_SECRET: ${{ secrets.OSU_CLIENT_SECRET }}
-          DISCORD_WEBHOOK_MAPS: ${{ secrets.DISCORD_WEBHOOK_MAPS }}
         run: python3 .github/scripts/map_of_the_week.py
       - name: Save the changes
         if: steps.run.outputs.changed == 'true'
@@ -33,7 +36,20 @@ jobs:
           git add maps
           git diff --cached --quiet && exit 0
           git commit -m "Map of the week: add osu! details"
-          git pull --rebase origin main
-          git push
-          # a commit made by this workflow does not always trigger the GitHub Pages build: ask for one
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then ok=1; break; fi
+            echo "push failed, retrying in 5 s"; sleep 5
+          done
+          if [ $ok = 0 ]; then
+            echo "::error::Could not save to the repository. Check Settings > Actions > General > Workflow permissions = Read and write."
+            exit 1
+          fi
+          # ask GitHub Pages to republish (a commit from this workflow does not always do it)
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages rebuild request failed (the site will update on the next push)"
+      - name: Announce on Discord
+        if: steps.run.outputs.changed == 'true'
+        env:
+          PHASE: announce
+          DISCORD_WEBHOOK_MAPS: ${{ secrets.DISCORD_WEBHOOK_MAPS }}
+        run: python3 .github/scripts/map_of_the_week.py
