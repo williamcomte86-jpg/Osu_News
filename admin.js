@@ -121,7 +121,7 @@
     };
     const now = new Date(Math.ceil(Date.now() / 36e5) * 36e5), day0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
     const R = [["Today", day0], ["Last 7 days", new Date(+day0 - 6 * 864e5)], ["Last 30 days", new Date(+day0 - 29 * 864e5)], ["All time", new Date((CONFIG.statsSince || "2026-11-28") + "T00:00:00Z")]];
-    pane.innerHTML = `<p>Loading statistics… <a href="${dash}" target="_blank" rel="noopener">Open the full GoatCounter dashboard</a> · <button class="chip" id="gcout">Forget key</button></p><div class="stats" id="gct"></div><div id="gcl"></div>`;
+    pane.innerHTML = `<p><span id="gcs">Loading statistics…</span> <a href="${dash}" target="_blank" rel="noopener">Open the full GoatCounter dashboard</a> · <button class="chip" id="gcout">Forget key</button></p><div class="stats" id="gct"></div><div id="gcl"></div>`;
     pane.querySelector("#gcout").onclick = () => { try { sessionStorage.removeItem("gc"); } catch (e) {} stats(pane); };
     try {
       const tot = [];
@@ -132,6 +132,7 @@
       const rows = (h.hits || []).map(x => ({p: x.path, n: x.count ?? 0, ev: !!x.event}));
       const tab = (title, a) => `<h3>${title}</h3>${a.length ? a.slice(0, 12).map(x => `<div class="item"><span>${esc(x.p)}</span><strong>${x.n}</strong></div>`).join("") : "<p>No data yet.</p>"}`;
       pane.querySelector("#gcl").innerHTML = tab("Top pages (last 7 days)", rows.filter(x => !x.ev)) + tab("Most clicked links (last 7 days)", rows.filter(x => x.ev));
+      const st = pane.querySelector("#gcs"); if (st) st.textContent = `Updated ${new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"})}.`;
       say("", true);
     } catch (er) {
       pane.querySelector("#gcl").innerHTML = `<p class="status err">Could not load statistics: ${esc(er.message)}. If it says "Failed to fetch", your browser blocked the request: use the full GoatCounter dashboard instead.</p>`;
