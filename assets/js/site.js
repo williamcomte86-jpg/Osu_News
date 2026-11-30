@@ -11,7 +11,8 @@ const CONFIG = {
   emailJobs: "jobs@osu-news.com", // applications to join the team
   emailSubmit: "submit@osu-news.com", // news tips sent by the community ("Send us a news" page)
   submitForm: "", // optional: link of a Google Form for news tips (leave "" to use only the email form)
-  onesignalAppId: "", // optional: OneSignal App ID, turns on phone notifications (see the guide)
+  onesignalAppId: "6042bed7-7d45-406f-aca6-cb6f027cf332", // OneSignal App ID (public): turns on phone notifications
+  onesignalSafariId: "web.onesignal.auto.1a908d8f-b1c2-454b-a8c2-6bb9d82d2555", // OneSignal Safari web ID (public), for Safari on Mac
   buttondown: "", // optional: Buttondown username, turns on the weekly newsletter sign-up
   discordServerId: "", // optional: Discord server ID (Server Settings > Widget) to show the online counter
   goatcounter: "raptor",
@@ -662,7 +663,7 @@ if (CONFIG.onesignalAppId && page !== "admin.html" && location.protocol === "htt
   const sdk = document.createElement("script"); sdk.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; sdk.defer = true; document.head.append(sdk);
   const pushBtns = () => document.querySelectorAll("[data-push]");
   OneSignalDeferred.push(async OneSignal => {
-    await OneSignal.init({appId: CONFIG.onesignalAppId, serviceWorkerPath: "push/onesignal/OneSignalSDKWorker.js", serviceWorkerParam: {scope: "/push/onesignal/"}, allowLocalhostAsSecureOrigin: true});
+    await OneSignal.init({appId: CONFIG.onesignalAppId, ...(CONFIG.onesignalSafariId ? {safari_web_id: CONFIG.onesignalSafariId} : {}), serviceWorkerPath: "push/onesignal/OneSignalSDKWorker.js", serviceWorkerParam: {scope: "/push/onesignal/"}, allowLocalhostAsSecureOrigin: true});
     const draw = () => { const on = OneSignal.User.PushSubscription.optedIn; pushBtns().forEach(b => { b.hidden = false; b.textContent = on ? "🔔 Notifications on (turn off)" : "🔔 Get notifications"; }); };
     pushBtns().forEach(b => b.onclick = async () => {
       if (isIOS && !isStandalone()) { setSheet(false); iosHelp.querySelector("h2").textContent = "Install the app first"; iosHelp.showModal(); return; }
