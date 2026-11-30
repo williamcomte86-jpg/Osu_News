@@ -1,0 +1,48 @@
+name: Weekly newsletter (email)
+on:
+  schedule:
+    - cron: '41 16 * * 1'   # Mondays 16:41 UTC, after the 16:00 GMT episode
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'test = create a draft in Buttondown (nothing is sent) / send = send now'
+        type: choice
+        options: [test, send]
+        default: test
+permissions:
+  contents: write
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+jobs:
+  newsletter:
+    runs-on: ubuntu-latest
+    env:
+      MODE: ${{ github.event.inputs.mode || 'send' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build the email
+        env:
+          PHASE: prepare
+        run: python3 .github/scripts/newsletter.py
+      - name: Remember this week is sent
+        if: env.MODE == 'send'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/newsletter.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Newsletter sent"
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then ok=1; break; fi
+            sleep 5
+          done
+          if [ $ok = 0 ]; then echo "::error::Could not save (Workflow permissions must be Read and write)"; exit 1; fi
+      - name: Send with Buttondown
+        env:
+          PHASE: send
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+        run: python3 .github/scripts/newsletter.py

@@ -1,0 +1,47 @@
+name: Weekly osu! rankings
+on:
+  schedule:
+    - cron: '23 17 * * 0'   # Sundays 17:23 UTC: ready for the team the day before the Monday episode
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: rankings
+  cancel-in-progress: false
+jobs:
+  rankings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Get the rankings (osu! API)
+        env:
+          OSU_CLIENT_ID: ${{ secrets.OSU_CLIENT_ID }}
+          OSU_CLIENT_SECRET: ${{ secrets.OSU_CLIENT_SECRET }}
+        run: python3 .github/scripts/rankings.py
+      - name: Save the rankings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/rankings
+          git diff --cached --quiet && exit 0
+          git commit -m "Rankings of the week"
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then ok=1; break; fi
+            echo "push failed, retrying in 5 s"; sleep 5
+          done
+          if [ $ok = 0 ]; then
+            echo "::error::Could not save to the repository. Check Settings > Actions > General > Workflow permissions = Read and write."
+            exit 1
+          fi
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages rebuild request failed (the site will update on the next push)"
+      - name: Send the summary to the team (Discord)
+        env:
+          PHASE: post
+          DISCORD_WEBHOOK_TEAM: ${{ secrets.DISCORD_WEBHOOK_TEAM }}
+        run: python3 .github/scripts/rankings.py

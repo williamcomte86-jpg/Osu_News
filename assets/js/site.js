@@ -9,6 +9,10 @@ const CONFIG = {
   emailSupport: "support@osu-news.com", // problems with the site, general issues
   emailContact: "contact@osu-news.com", // join the team, improvement ideas
   emailJobs: "jobs@osu-news.com", // applications to join the team
+  emailSubmit: "submit@osu-news.com", // news tips sent by the community ("Send us a news" page)
+  submitForm: "", // optional: link of a Google Form for news tips (leave "" to use only the email form)
+  onesignalAppId: "", // optional: OneSignal App ID, turns on phone notifications (see the guide)
+  buttondown: "", // optional: Buttondown username, turns on the weekly newsletter sign-up
   discordServerId: "", // optional: Discord server ID (Server Settings > Widget) to show the online counter
   goatcounter: "raptor",
   statsSince: "2026-11-28", // first day of the "All time" statistics (site launch) // GoatCounter site code, e.g. "osu-news" for osu-news.goatcounter.com (enables visit statistics)
@@ -18,7 +22,7 @@ const CONFIG = {
   youtubeChannelId: "UC4izmRi5D5MACagvP1NrY4g"
 };
 /* =========================================================================== */
-const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["episodes.html","Episodes"],["maps.html","Map of the week"],["events.html","Events"],["socials.html","Socials"],["about.html","About"]];
+const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["episodes.html","Episodes"],["maps.html","Map of the week"],["rankings.html","Rankings"],["events.html","Events"],["socials.html","Socials"],["about.html","About"]];
 const url = h => h === "index.html" ? "./" : h.replace(".html", "");
 const page = document.body.dataset.page;
 document.querySelector("header").innerHTML = `
@@ -31,8 +35,8 @@ document.querySelector("footer").innerHTML = `
   <p><a href="${CONFIG.youtube}" target="_blank" rel="noopener">YouTube</a>
   <a href="${CONFIG.tiktok}" target="_blank" rel="noopener">TikTok</a>
   <a href="${CONFIG.instagram}" target="_blank" rel="noopener">Instagram</a>
-  <a href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a> <a href="partners">Partners</a> <a href="legal">Legal &amp; privacy</a> <a href="feed.xml">RSS</a></p>
-  <p><button type="button" class="btn ghost small" data-install hidden>Install the app</button></p>`;
+  <a href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a> <a href="partners">Partners</a> <a href="glossary">Glossary</a> <a href="saved">Saved</a> <a href="submit">Send a news</a> <a href="legal">Legal &amp; privacy</a> <a href="feed.xml">RSS</a></p>
+  <p><button type="button" class="btn ghost small" data-install hidden>Install the app</button> <button type="button" class="btn ghost small" data-push hidden>Get notifications</button></p>`;
 const b = document.querySelector(".burger");
 b.onclick = () => { const o = document.body.classList.toggle("open"); b.setAttribute("aria-expanded", o); };
 
@@ -53,8 +57,8 @@ tabbar.innerHTML = TABS.map(([h, t, i]) => `<a href="${url(h)}" ${h.startsWith(p
 const sheet = document.createElement("div");
 sheet.className = "sheet"; sheet.id = "sheet"; sheet.hidden = true;
 sheet.innerHTML = `<div class="sheet-bg"></div><div class="sheet-card" role="dialog" aria-label="Menu"><span class="sheet-grip"></span>
-  <div class="sheet-links">${[...PAGES, ["partners.html", "Partners"]].map(([h, t]) => `<a href="${url(h)}" ${h.startsWith(page) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</div>
-  <div class="sheet-actions"><button type="button" class="btn small" data-install hidden>Install the app</button><a class="btn small" href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a><button type="button" class="btn ghost small sheet-theme">Light / dark</button></div></div>`;
+  <div class="sheet-links">${[...PAGES, ["saved.html", "Saved"], ["glossary.html", "Glossary"], ["submit.html", "Send a news"], ["partners.html", "Partners"]].map(([h, t]) => `<a href="${url(h)}" ${h.startsWith(page) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</div>
+  <div class="sheet-actions"><button type="button" class="btn small" data-install hidden>Install the app</button><button type="button" class="btn small" data-push hidden>Get notifications</button><a class="btn small" href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a><button type="button" class="btn ghost small sheet-theme">Light / dark</button></div></div>`;
 if (page !== "admin.html") document.body.append(tabbar, sheet); else document.body.classList.add("no-tabbar");
 const more = tabbar.querySelector(".more");
 const setSheet = o => { sheet.hidden = !o; more.setAttribute("aria-expanded", o); document.body.classList.toggle("sheet-open", o); };
@@ -137,8 +141,8 @@ function eventImages() {
   return evImgCache;
 }
 const withEventImage = (key, list) => list.some(x => x.event && !x[key]) ? eventImages().then(m => list.map(x => x.event && !x[key] && m[x.event] ? {...x, [key]: m[x.event]} : x)) : list;
-const loadNews = () => loadFolder("news", (t, n) => ({...JSON.parse(t), _id: n.replace(".json", "")})).then(l => withEventImage("image", l));
-const loadArticles = () => loadFolder("articles", (t, n) => ({...front(t), id: n.replace(/\.md$/, "")})).then(l => withEventImage("cover", l));
+const loadNews = () => loadFolder("news", (t, n) => ({...JSON.parse(t), _id: n.replace(".json", "")})).then(l => withEventImage("image", l)).then(l => markNew("news", l, "_id"));
+const loadArticles = () => loadFolder("articles", (t, n) => ({...front(t), id: n.replace(/\.md$/, "")})).then(l => withEventImage("cover", l)).then(l => markNew("articles", l, "id"));
 
 /* Front matter: a block between two --- lines at the top of the .md file */
 function front(text) {
@@ -185,13 +189,100 @@ function md(src) {
   return out.join("\n");
 }
 
+/* ---------- "New" badge: items not seen since the visitor's last visit (kept for the whole visit) ---------- */
+const NEW_BADGE = '<span class="new-badge">New</span>';
+function markNew(type, list, key) {
+  try {
+    const ids = list.map(x => x[key]);
+    let fresh = JSON.parse(sessionStorage.getItem("fresh-" + type) || "null");
+    const seen = JSON.parse(localStorage.getItem("seen-" + type) || "null");
+    if (!fresh) { fresh = seen ? ids.filter(i => !seen.includes(i)) : []; sessionStorage.setItem("fresh-" + type, JSON.stringify(fresh)); }
+    localStorage.setItem("seen-" + type, JSON.stringify([...new Set([...ids, ...(seen || [])])].slice(0, 400)));
+    list.forEach(x => { x._new = fresh.includes(x[key]); });
+  } catch (e) {}
+  return list;
+}
+
+/* ---------- Saved articles (favorites), readable offline in the app ---------- */
+const SAVED_CACHE = "osu-news-saved";
+const getSaved = () => { try { return JSON.parse(localStorage.getItem("saved") || "[]"); } catch (e) { return []; } };
+const setSaved = l => { try { localStorage.setItem("saved", JSON.stringify(l)); } catch (e) {} };
+const isSaved = id => getSaved().some(x => x.id === id);
+const offlineFiles = x => ["saved", "article?id=" + encodeURIComponent(x.id), "data/articles/index.json", `data/articles/${x.id}.md`, "assets/css/style.css", "assets/js/site.js", ...(x.cover && okUrl(x.cover) ? [x.cover] : [])];
+async function keepOffline(x, keep) {
+  if (!("caches" in window)) return;
+  try {
+    const c = await caches.open(SAVED_CACHE);
+    if (keep) await Promise.all(offlineFiles(x).map(u => fetch(u, {cache: "no-store"}).then(r => r.ok && c.put(u, r)).catch(() => {})));
+    else await c.delete("data/articles/" + x.id + ".md").catch(() => {});
+  } catch (e) {}
+}
+function saveButton(btn, x) {
+  if (!btn) return;
+  const draw = () => { const on = isSaved(x.id); btn.textContent = on ? "♥ Saved (read it offline)" : "♡ Save for later"; btn.setAttribute("aria-pressed", on); };
+  btn.onclick = () => {
+    const on = isSaved(x.id), l = getSaved().filter(y => y.id !== x.id);
+    if (!on) l.unshift({id: x.id, title: x.title, date: x.date, summary: x.summary || "", cover: x.cover || "", saved: Date.now()});
+    setSaved(l); keepOffline(x, !on); draw();
+  };
+  draw();
+}
+
+/* ---------- osu! glossary: terms in articles get a definition on hover / tap ---------- */
+let glossaryP;
+const loadGlossary = () => glossaryP || (glossaryP = fetch("data/glossary.json?v=" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []));
+let tip;
+function showTip(el) {
+  if (!tip) { tip = document.createElement("div"); tip.className = "gloss-tip"; tip.setAttribute("role", "tooltip"); tip.id = "gloss-tip"; document.body.append(tip); }
+  tip.innerHTML = `<strong>${esc(el.dataset.term)}</strong> ${esc(el.dataset.def)}<a href="glossary#${encodeURIComponent(el.dataset.term)}">Glossary</a>`;
+  tip.hidden = false;
+  const r = el.getBoundingClientRect(), w = Math.min(300, innerWidth - 24);
+  tip.style.width = w + "px";
+  tip.style.left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 12)) + scrollX + "px";
+  const h = tip.offsetHeight, above = r.top - h - 10 > 70;
+  tip.style.top = (above ? r.top - h - 8 : r.bottom + 8) + scrollY + "px";
+  el.setAttribute("aria-describedby", "gloss-tip");
+}
+const hideTip = () => { if (tip) tip.hidden = true; };
+async function glossify(rootEl) {
+  if (!rootEl) return;
+  const terms = (await loadGlossary()).flatMap(g => [g.term, ...(g.aliases || [])].filter(Boolean).map(t => ({t, g})));
+  if (!terms.length) return;
+  terms.sort((a, b) => b.t.length - a.t.length);
+  const done = new Set();
+  const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest("a,code,pre,h1,h2,h3,button,.gloss,.tags,time,.crumbs,.share,.pager,.toc") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    let text = node.nodeValue, hit = null;
+    for (const {t, g} of terms) {
+      if (done.has(g.term)) continue;
+      const strict = t === t.toUpperCase() || /\d/.test(t);
+      const m = new RegExp(`(?<![\\w-])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`, strict ? "" : "i").exec(text);
+      if (m && (!hit || m.index < hit.m.index)) hit = {m, g};
+    }
+    if (!hit) continue;
+    done.add(hit.g.term);
+    const after = node.splitText(hit.m.index); after.nodeValue = after.nodeValue.slice(hit.m[0].length);
+    const span = document.createElement("span");
+    span.className = "gloss"; span.tabIndex = 0; span.textContent = hit.m[0];
+    span.dataset.term = hit.g.term; span.dataset.def = hit.g.def;
+    after.before(span);
+    nodes.push(after);
+  }
+}
+document.addEventListener("mouseover", e => { const g = e.target.closest && e.target.closest(".gloss"); if (g) showTip(g); else if (!e.target.closest || !e.target.closest(".gloss-tip")) hideTip(); });
+document.addEventListener("focusin", e => { if (e.target.classList && e.target.classList.contains("gloss")) showTip(e.target); });
+document.addEventListener("click", e => { const g = e.target.closest && e.target.closest(".gloss"); if (g) showTip(g); else if (!e.target.closest(".gloss-tip")) hideTip(); });
+addEventListener("scroll", hideTip, {passive: true});
+addEventListener("keydown", e => { if (e.key === "Escape") hideTip(); });
+
 const newsCard = n => {
   const acts = (okUrl(n.link) && n.link ? `<a class="btn small" href="${esc(n.link)}"${/^https?:\/\/(www\.)?osu-news\.com/.test(n.link) ? "" : ' target="_blank" rel="noopener"'}>Read more</a>` : "") + (n.event ? `<a class="btn ghost small" href="event?id=${encodeURIComponent(n.event)}">See the event page</a>` : "");
-  return `<article class="card news-item" id="${esc(n._id)}">${n.image && okUrl(n.image) ? `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy">` : ""}<time datetime="${esc(n.date)}">${fmt(n.date)}</time>
+  return `<article class="card news-item" id="${esc(n._id)}">${n.image && okUrl(n.image) ? `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy">` : ""}${n._new ? NEW_BADGE : ""}<time datetime="${esc(n.date)}">${fmt(n.date)}</time>
   <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${acts ? `<div class="actions">${acts}</div>` : ""}${shareBar("https://osu-news.com/n/" + n._id, n.title)}</article>`;
 };
 const tags = a => a.length ? `<p class="tags">${a.map(t => `<span>${esc(t)}</span>`).join("")}</p>` : "";
-const artCard = x => `<a class="card" href="article?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="" loading="lazy">` : ""}<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${tags(x.tags)}</a>`;
+const artCard = x => `<a class="card" href="article?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="" loading="lazy">` : ""}${x._new ? NEW_BADGE : ""}<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${tags(x.tags)}</a>`;
 
 const newsEl = document.getElementById("news-list");
 if (newsEl) loadNews().then(a => {
@@ -229,7 +320,9 @@ if (oneEl) loadArticles().then(a => {
   const heads = [...html.matchAll(/<h2 id="(s\d+)">(.*?)<\/h2>/g)];
   const toc = heads.length >= 3 ? `<nav class="toc" aria-label="Contents"><strong>In this article</strong><ol>${heads.map(h => `<li><a href="#${h[1]}">${h[2]}</a></li>`).join("")}</ol></nav>` : "";
   const link = (y, label) => y ? `<a class="card" href="article?id=${encodeURIComponent(y.id)}"><time>${label}</time><h3>${esc(y.title)}</h3></a>` : "<span></span>";
-  oneEl.innerHTML = `<p class="crumbs"><a href="./">Home</a> › <a href="articles">Articles</a></p><time datetime="${esc(x.date)}">${fmt(x.date)} · ${mins} min read</time><h1>${esc(x.title)}</h1>${tags(x.tags)}${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="">` : ""}${toc}${html}${shareBar("https://osu-news.com/p/" + encodeURIComponent(x.id), x.title)}<div class="pager">${link(a[i + 1], "← Older")}${link(a[i - 1], "Newer →")}</div>`;
+  oneEl.innerHTML = `<p class="crumbs"><a href="./">Home</a> › <a href="articles">Articles</a></p><time datetime="${esc(x.date)}">${fmt(x.date)} · ${mins} min read</time><h1>${esc(x.title)}</h1>${tags(x.tags)}<p class="save-row"><button type="button" class="chip save-btn" data-save="${esc(x.id)}"></button></p>${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="">` : ""}${toc}${html}${shareBar("https://osu-news.com/p/" + encodeURIComponent(x.id), x.title)}<div class="pager">${link(a[i + 1], "← Older")}${link(a[i - 1], "Newer →")}</div>`;
+  saveButton(oneEl.querySelector(".save-btn"), x);
+  glossify(oneEl);
 }).catch(() => fail(oneEl));
 
 /* ---------- Theme toggle, icons, back to top ---------- */
@@ -446,6 +539,7 @@ if (evPage) Promise.all([loadEvents(), loadNews().catch(() => [])]).then(([evs, 
     ${rel.length ? `<h2>News about this event</h2><div class="stack">${rel.map(newsCard).join("")}</div>` : ""}
     ${shareBar("https://osu-news.com/e/" + encodeURIComponent(e._id), e.title)}`;
   bracketControls(evPage.querySelector(".bracket-wrap"));
+  glossify(evPage.querySelector("#article"));
 }).catch(() => fail(evPage));
 
 /* Bracket: locked by default so the mouse wheel / finger scrolls the page instead of getting stuck in the embed.
@@ -511,3 +605,103 @@ if (voteEl) jsonDir("votes").then(a => {
 if ("serviceWorker" in navigator && location.protocol === "https:" && document.body.dataset.page !== "admin.html")
   addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 refreshInstall();
+
+/* ---------- Saved page ---------- */
+const savedEl = document.getElementById("saved-list");
+if (savedEl) {
+  const draw = () => {
+    const l = getSaved();
+    savedEl.innerHTML = l.length ? l.map(x => `<div class="card saved-item"><a href="article?id=${encodeURIComponent(x.id)}"><time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p></a><button type="button" class="chip" data-unsave="${esc(x.id)}">Remove</button></div>`).join("")
+      : empty("Nothing saved yet. Open an article and tap <strong>♡ Save for later</strong>: it will be listed here, and readable without connection in the app.");
+  };
+  savedEl.onclick = e => { const id = e.target.dataset.unsave; if (!id) return; const x = getSaved().find(y => y.id === id); setSaved(getSaved().filter(y => y.id !== id)); if (x) keepOffline(x, false); draw(); };
+  draw();
+}
+
+/* ---------- Glossary page ---------- */
+const glEl = document.getElementById("glossary-list");
+if (glEl) loadGlossary().then(list => {
+  list = [...list].sort((a, b) => a.term.localeCompare(b.term, "en", {sensitivity: "base"}));
+  const q = document.getElementById("gq");
+  const draw = () => {
+    const v = (q.value || "").trim().toLowerCase();
+    const r = list.filter(g => `${g.term} ${(g.aliases || []).join(" ")} ${g.def}`.toLowerCase().includes(v));
+    glEl.innerHTML = r.length ? r.map(g => `<div class="gl-item" id="${esc(g.term)}"><dt>${esc(g.term)}${g.aliases && g.aliases.length ? ` <span>(${g.aliases.map(esc).join(", ")})</span>` : ""}</dt><dd>${esc(g.def)}</dd></div>`).join("") : empty("No term matches your search.");
+  };
+  q.oninput = draw; draw();
+  if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { t.classList.add("hl"); t.scrollIntoView({block: "center"}); } }
+});
+
+/* ---------- "Send us a news" page: builds an email to the team (no account, no secret key) ---------- */
+const subForm = document.getElementById("submit-form");
+if (subForm) {
+  document.querySelectorAll("[data-submit-mail]").forEach(e => { e.textContent = CONFIG.emailSubmit; e.href = "mailto:" + CONFIG.emailSubmit; });
+  const gf = document.getElementById("gform");
+  if (gf && CONFIG.submitForm && okUrl(CONFIG.submitForm)) { gf.hidden = false; gf.querySelector("a").href = CONFIG.submitForm; }
+  subForm.onsubmit = e => {
+    e.preventDefault();
+    const v = k => subForm.querySelector(`[name="${k}"]`).value.trim();
+    const body = `What happened:\n${v("details")}\n\nSource / link: ${v("link") || "-"}\nCategory: ${v("category")}\nFrom: ${v("name") || "anonymous"}${v("contact") ? " (" + v("contact") + ")" : ""}\n\nSent from osu-news.com/submit`;
+    location.href = `mailto:${CONFIG.emailSubmit}?subject=${encodeURIComponent("[News tip] " + v("title"))}&body=${encodeURIComponent(body)}`;
+    document.getElementById("submit-done").hidden = false;
+  };
+}
+
+/* ---------- Weekly newsletter sign-up (Buttondown) ---------- */
+document.querySelectorAll("[data-newsletter]").forEach(box => {
+  if (!CONFIG.buttondown) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<h2>The week in your inbox</h2><p>Every Monday, the episode and all the news of the week by email. Free, one email per week, unsubscribe in one click.</p>
+    <form class="nl-form" action="https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(CONFIG.buttondown)}" method="post" target="nl-popup"><label class="sr" for="nl-email">Your email</label><input id="nl-email" type="email" name="email" placeholder="you@example.com" required autocomplete="email"><input type="hidden" name="tag" value="site"><button class="btn small" type="submit">Subscribe</button></form><p class="nl-done" hidden>Almost done: check your inbox and confirm your subscription.</p>`;
+  box.querySelector("form").addEventListener("submit", () => { window.open("about:blank", "nl-popup", "width=520,height=640"); setTimeout(() => { box.querySelector(".nl-done").hidden = false; }, 400); });
+});
+
+/* ---------- Phone notifications (OneSignal) ---------- */
+if (CONFIG.onesignalAppId && page !== "admin.html" && location.protocol === "https:") {
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  const sdk = document.createElement("script"); sdk.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; sdk.defer = true; document.head.append(sdk);
+  const pushBtns = () => document.querySelectorAll("[data-push]");
+  OneSignalDeferred.push(async OneSignal => {
+    await OneSignal.init({appId: CONFIG.onesignalAppId, serviceWorkerPath: "push/onesignal/OneSignalSDKWorker.js", serviceWorkerParam: {scope: "/push/onesignal/"}, allowLocalhostAsSecureOrigin: true});
+    const draw = () => { const on = OneSignal.User.PushSubscription.optedIn; pushBtns().forEach(b => { b.hidden = false; b.textContent = on ? "🔔 Notifications on (turn off)" : "🔔 Get notifications"; }); };
+    pushBtns().forEach(b => b.onclick = async () => {
+      if (isIOS && !isStandalone()) { setSheet(false); iosHelp.querySelector("h2").textContent = "Install the app first"; iosHelp.showModal(); return; }
+      if (OneSignal.User.PushSubscription.optedIn) await OneSignal.User.PushSubscription.optOut();
+      else { await OneSignal.Notifications.requestPermission(); await OneSignal.User.PushSubscription.optIn(); }
+      draw();
+    });
+    OneSignal.User.PushSubscription.addEventListener("change", draw);
+    draw();
+  });
+}
+
+/* ---------- Tab bar / menu: dot on News and Articles when there is something new ---------- */
+if (page !== "admin.html") Promise.all([loadNews().catch(() => []), loadArticles().catch(() => [])]).then(([n, a]) => {
+  const dot = (href, count) => { if (!count) return; document.querySelectorAll(`header nav a[href="${href}"], .tabbar a[href="${href}"], .sheet a[href="${href}"]`).forEach(l => { if (!l.querySelector(".new-dot")) l.insertAdjacentHTML("beforeend", `<span class="new-dot" title="${count} new">${count}</span>`); }); };
+  dot("news", n.filter(x => x._new).length); dot("articles", a.filter(x => x._new).length);
+});
+
+/* ---------- Rankings page (data/rankings/<date>.json, written every week by .github/scripts/rankings.py) ---------- */
+const rkEl = document.getElementById("rankings");
+if (rkEl) (async () => {
+  const v = "?v=" + Date.now();
+  const names = await fetch("data/rankings/index.json" + v).then(r => r.json()).catch(() => []);
+  if (!names.length) { rkEl.innerHTML = empty("The first rankings will appear after the next weekly update."); return; }
+  const d = await fetch(`data/rankings/${names[names.length - 1]}${v}`).then(r => r.json());
+  const COUNTRY = {global: "Global"};
+  const label = k => COUNTRY[k] || (Intl.DisplayNames ? new Intl.DisplayNames(["en"], {type: "region"}).of(k) : k);
+  const prof = (id, name) => `<a href="https://osu.ppy.sh/users/${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(name)}</a>`;
+  const cc = c => c ? `<span class="cc">${esc(c)}</span>` : "";
+  const move = p => p.new ? '<span class="mv up">new</span>' : p.d > 0 ? `<span class="mv up">▲${p.d}</span>` : p.d < 0 ? `<span class="mv down">▼${-p.d}</span>` : p.d === 0 ? '<span class="mv">=</span>' : "";
+  const keys = Object.keys(d.lists);
+  let cur = keys[0];
+  const table = () => `<div class="rk-table" role="table" aria-label="${esc(label(cur))} ranking">${d.lists[cur].map(p => `<div class="rk-row" role="row"><span class="rk-n">#${p.r}</span><span class="rk-p">${cc(p.cc)}${prof(p.id, p.name)}${cur !== "global" && p.g ? `<small>#${p.g} global</small>` : ""}</span><span class="rk-pp">${Math.round(p.pp).toLocaleString("en")}pp</span>${move(p)}</div>`).join("")}</div>`;
+  const climbers = (d.climbers || []).length ? `<h2>Biggest climbers</h2><p class="hint">Among the global top 200, compared with ${fmt(d.previous)}.</p><div class="grid">${d.climbers.map(c => `<div class="card climb"><span class="mv up">▲${c.from - c.to}</span><h3>${cc(c.cc)}${prof(c.id, c.name)}</h3><p>#${c.from} → <strong>#${c.to}</strong> · +${Math.round(c.gain)}pp</p></div>`).join("")}</div>` : "";
+  const plays = (d.plays || []).length ? `<h2>Top plays of the week</h2><div class="stack">${d.plays.map((s, i) => `<a class="card play" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="play-n">${i + 1}</span><div><h3>${Math.round(s.pp)}pp · ${esc(s.name)} ${cc(s.cc)}</h3><p>${esc(s.artist)} - ${esc(s.title)} [${esc(s.version)}]</p><p class="tags">${(s.mods.length ? s.mods : ["NM"]).map(m => `<span>${esc(m)}</span>`).join("")}<span>${s.acc.toFixed(2)}%</span>${s.fc ? "<span>FC</span>" : `<span>${s.miss} miss</span>`}</p></div></a>`).join("")}</div>` : "";
+  const draw = () => {
+    rkEl.innerHTML = `<p class="hint">Updated ${fmt(d.date)}${d.previous ? ` · changes since ${fmt(d.previous)}` : ""}</p>
+      <div class="rk-tabs" role="tablist">${keys.map(k => `<button class="chip" role="tab" data-k="${esc(k)}" aria-pressed="${k === cur}">${esc(label(k))}</button>`).join("")}</div>${table()}${climbers}${plays}`;
+    rkEl.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { cur = b.dataset.k; draw(); });
+  };
+  draw();
+})().catch(() => fail(rkEl));

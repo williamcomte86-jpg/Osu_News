@@ -1,14 +1,15 @@
 /* Osu_News service worker: makes the site installable and readable offline.
    Network first (always fresh when online), saved copy when offline, offline page as last resort.
    Change VERSION to force every visitor to drop the old saved copies. */
-const VERSION = "osu-news-v2";
+const VERSION = "osu-news-v3";
+const SAVED = "osu-news-saved";   // articles saved by the visitor ("Save for later"): kept across updates
 const SHELL = ["/", "/assets/css/style.css", "/assets/js/site.js", "/assets/images/logo.svg", "/offline.html", "/manifest.webmanifest", "/assets/images/app/icon-192.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== SAVED).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);

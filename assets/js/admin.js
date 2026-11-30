@@ -58,7 +58,7 @@
   const field = ([n, t, l, req, opt]) => `<label for="f_${n}">${esc(l)}${req ? " *" : ""}</label>` + (t === "textarea" ? `<textarea id="f_${n}" ${req ? "required" : ""} ${n === "body" ? 'style="min-height:18rem"' : ""}></textarea>` : t === "eventsel" ? `<select id="f_${n}"><option value="">None</option></select>` : t === "select" ? `<select id="f_${n}">${opt.map(o => `<option>${esc(o)}</option>`).join("")}</select>` : `<input id="f_${n}" type="${t}" ${req ? "required" : ""}>`);
   const say = (m, ok) => { const s = app.querySelector(".status"); if (s) { s.className = "status " + (ok ? "ok" : "err"); s.textContent = m; } };
 
-  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["results", "Event results & schedule"], ["drafts", "Drafts"], ["manage", "Manage / delete"], ["stats", "Statistics"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
+  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["results", "Event results & schedule"], ["glossary", "Glossary"], ["drafts", "Drafts"], ["manage", "Manage / delete"], ["stats", "Statistics"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
 
   /* publishes a built file: file + index (one place, used by Publish and by "Publish now" on a draft) */
   async function publishBuilt(F, built) {
@@ -77,6 +77,7 @@
     if (cur === "manage") return manage(pane);
     if (cur === "stats") return stats(pane);
     if (cur === "results") return results(pane);
+    if (cur === "glossary") return glossary(pane);
     if (cur === "drafts") return drafts(pane, user);
     const F = FORMS[cur];
     const extra = F.draftable ? `<label for="f__when">Publish later (optional: date and time in your time zone)</label><input id="f__when" type="datetime-local">
@@ -280,6 +281,32 @@
         await putFile("data/events/" + sel.value, JSON.stringify(e, null, 2) + "\n", `Results for ${sel.value}`, fresh.sha);
         say(`Saved ${res.length} result(s), ${gal.length} gallery image(s) and ${mat.length} match(es). The event page updates in 1-2 minutes.`, true); await load();
         pane.querySelector("#rresimg").value = ""; pane.querySelector("#rgalimg").value = "";
+      } catch (er) { say("Error: " + er.message, false); }
+    };
+  }
+
+  /* osu! glossary (data/glossary.json): one term per line "Term | other names | definition" */
+  async function glossary(pane) {
+    const f = await getFile("data/glossary.json"), list = f ? JSON.parse(f.text) : [];
+    pane.innerHTML = `<p class="hint">One term per line: <code>Term | other names, comma separated (optional) | definition</code>. In articles and event pages, the first time a term appears it gets a dotted underline: hovering or tapping it shows the definition. Short abbreviations in capitals (HR, DT, TB…) only match in capitals.</p>
+      <label for="gl">Terms (${list.length})</label><textarea id="gl" rows="22" spellcheck="true"></textarea>
+      <div class="row"><button class="btn" id="glsave">Save the glossary</button><a class="btn ghost" href="glossary" target="_blank" rel="noopener">See the glossary page</a></div>`;
+    pane.querySelector("#gl").value = list.map(g => [g.term, (g.aliases || []).join(", "), g.def].join(" | ")).join("\n");
+    pane.querySelector("#glsave").onclick = async () => {
+      try {
+        const out = [], seen = new Set();
+        pane.querySelector("#gl").value.split("\n").map(l => l.trim()).filter(Boolean).forEach((l, i) => {
+          const parts = l.split("|").map(x => x.trim());
+          if (parts.length < 2) throw new Error(`Line ${i + 1}: use "Term | other names | definition" (other names can be empty: "Term | | definition").`);
+          const [term, aliases, def] = parts.length === 2 ? [parts[0], "", parts[1]] : [parts[0], parts[1], parts.slice(2).join(" | ")];
+          if (!term || !def) throw new Error(`Line ${i + 1}: the term and the definition are required.`);
+          if (seen.has(term.toLowerCase())) throw new Error(`"${term}" is listed twice.`); seen.add(term.toLowerCase());
+          const al = aliases.split(",").map(x => x.trim()).filter(Boolean);
+          out.push({term, ...(al.length ? {aliases: al} : {}), def});
+        });
+        const fresh = await getFile("data/glossary.json");
+        await putFile("data/glossary.json", JSON.stringify(out, null, 2) + "\n", "Update the glossary", fresh && fresh.sha);
+        say(`Glossary saved (${out.length} terms). Live in 1-2 minutes.`, true);
       } catch (er) { say("Error: " + er.message, false); }
     };
   }

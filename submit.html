@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/images/logo.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><title>Send us a news | Osu_News</title><meta name="description" content="Saw something in the osu! community? Send your news tip to the Osu_News team."><meta property="og:title" content="Send us a news | Osu_News"><meta property="og:description" content="Saw something in the osu! community? Send your news tip to the Osu_News team."><meta property="og:type" content="website"><meta property="og:image" content="https://osu-news.com/assets/images/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#ff66aa"><link rel="canonical" href="https://osu-news.com/submit"><meta property="og:url" content="https://osu-news.com/submit"><link rel="alternate" type="application/rss+xml" title="Osu_News" href="https://osu-news.com/feed.xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/images/app/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Osu_News"></head>
+<body data-page="submit.html"><header></header>
+<main>
+<h1 style="font-size:clamp(2.4rem,6vw,4rem);margin:0 0 1rem">Send us a news</h1>
+<p class="lead" style="color:var(--soft);max-width:40rem">A new record, a tournament, a drama, a great map, a community project? Tell the team: if we use it, it can end up in the Monday episode.</p>
+<form id="submit-form" class="form-card">
+<label for="s_title">Title *</label><input id="s_title" name="title" required maxlength="140" placeholder="e.g. New pp record by …">
+<label for="s_cat">Category</label><select id="s_cat" name="category"><option>Competitive / tournament</option><option>Record / top play</option><option>Game update</option><option>Mapping</option><option>Community / art / events</option><option>Other</option></select>
+<label for="s_details">What happened? *</label><textarea id="s_details" name="details" required rows="6" placeholder="A few sentences: who, what, when."></textarea>
+<label for="s_link">Source link (tweet, osu! profile, video…)</label><input id="s_link" name="link" type="url" placeholder="https://">
+<label for="s_name">Your osu! / Discord name (optional)</label><input id="s_name" name="name" maxlength="60">
+<label for="s_contact">How can we reach you? (optional)</label><input id="s_contact" name="contact" maxlength="100" placeholder="Discord, email…">
+<div class="cta"><button class="btn" type="submit">Prepare the email</button></div>
+<p class="hint">This opens your email app with everything filled in: you just press send. It goes to <a data-submit-mail href="#"></a>.</p>
+<p class="note" id="submit-done" hidden>Your email app should be open. Nothing opened? Send your tip directly to <a data-submit-mail href="#"></a>, or post it on our Discord.</p>
+</form>
+<p class="note" id="gform" hidden>Prefer a form without email? <a href="#" target="_blank" rel="noopener">Use our Google Form</a>.</p>
+</main><footer></footer><script src="assets/js/site.js"></script></body></html>

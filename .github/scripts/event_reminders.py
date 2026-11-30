@@ -4,7 +4,8 @@
 Each reminder is sent once: the event file keeps "reminded": {"start": true, "end": true}.
 Secret: DISCORD_WEBHOOK_ANNOUNCEMENTS.
 """
-import datetime, glob, json, os, urllib.request
+import datetime, glob, json, os, sys, urllib.request
+sys.path.insert(0, os.path.dirname(__file__)); import push
 
 SITE = "https://osu-news.com"
 HOOK = os.environ.get("DISCORD_WEBHOOK_ANNOUNCEMENTS", "")
@@ -31,6 +32,8 @@ if os.environ.get("PHASE") == "post":   # 2nd step, after the "reminded" marks w
             post(item["payload"]); print("posted", item["path"])
         except Exception as ex:
             print("Discord error", item["path"], ex)
+        if item.get("push"):
+            push.send(*item["push"])
     raise SystemExit(0)
 
 changed = []
@@ -64,7 +67,9 @@ for path in sorted(glob.glob("data/events/*.json")):
     e["reminded"] = rem
     with open(path, "w", encoding="utf-8") as f:    # saved first: the workflow commits it before posting
         json.dump(e, f, indent=2, ensure_ascii=False); f.write("\n")
-    changed.append({"path": path, "payload": {"content": msg, "embeds": [embed], "allowed_mentions": {"parse": []}}})
+    note = ("Starts today" + (f" at {e['time']} GMT" if e.get("time") else "")) if kind == "start" else ("Last day tomorrow" + (": send your entry!" if is_contest(e) else ""))
+    changed.append({"path": path, "payload": {"content": msg, "embeds": [embed], "allowed_mentions": {"parse": []}},
+                    "push": [e["title"], note, f"{SITE}/event?id={eid}", absolute(e["image"]) if e.get("image") else None]})
     print("reminder", kind, path)
 
 json.dump(changed, open("/tmp/reminders.json", "w"))

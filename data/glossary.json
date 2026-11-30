@@ -1,0 +1,232 @@
+[
+  {
+    "term": "pp",
+    "aliases": [
+      "performance points"
+    ],
+    "def": "Performance points: the score that ranks players. Each play gives pp depending on the map difficulty, accuracy and mods; your best plays add up to your total."
+  },
+  {
+    "term": "HR",
+    "aliases": [
+      "Hard Rock"
+    ],
+    "def": "Hard Rock mod: smaller circles, faster approach, stricter timing and the map is flipped. Gives a score bonus."
+  },
+  {
+    "term": "DT",
+    "aliases": [
+      "Double Time"
+    ],
+    "def": "Double Time mod: the song plays 1.5 times faster. One of the most valued mods for pp."
+  },
+  {
+    "term": "NC",
+    "aliases": [
+      "Nightcore"
+    ],
+    "def": "Nightcore mod: same as Double Time, with higher pitch and an added drum beat."
+  },
+  {
+    "term": "HD",
+    "aliases": [
+      "Hidden"
+    ],
+    "def": "Hidden mod: circles fade out before you have to hit them, so you play from memory of the rhythm."
+  },
+  {
+    "term": "FL",
+    "aliases": [
+      "Flashlight"
+    ],
+    "def": "Flashlight mod: you only see a small area around your cursor."
+  },
+  {
+    "term": "EZ",
+    "aliases": [
+      "Easy"
+    ],
+    "def": "Easy mod: bigger circles, slower approach and more lenient timing. Lowers the score."
+  },
+  {
+    "term": "HT",
+    "aliases": [
+      "Half Time"
+    ],
+    "def": "Half Time mod: the song plays at 0.75 speed."
+  },
+  {
+    "term": "NM",
+    "aliases": [
+      "No Mod",
+      "NoMod"
+    ],
+    "def": "No Mod: playing a map without any mod. In tournaments, the NM pool is the set of maps played without mods."
+  },
+  {
+    "term": "FM",
+    "aliases": [
+      "Free Mod",
+      "FreeMod"
+    ],
+    "def": "Free Mod: in tournaments, each player chooses their own mods (usually HD and/or HR) for these maps."
+  },
+  {
+    "term": "TB",
+    "aliases": [
+      "tiebreaker"
+    ],
+    "def": "Tiebreaker: the final map played when a tournament match is tied, usually the hardest and longest of the pool."
+  },
+  {
+    "term": "mappool",
+    "aliases": [
+      "map pool"
+    ],
+    "def": "The list of maps that can be played in a tournament round, sorted by mod (NM, HD, HR, DT, FM, TB)."
+  },
+  {
+    "term": "FC",
+    "aliases": [
+      "full combo"
+    ],
+    "def": "Full Combo: finishing a map without breaking your combo (no miss and no dropped slider end)."
+  },
+  {
+    "term": "SS",
+    "def": "A perfect play: 100% accuracy, every note hit perfectly."
+  },
+  {
+    "term": "choke",
+    "def": "Missing near the end of a map and losing a full combo, often on a play that would have given a lot of pp."
+  },
+  {
+    "term": "acc",
+    "aliases": [
+      "accuracy"
+    ],
+    "def": "Accuracy: how precisely you hit the notes, in percent. 100% means every hit was perfect (300)."
+  },
+  {
+    "term": "star rating",
+    "aliases": [
+      "SR"
+    ],
+    "def": "A number that shows how hard a map is. Around 5 stars is hard; top players play maps over 8 stars."
+  },
+  {
+    "term": "beatmap",
+    "def": "A level in osu!: a song with its circles, sliders and spinners, made by a mapper."
+  },
+  {
+    "term": "mapper",
+    "def": "A player who creates beatmaps."
+  },
+  {
+    "term": "ranked",
+    "def": "A ranked map passed the official review and gives pp and leaderboard scores."
+  },
+  {
+    "term": "loved",
+    "def": "A map voted by the community into the Loved category: it has leaderboards but gives no pp."
+  },
+  {
+    "term": "BN",
+    "aliases": [
+      "Beatmap Nominator",
+      "Beatmap Nominators"
+    ],
+    "def": "Beatmap Nominators: the community members who check maps and nominate them to become ranked."
+  },
+  {
+    "term": "NAT",
+    "aliases": [
+      "Nomination Assessment Team"
+    ],
+    "def": "Nomination Assessment Team: the group that supervises the Beatmap Nominators and the ranking process."
+  },
+  {
+    "term": "OWC",
+    "aliases": [
+      "osu! World Cup"
+    ],
+    "def": "osu! World Cup: the yearly official tournament where countries compete in teams."
+  },
+  {
+    "term": "seed",
+    "aliases": [
+      "seeding"
+    ],
+    "def": "A team's ranking before a tournament bracket, based on qualifiers or rank. Seed 1 is the favourite."
+  },
+  {
+    "term": "qualifiers",
+    "aliases": [
+      "qualifier"
+    ],
+    "def": "The first stage of many tournaments: every player plays the same maps and the best scores qualify for the bracket."
+  },
+  {
+    "term": "bracket",
+    "def": "The tree of matches of a tournament, from the first round to the grand final."
+  },
+  {
+    "term": "double elimination",
+    "def": "A bracket format where a player or team is only out after losing two matches (upper and lower bracket)."
+  },
+  {
+    "term": "lazer",
+    "aliases": [
+      "osu!lazer"
+    ],
+    "def": "osu!(lazer): the new version of the osu! client, open source, which replaces the old client (osu!stable)."
+  },
+  {
+    "term": "osu!stable",
+    "def": "osu!(stable): the classic osu! client used for years before lazer."
+  },
+  {
+    "term": "aim",
+    "def": "The skill of moving the cursor precisely and quickly between notes, especially on big jumps."
+  },
+  {
+    "term": "stream",
+    "aliases": [
+      "streams"
+    ],
+    "def": "A long series of notes hit quickly one after the other at a steady rhythm."
+  },
+  {
+    "term": "jump",
+    "aliases": [
+      "jumps"
+    ],
+    "def": "Notes placed far apart, so you have to move the cursor fast between them."
+  },
+  {
+    "term": "farm map",
+    "def": "A map known to give a lot of pp for its difficulty, often played to climb the rankings."
+  },
+  {
+    "term": "pickem",
+    "aliases": [
+      "pick'em",
+      "pick'ems"
+    ],
+    "def": "A prediction game: fans guess the winners of tournament matches and earn points when they are right."
+  },
+  {
+    "term": "ppy",
+    "aliases": [
+      "peppy"
+    ],
+    "def": "peppy (ppy): the creator of osu!."
+  },
+  {
+    "term": "supporter",
+    "aliases": [
+      "osu!supporter"
+    ],
+    "def": "osu!supporter: a paid tag that helps the game and unlocks extra features like more friend leaderboards."
+  }
+]
