@@ -30,6 +30,14 @@ def index(folder):
         return []
 
 
+# an item linked to an event without its own image uses the event's image (same rule as the site)
+EVENT_IMG = {}
+for name in index("events"):
+    try:
+        EVENT_IMG[name.rsplit(".", 1)[0]] = json.load(open(f"events/{name}", encoding="utf-8")).get("image")
+    except Exception:
+        pass
+
 items = []
 for name in index("news"):
     try:
@@ -37,7 +45,7 @@ for name in index("news"):
         stem = name.rsplit(".", 1)[0]
         d, pub = rfc822(n.get("date", ""))
         link = n["link"] if str(n.get("link", "")).startswith(SITE) else f"{SITE}/news#{stem}"
-        items.append((d, f"news-{stem}", n.get("title", ""), link, n.get("text", ""), pub, n.get("image"), "News"))
+        items.append((d, f"news-{stem}", n.get("title", ""), link, n.get("text", ""), pub, n.get("image") or EVENT_IMG.get(n.get("event", "")), "News"))
     except Exception as e:
         print("skip news", name, e)
 for name in index("articles"):
@@ -45,7 +53,7 @@ for name in index("articles"):
         a = front(open(f"articles/{name}", encoding="utf-8").read())
         stem = name.rsplit(".", 1)[0]
         d, pub = rfc822(a.get("date", ""))
-        items.append((d, f"article-{stem}", a.get("title", ""), f"{SITE}/article?id={stem}", a.get("summary", ""), pub, a.get("cover"), "Article"))
+        items.append((d, f"article-{stem}", a.get("title", ""), f"{SITE}/article?id={stem}", a.get("summary", ""), pub, a.get("cover") or EVENT_IMG.get(a.get("event", "")), "Article"))
     except Exception as e:
         print("skip article", name, e)
 
@@ -67,7 +75,9 @@ for d, gid, title, link, desc, pub, img, cat in items[:40]:
     text = escape(re.sub(r"\s+", " ", desc or ""))
     out.append(f"<pubDate>{pub}</pubDate><category>{cat}</category><description>{text}</description>")
     if img:
-        out.append(f'<media:content url="{escape(absolute(img))}" medium="image"/>')
+        u = escape(absolute(img))
+        kind = "image/png" if u.lower().endswith(".png") else "image/svg+xml" if u.lower().endswith(".svg") else "image/jpeg"
+        out.append(f'<enclosure url="{u}" length="0" type="{kind}"/><media:content url="{u}" medium="image" type="{kind}"/><media:thumbnail url="{u}"/>')
     out.append("</item>")
 out += ["</channel>", "</rss>", ""]
 new = "\n".join(out)
