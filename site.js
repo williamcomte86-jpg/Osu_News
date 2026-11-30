@@ -10,7 +10,8 @@ const CONFIG = {
   emailContact: "contact@osu-news.com", // join the team, improvement ideas
   emailJobs: "jobs@osu-news.com", // applications to join the team
   discordServerId: "", // optional: Discord server ID (Server Settings > Widget) to show the online counter
-  goatcounter: "raptor", // GoatCounter site code, e.g. "osu-news" for osu-news.goatcounter.com (enables visit statistics)
+  goatcounter: "raptor",
+  statsSince: "2026-11-28", // first day of the "All time" statistics (site launch) // GoatCounter site code, e.g. "osu-news" for osu-news.goatcounter.com (enables visit statistics)
   releaseDay: 1,   // weekly episode day: 0=Sunday, 1=Monday ... 6=Saturday
   releaseHourGMT: 16, // release hour in GMT/UTC (16 = 16:00 GMT)
   // Your YouTube channel ID (starts with UC...). YouTube Studio > Settings > Channel > Advanced settings

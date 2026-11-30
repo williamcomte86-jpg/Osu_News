@@ -113,21 +113,22 @@
         await wait(Math.min(reset, 15) * 1000 + 300);
         return gc(path, q, tries - 1);
       }
-      if (!r.ok) throw new Error("HTTP " + r.status + (r.status === 401 || r.status === 403 ? " (wrong key or missing permission)" : r.status === 429 ? " (too many requests, try again in a minute)" : ""));
+      if (!r.ok) throw new Error(path + ": HTTP " + r.status + (r.status === 404 ? " (no data for this period, or wrong GoatCounter code in CONFIG)" : "") + (r.status === 401 || r.status === 403 ? " (wrong key or missing permission)" : r.status === 429 ? " (too many requests, try again in a minute)" : ""));
       const d = await r.json();
       try { sessionStorage.setItem("gc:" + url, JSON.stringify({t: Date.now(), d})); } catch (e) {}
       await wait(400);
       return d;
     };
-    const now = new Date(Math.floor(Date.now() / 6e4) * 6e4), day0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-    const R = [["Today", day0], ["Last 7 days", new Date(+day0 - 6 * 864e5)], ["Last 30 days", new Date(+day0 - 29 * 864e5)], ["All time", new Date("2026-01-01T00:00:00Z")]];
+    const now = new Date(Math.ceil(Date.now() / 36e5) * 36e5), day0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const R = [["Today", day0], ["Last 7 days", new Date(+day0 - 6 * 864e5)], ["Last 30 days", new Date(+day0 - 29 * 864e5)], ["All time", new Date((CONFIG.statsSince || "2026-11-28") + "T00:00:00Z")]];
     pane.innerHTML = `<p>Loading statistics… <a href="${dash}" target="_blank" rel="noopener">Open the full GoatCounter dashboard</a> · <button class="chip" id="gcout">Forget key</button></p><div class="stats" id="gct"></div><div id="gcl"></div>`;
     pane.querySelector("#gcout").onclick = () => { try { sessionStorage.removeItem("gc"); } catch (e) {} stats(pane); };
     try {
       const tot = [];
-      for (const [, from] of R) tot.push(await gc("stats/total", {start: iso(from), end: iso(now)}));
-      pane.querySelector("#gct").innerHTML = R.map(([l], i) => `<div class="stat"><b>${(tot[i].total ?? 0).toLocaleString("en-GB")}</b><span>${l}<br>page views</span><br><small>${(tot[i].total_events ?? 0).toLocaleString("en-GB")} link clicks</small></div>`).join("");
-      const h = await gc("stats/hits", {start: iso(R[1][1]), end: iso(now), limit: 50});
+      for (const [, from] of R) tot.push(await gc("stats/total", {start: iso(from), end: iso(now)}).catch(er => { console.warn(er); return {total: "–", total_events: "–", err: er.message}; }));
+      if (tot.every(t => t.err)) throw new Error(tot[0].err);
+      pane.querySelector("#gct").innerHTML = R.map(([l], i) => `<div class="stat"><b>${(typeof tot[i].total === "number" ? tot[i].total.toLocaleString("en-GB") : tot[i].total ?? 0)}</b><span>${l}<br>page views</span><br><small>${(typeof tot[i].total_events === "number" ? tot[i].total_events.toLocaleString("en-GB") : tot[i].total_events ?? 0)} link clicks</small></div>`).join("");
+      const h = await gc("stats/hits", {start: iso(R[1][1]), end: iso(now), limit: 50}).catch(er => { console.warn(er); return {hits: []}; });
       const rows = (h.hits || []).map(x => ({p: x.path, n: x.count ?? 0, ev: !!x.event}));
       const tab = (title, a) => `<h3>${title}</h3>${a.length ? a.slice(0, 12).map(x => `<div class="item"><span>${esc(x.p)}</span><strong>${x.n}</strong></div>`).join("") : "<p>No data yet.</p>"}`;
       pane.querySelector("#gcl").innerHTML = tab("Top pages (last 7 days)", rows.filter(x => !x.ev)) + tab("Most clicked links (last 7 days)", rows.filter(x => x.ev));
