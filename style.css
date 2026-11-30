@@ -146,3 +146,5 @@ nav{gap:1.1rem}
 .mapmeta .stars{background:var(--pink);color:#2a1838}.mapnote{font-style:italic}
 .maps-grid{align-items:start}
 @media (max-width:760px){.mapday{grid-template-columns:1fr}}
+
+.mapimg{aspect-ratio:16/10;object-fit:cover;width:100%;height:auto}.mapday .mapimg{max-height:none}

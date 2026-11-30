@@ -35,12 +35,12 @@
         const links = lines(v.links).map(l => { const [label, ...r] = l.split("|"); return r.length ? {label: label.trim(), url: r.join("|").trim()} : {label: l, url: l}; });
         return {name: `${v.start}-${slug(v.title)}.json`, body: JSON.stringify(clean({start: v.start, end: v.end && v.end !== v.start ? v.end : "", time: v.time, title: one(v.title), categories: categories.length ? categories : "", description: one(v.description), details: v.details, bracket: v.bracket, bracketEmbed: v.bracketEmbed, links: links.length ? links : "", image: v.image}), null, 2)};
       }},
-    map: {label: "Map of the week", dir: "maps", fields: [["date", "date", "Episode date (any day of that week: it is moved to its Monday)", 1], ["link", "url", "osu! beatmap link", 1], ["note", "textarea", "Why we picked it (optional)"]],
+    map: {label: "Map of the week", dir: "maps", fields: [["date", "date", "Episode date (any day of that week: it is moved to its Monday)", 1], ["link", "url", "osu! beatmap link", 1], ["note", "textarea", "Why we picked it (optional)"], ["focus", "select", "Image framing (keep the important part visible)", 0, ["center", "top", "bottom"]], ["custom", "file", "Custom image instead of the map background (optional)"]],
       build: v => {
         if (!/^https:\/\/osu\.ppy\.sh\/(beatmapsets|beatmaps|b|s)\/\d+/.test(v.link)) throw new Error("Paste an osu! beatmap link, for example https://osu.ppy.sh/beatmapsets/123456#osu/654321");
         const d = new Date(v.date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); // Monday of that week = episode day
         const monday = d.toISOString().slice(0, 10);
-        return {name: `${monday}.json`, body: JSON.stringify(clean({date: monday, link: v.link, note: one(v.note), pending: true}), null, 2), after: `Week of ${monday}: title, artist, mapper, difficulty, stars and cover are added from osu! in 1-2 minutes. The map appears on the site and on Discord when that episode is released (Monday 16:00 GMT).`};
+        return {name: `${monday}.json`, body: JSON.stringify(clean({date: monday, link: v.link, note: one(v.note), focus: v.focus !== "center" ? v.focus : "", custom: v.custom, pending: true}), null, 2), after: `Week of ${monday}: title, artist, mapper, difficulty, stars and cover are added from osu! in 1-2 minutes. The map appears on the site and on Discord when that episode is released (Monday 16:00 GMT).`};
       }},
     announce: {label: "Discord announcement", dir: "announcements", noIndex: true, fields: [["platform", "select", "Platform", 1, ["YouTube", "TikTok", "Instagram"]], ["title", "text", "Title", 1], ["url", "url", "Post link", 1], ["message", "textarea", "Message (optional)"]],
       build: v => ({name: `${Date.now()}-${slug(v.platform)}.json`, body: JSON.stringify(clean({platform: v.platform, title: one(v.title), url: v.url, message: one(v.message)}), null, 2)})}

@@ -59,6 +59,7 @@ def fill(data):
         "difficulty": b.get("version", ""), "stars": round(float(b.get("difficulty_rating", 0)), 2),
         "mode": MODES.get(b.get("mode"), b.get("mode", "")),
         "image": covers.get("cover@2x") or covers.get("cover") or f"https://assets.ppy.sh/beatmaps/{s['id']}/covers/cover.jpg",
+        "background": f"https://assets.ppy.sh/beatmaps/{s['id']}/covers/raw.jpg",  # full background; the site falls back to "image" if missing
         "link": f"https://osu.ppy.sh/beatmapsets/{s['id']}#{b.get('mode', 'osu')}/{b['id']}",
     })
     data.pop("pending", None)

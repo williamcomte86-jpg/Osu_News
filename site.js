@@ -267,7 +267,14 @@ if (mapsEl) jsonDir("maps").then(a => {
   const info = m => `<p>${esc(m.artist)} · mapped by <strong>${esc(m.mapper)}</strong></p>
     <p class="mapmeta">${m.difficulty ? `<span>[${esc(m.difficulty)}]</span>` : ""}${m.stars ? `<span class="stars">★ ${Number(m.stars).toFixed(2)}</span>` : ""}${m.mode ? `<span>${esc(m.mode)}</span>` : ""}</p>
     ${m.note ? `<p class="mapnote">${esc(m.note)}</p>` : ""}${okUrl(m.link) && m.link ? `<div class="actions"><a class="btn small" href="${esc(m.link)}" target="_blank" rel="noopener">View on osu!</a></div>` : ""}`;
-  const cover = m => m.image && okUrl(m.image) ? `<img class="cover" src="${esc(m.image)}" alt="" loading="lazy">` : "";
+  // custom image > full map background > osu! banner (if the background is missing, the banner is used)
+  const cover = m => {
+    const main = [m.custom, m.background, m.image].find(u => u && okUrl(u));
+    if (!main) return "";
+    const fb = m.image && okUrl(m.image) && main !== m.image ? ` onerror="this.onerror=null;this.src='${esc(m.image)}'"` : "";
+    const pos = {top: "50% 0%", bottom: "50% 100%"}[m.focus] || "50% 40%";
+    return `<img class="cover mapimg" src="${esc(main)}"${fb} alt="" loading="lazy" style="object-position:${pos}">`;
+  };
   const [top, ...rest] = shown;
   mapsEl.innerHTML = `<article class="card mapday">${cover(top)}<div><time datetime="${esc(top.date)}">This week · episode of ${fmt(top.date)}</time><h2>${esc(top.title)}</h2>${info(top)}</div></article>
     ${rest.length ? `<h2>Previous maps</h2><div class="grid maps-grid">${rest.map(m => `<article class="card">${cover(m)}<time datetime="${esc(m.date)}">Week of ${fmt(m.date)}</time><h3>${esc(m.title)}</h3>${info(m)}</article>`).join("")}</div>` : ""}`;

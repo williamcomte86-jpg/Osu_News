@@ -8,5 +8,7 @@
   "stars": 6.49,
   "mode": "osu!",
   "image": "https://assets.ppy.sh/beatmaps/1001507/covers/cover@2x.jpg?1650685521",
-  "announced": true
+  "announced": true,
+  "background": "https://assets.ppy.sh/beatmaps/1001507/covers/raw.jpg",
+  "focus": "top"
 }
