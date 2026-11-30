@@ -48,7 +48,7 @@ time{color:var(--soft);font-size:.9rem;font-weight:600}
 .news-item h3{margin:.2rem 0 .4rem}.news-item p{color:var(--ink)}
 .stack{display:grid;gap:1rem;max-width:46rem}
 #article{max-width:42rem}#article h1{font-size:clamp(2.2rem,5vw,3.4rem);margin:.3rem 0 1.5rem}#article h2{font-size:1.7rem;margin:2rem 0 .5rem}
-.cover{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;margin:.6rem 0}
+.cover{width:100%;height:auto;aspect-ratio:auto;object-fit:contain;border-radius:14px;display:block;margin:.6rem 0}
 .tags{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0}.tags span{background:var(--line);border-radius:99px;padding:.05rem .7rem;font-size:.85rem;font-weight:600}
 #article{max-width:42rem;overflow-wrap:anywhere}#article h3{font-size:1.3rem;margin:1.6rem 0 .4rem}
 #article img{max-width:100%;height:auto;border-radius:12px}
@@ -133,3 +133,9 @@ nav{gap:1.1rem}
 .stat b{display:block;font:800 2rem/1 "Bricolage Grotesque",sans-serif}.stat span{font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--soft)}
 
 .cover.natural{aspect-ratio:auto;object-fit:contain}
+
+/* covers keep their real shape (banners stay banners); very tall images are capped in cards */
+.card .cover{max-height:18rem;object-fit:cover;background:var(--line)}
+#articles-list,#maps-list,#partners-list .grid{align-items:start}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.9rem 0 0}.actions .btn.ghost{color:var(--ink)}
+.news-item .share{margin-top:.9rem}

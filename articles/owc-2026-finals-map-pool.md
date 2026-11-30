@@ -3,6 +3,7 @@ title: osu! World Cup 2026 - Finals map pool
 date: 2026-11-30
 summary: The full finals map pool of the osu! World Cup 2026 (20 maps), with the official showcase video.
 tags: osu! World Cup, map pool, tournament
+event: 2026-10-24-osu-world-cup-2026
 ---
 The map pool for the **osu! World Cup 2026 finals** is out: **20 maps** across No Mod, Hidden, Hard Rock, Double Time, Free Mod and the Tiebreaker.
 

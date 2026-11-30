@@ -66,8 +66,15 @@ async function loadFolder(dir, parse) {
   res.forEach((r, i) => r.status === "rejected" && console.warn(`Skipped ${dir}/${names[i]}:`, r.reason));
   return res.filter(r => r.status === "fulfilled").map(r => r.value).sort((a, b) => new Date(b.date) - new Date(a.date));
 }
-const loadNews = () => loadFolder("news", (t, n) => ({...JSON.parse(t), _id: n.replace(".json", "")}));
-const loadArticles = () => loadFolder("articles", (t, n) => ({...front(t), id: n.replace(/\.md$/, "")}));
+/* An item linked to an event ("event" field) without its own image uses the event's image. */
+let evImgCache;
+function eventImages() {
+  if (!evImgCache) evImgCache = loadFolder("events", (t, n) => ({id: n.replace(".json", ""), image: JSON.parse(t).image})).then(a => Object.fromEntries(a.map(e => [e.id, e.image]))).catch(() => ({}));
+  return evImgCache;
+}
+const withEventImage = (key, list) => list.some(x => x.event && !x[key]) ? eventImages().then(m => list.map(x => x.event && !x[key] && m[x.event] ? {...x, [key]: m[x.event]} : x)) : list;
+const loadNews = () => loadFolder("news", (t, n) => ({...JSON.parse(t), _id: n.replace(".json", "")})).then(l => withEventImage("image", l));
+const loadArticles = () => loadFolder("articles", (t, n) => ({...front(t), id: n.replace(/\.md$/, "")})).then(l => withEventImage("cover", l));
 
 /* Front matter: a block between two --- lines at the top of the .md file */
 function front(text) {
@@ -114,8 +121,11 @@ function md(src) {
   return out.join("\n");
 }
 
-const newsCard = n => `<article class="card news-item" id="${esc(n._id)}">${n.image && okUrl(n.image) ? `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy">` : ""}<time datetime="${esc(n.date)}">${fmt(n.date)}</time>
-  <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${okUrl(n.link) && n.link ? `<p><a href="${esc(n.link)}" target="_blank" rel="noopener">Read more</a></p>` : ""}${n.event ? `<p><a class="btn small" href="event?id=${encodeURIComponent(n.event)}">See the event page</a></p>` : ""}${shareBar("https://osu-news.com/news#" + n._id, n.title)}</article>`;
+const newsCard = n => {
+  const acts = (okUrl(n.link) && n.link ? `<a class="btn small" href="${esc(n.link)}"${/^https?:\/\/(www\.)?osu-news\.com/.test(n.link) ? "" : ' target="_blank" rel="noopener"'}>Read more</a>` : "") + (n.event ? `<a class="btn ghost small" href="event?id=${encodeURIComponent(n.event)}">See the event page</a>` : "");
+  return `<article class="card news-item" id="${esc(n._id)}">${n.image && okUrl(n.image) ? `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy">` : ""}<time datetime="${esc(n.date)}">${fmt(n.date)}</time>
+  <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${acts ? `<div class="actions">${acts}</div>` : ""}${shareBar("https://osu-news.com/news#" + n._id, n.title)}</article>`;
+};
 const tags = a => a.length ? `<p class="tags">${a.map(t => `<span>${esc(t)}</span>`).join("")}</p>` : "";
 const artCard = x => `<a class="card" href="article?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="" loading="lazy">` : ""}<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${tags(x.tags)}</a>`;
 
