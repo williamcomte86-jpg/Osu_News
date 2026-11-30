@@ -90,7 +90,7 @@ def update_results(v):
 
 now = datetime.datetime.now(datetime.timezone.utc)
 changed = False
-for path in sorted(glob.glob("votes/*.json")):
+for path in sorted(glob.glob("data/votes/*.json")):
     if path.endswith("index.json"):
         continue
     with open(path, encoding="utf-8") as f:

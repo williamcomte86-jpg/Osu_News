@@ -42,13 +42,18 @@ This repository contains the source of the official website, hosted on GitHub Pa
 ## Project structure
 
 ```
-├── index.html, news.html, articles.html, ...   pages
-├── site.js            settings, menu, news, articles, countdown
-├── style.css          styles
-├── news/              one .json file per news item
-├── articles/          one .md (Markdown) file per article
-├── images/            images used by articles and news
-└── 404.html           "page not found" page
+├── index.html, news.html, ...      pages (stay at the root: their addresses do not change)
+├── assets/
+│   ├── css/style.css               styles
+│   ├── js/site.js                  settings (CONFIG), menu, pages
+│   ├── js/admin.js                 admin panel
+│   └── images/                     logo, app icons, flags, team photos, events, uploads...
+├── data/                           content, edited from the admin panel
+│   ├── news/  articles/  events/  maps/  votes/  drafts/
+│   └── partners.json
+├── p/ e/ n/                        share pages (link previews), generated automatically
+├── feed.xml  sitemap.xml  robots.txt  manifest.webmanifest  sw.js
+└── .github/                        automations (Discord, osu! API, RSS, images, reminders...)
 ```
 
 ## Run it locally

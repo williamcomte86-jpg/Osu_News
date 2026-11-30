@@ -1,0 +1,38 @@
+name: Event reminders (Discord)
+on:
+  schedule:
+    - cron: '7 10 * * *'   # every day at 10:07 GMT
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: event-reminders
+  cancel-in-progress: false
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Find today's reminders
+        id: run
+        env:
+          DISCORD_WEBHOOK_ANNOUNCEMENTS: ${{ secrets.DISCORD_WEBHOOK_ANNOUNCEMENTS }}
+        run: python3 .github/scripts/event_reminders.py
+      - name: Save (before posting, so a reminder is never sent twice)
+        if: steps.run.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/events
+          git commit -m "Event reminders sent"
+          ok=0
+          for i in 1 2 3; do if git pull --rebase origin main && git push origin HEAD:main; then ok=1; break; fi; sleep 5; done
+          [ $ok = 1 ] || { echo "::error::Could not save. Check Settings > Actions > General > Workflow permissions = Read and write."; exit 1; }
+      - name: Post on Discord
+        if: steps.run.outputs.changed == 'true'
+        env:
+          PHASE: post
+          DISCORD_WEBHOOK_ANNOUNCEMENTS: ${{ secrets.DISCORD_WEBHOOK_ANNOUNCEMENTS }}
+        run: python3 .github/scripts/event_reminders.py

@@ -2,7 +2,7 @@ name: Community vote (Discord poll)
 on:
   push:
     branches: [main]
-    paths: ['votes/*.json', '!votes/index.json']
+    paths: ['data/votes/*.json', '!data/votes/index.json']
   schedule:
     - cron: '41 */2 * * *'   # every 2 hours: update the vote counts
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add votes
+          git add data/votes
           git diff --cached --quiet && exit 0
           git commit -m "Community vote: update"
           ok=0

@@ -1,0 +1,32 @@
+name: Share pages (link previews)
+on:
+  push:
+    branches: [main]
+    paths: ['data/news/**', 'data/articles/**', 'data/events/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: share-pages
+  cancel-in-progress: false
+jobs:
+  share:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build p/, e/ and n/ pages
+        run: python3 .github/scripts/build_share_pages.py
+      - name: Save
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A p e n
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update share pages"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

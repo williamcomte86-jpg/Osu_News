@@ -1,0 +1,21 @@
+{
+  "name": "Osu_News",
+  "short_name": "Osu_News",
+  "description": "osu! news every week: game updates, tournaments, records and the community.",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1d1229",
+  "theme_color": "#ff66aa",
+  "lang": "en",
+  "icons": [
+    {"src": "/assets/images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/images/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/images/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "News", "url": "/news", "icons": [{"src": "/assets/images/app/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Map of the week", "url": "/maps", "icons": [{"src": "/assets/images/app/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Events", "url": "/events", "icons": [{"src": "/assets/images/app/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

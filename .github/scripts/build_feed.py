@@ -25,7 +25,7 @@ def rfc822(day):
 
 def index(folder):
     try:
-        return json.load(open(f"{folder}/index.json", encoding="utf-8"))
+        return json.load(open(f"data/{folder}/index.json", encoding="utf-8"))
     except Exception:
         return []
 
@@ -34,14 +34,14 @@ def index(folder):
 EVENT_IMG = {}
 for name in index("events"):
     try:
-        EVENT_IMG[name.rsplit(".", 1)[0]] = json.load(open(f"events/{name}", encoding="utf-8")).get("image")
+        EVENT_IMG[name.rsplit(".", 1)[0]] = json.load(open(f"data/events/{name}", encoding="utf-8")).get("image")
     except Exception:
         pass
 
 items = []
 for name in index("news"):
     try:
-        n = json.load(open(f"news/{name}", encoding="utf-8"))
+        n = json.load(open(f"data/news/{name}", encoding="utf-8"))
         stem = name.rsplit(".", 1)[0]
         d, pub = rfc822(n.get("date", ""))
         link = n["link"] if str(n.get("link", "")).startswith(SITE) else f"{SITE}/news#{stem}"
@@ -50,7 +50,7 @@ for name in index("news"):
         print("skip news", name, e)
 for name in index("articles"):
     try:
-        a = front(open(f"articles/{name}", encoding="utf-8").read())
+        a = front(open(f"data/articles/{name}", encoding="utf-8").read())
         stem = name.rsplit(".", 1)[0]
         d, pub = rfc822(a.get("date", ""))
         items.append((d, f"article-{stem}", a.get("title", ""), f"{SITE}/article?id={stem}", a.get("summary", ""), pub, a.get("cover") or EVENT_IMG.get(a.get("event", "")), "Article"))
@@ -66,7 +66,7 @@ out = ['<?xml version="1.0" encoding="UTF-8"?>',
        '<description>osu! news every week: game updates, tournaments, records and the community.</description>',
        '<language>en</language>',
        f'<atom:link href="{SITE}/feed.xml" rel="self" type="application/rss+xml"/>',
-       f'<image><url>{SITE}/og-image.png</url><title>Osu_News</title><link>{SITE}/</link></image>']
+       f'<image><url>{SITE}/assets/images/og-image.png</url><title>Osu_News</title><link>{SITE}/</link></image>']
 if items:
     out.append(f"<lastBuildDate>{items[0][5]}</lastBuildDate>")
 for d, gid, title, link, desc, pub, img, cat in items[:40]:

@@ -22,19 +22,19 @@ def front(text):
 
 before, after = os.environ.get("BEFORE", ""), os.environ.get("AFTER", "HEAD")
 if not before or set(before) == {"0"}: before = "HEAD~1"
-files = subprocess.check_output(["git", "diff", "--name-only", "--diff-filter=A", before, after], text=True).split()
-todo = [f for f in files if (f.startswith("news/") and f.endswith(".json")) or (f.startswith("articles/") and f.endswith(".md")) or (f.startswith("announcements/") and f.endswith(".json"))]
+files = subprocess.check_output(["git", "diff", "-M", "--name-only", "--diff-filter=A", before, after], text=True).split()
+todo = [f for f in files if (f.startswith("data/news/") and f.endswith(".json")) or (f.startswith("data/articles/") and f.endswith(".md")) or (f.startswith("data/announcements/") and f.endswith(".json"))]
 todo = [f for f in todo if not f.endswith("index.json")]
 print("new files:", todo)
 if todo and not os.environ.get("NO_SLEEP"): time.sleep(150)  # let GitHub Pages publish first (links and images)
 for f in todo:
     stem = os.path.splitext(os.path.basename(f))[0]
     try:
-        if f.startswith("news/"):
+        if f.startswith("data/news/"):
             n = json.load(open(f)); desc = n.get("text", "") + (f"\n\n[Source]({n['link']})" if n.get("link") else "")
             url = f"{SITE}/event?id={n['event']}" if n.get("event") else f"{SITE}/news#{stem}"
             post(WH["news"], embed(n["title"], desc, url, n.get("image")))
-        elif f.startswith("articles/"):
+        elif f.startswith("data/articles/"):
             a = front(open(f, encoding="utf-8").read())
             post(WH["articles"], embed(a["title"], a.get("summary", ""), f"{SITE}/article?id={stem}", a.get("cover")))
         else:

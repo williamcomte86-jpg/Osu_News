@@ -96,7 +96,7 @@ if PHASE == "announce":
     sys.exit(0)
 
 changed, to_announce = False, []
-for path in sorted(glob.glob("maps/*.json")):
+for path in sorted(glob.glob("data/maps/*.json")):
     if path.endswith("index.json"):
         continue
     with open(path, encoding="utf-8") as f:

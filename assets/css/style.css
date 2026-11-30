@@ -172,3 +172,12 @@ nav{gap:1.1rem}
 .vote-grid{align-items:start}.cand .cover{margin:0 0 .7rem}.cand h3 a{color:var(--ink);text-decoration:none}.cand.win{border-color:#f5c542}
 .badge{display:inline-block;margin:0 0 .3rem;background:#f5c542;color:#2a1838;border-radius:99px;padding:0 .7rem;font-weight:800;font-size:.85rem}
 .bar{height:.6rem;background:var(--line);border-radius:99px;overflow:hidden;margin:.7rem 0 .2rem}.bar span{display:block;height:100%;background:var(--pink);border-radius:99px}
+
+/* match schedule */
+.matches td{white-space:nowrap}.matches tr.past{opacity:.6}.matches tr.next{background:color-mix(in srgb,var(--pink) 18%,transparent)}
+.matches small{color:var(--soft)}.live-tag{background:#ff4d4d;color:#fff;border-radius:99px;padding:0 .6rem;font-weight:800;font-size:.8rem}
+
+/* admin: Markdown toolbar + writing guide */
+.mdbar{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 .4rem}.mdbar .chip{font-size:.85rem;padding:.1rem .7rem}
+.mdguide{flex-basis:100%;margin-top:.3rem}.mdguide summary{cursor:pointer;font-weight:700;color:var(--pink-d)}
+.mdguide table{min-width:560px;font-size:.88rem}.mdguide td{vertical-align:top}.mdex>*:first-child{margin-top:0}.mdex>*:last-child{margin-bottom:0}.mdex h2{font-size:1.1rem;margin:.2rem 0}.mdex h3{font-size:1rem;margin:.2rem 0}

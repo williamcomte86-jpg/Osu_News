@@ -49,7 +49,7 @@ if (yt) {
   }
 }
 
-/* ---------- News (news/*.json) and articles (articles/*.md) ---------- */
+/* ---------- News (data/news/*.json) and articles (data/articles/*.md) ---------- */
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt = d => new Date(d).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
 const okUrl = u => /^(https?:\/\/[^\s"<>]+|blob:https?:\/\/[^\s"<>]+|[\w\-./]+)$/.test(u || "") && !/^javascript:/i.test(u); // blob: = local preview in the admin panel
@@ -58,6 +58,7 @@ const fail = el => (el.innerHTML = empty(location.protocol === "file:" ? "This p
 
 /* Reads <dir>/index.json (list of file names), then each file. A broken file is skipped, not fatal. */
 async function loadFolder(dir, parse) {
+  dir = "data/" + dir; // all content lives in data/ (news, articles, events, maps, votes)
   const v = "?v=" + Date.now();
   const names = await fetch(`${dir}/index.json${v}`).then(r => r.json());
   const res = await Promise.allSettled(names.map(n => fetch(`${dir}/${n}${v}`).then(async r => {
@@ -125,7 +126,7 @@ function md(src) {
 const newsCard = n => {
   const acts = (okUrl(n.link) && n.link ? `<a class="btn small" href="${esc(n.link)}"${/^https?:\/\/(www\.)?osu-news\.com/.test(n.link) ? "" : ' target="_blank" rel="noopener"'}>Read more</a>` : "") + (n.event ? `<a class="btn ghost small" href="event?id=${encodeURIComponent(n.event)}">See the event page</a>` : "");
   return `<article class="card news-item" id="${esc(n._id)}">${n.image && okUrl(n.image) ? `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy">` : ""}<time datetime="${esc(n.date)}">${fmt(n.date)}</time>
-  <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${acts ? `<div class="actions">${acts}</div>` : ""}${shareBar("https://osu-news.com/news#" + n._id, n.title)}</article>`;
+  <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${acts ? `<div class="actions">${acts}</div>` : ""}${shareBar("https://osu-news.com/n/" + n._id, n.title)}</article>`;
 };
 const tags = a => a.length ? `<p class="tags">${a.map(t => `<span>${esc(t)}</span>`).join("")}</p>` : "";
 const artCard = x => `<a class="card" href="article?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="" loading="lazy">` : ""}<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${tags(x.tags)}</a>`;
@@ -166,7 +167,7 @@ if (oneEl) loadArticles().then(a => {
   const heads = [...html.matchAll(/<h2 id="(s\d+)">(.*?)<\/h2>/g)];
   const toc = heads.length >= 3 ? `<nav class="toc" aria-label="Contents"><strong>In this article</strong><ol>${heads.map(h => `<li><a href="#${h[1]}">${h[2]}</a></li>`).join("")}</ol></nav>` : "";
   const link = (y, label) => y ? `<a class="card" href="article?id=${encodeURIComponent(y.id)}"><time>${label}</time><h3>${esc(y.title)}</h3></a>` : "<span></span>";
-  oneEl.innerHTML = `<p class="crumbs"><a href="./">Home</a> › <a href="articles">Articles</a></p><time datetime="${esc(x.date)}">${fmt(x.date)} · ${mins} min read</time><h1>${esc(x.title)}</h1>${tags(x.tags)}${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="">` : ""}${toc}${html}${shareBar(location.origin + "/article?id=" + encodeURIComponent(x.id), x.title)}<div class="pager">${link(a[i + 1], "← Older")}${link(a[i - 1], "Newer →")}</div>`;
+  oneEl.innerHTML = `<p class="crumbs"><a href="./">Home</a> › <a href="articles">Articles</a></p><time datetime="${esc(x.date)}">${fmt(x.date)} · ${mins} min read</time><h1>${esc(x.title)}</h1>${tags(x.tags)}${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="">` : ""}${toc}${html}${shareBar("https://osu-news.com/p/" + encodeURIComponent(x.id), x.title)}<div class="pager">${link(a[i + 1], "← Older")}${link(a[i - 1], "Newer →")}</div>`;
 }).catch(() => fail(oneEl));
 
 /* ---------- Theme toggle, icons, back to top ---------- */
@@ -230,7 +231,7 @@ if (tzEl) {
   zones.sort((a, b) => wall(a[2]) - wall(b[2])); // earliest local time first
   const dayOf = z => next.toLocaleDateString("en-GB", {weekday: "long", timeZone: z}), base = dayOf("UTC");
   const row = (icon, n, z, me) => `<tr${me ? ' class="me"' : ""}><td>${icon}${n}</td><td>${next.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit", timeZone: z})}${dayOf(z) !== base ? ` <small>(${dayOf(z)})</small>` : ""}</td></tr>`;
-  tzEl.innerHTML = `<table><caption>Release time around the world</caption><tbody>${row('<span class="cc">YOU</span>', "Your time", mine, true)}${zones.map(([c, n, z]) => row(`<img class="flag" src="images/flags/${c}.svg" alt="" width="26" height="17">`, n, z)).join("")}</tbody></table>
+  tzEl.innerHTML = `<table><caption>Release time around the world</caption><tbody>${row('<span class="cc">YOU</span>', "Your time", mine, true)}${zones.map(([c, n, z]) => row(`<img class="flag" src="assets/images/flags/${c}.svg" alt="" width="26" height="17">`, n, z)).join("")}</tbody></table>
     <p>Times adjust automatically for daylight saving.</p>`;
 }
 /* ---------- Share buttons ---------- */
@@ -276,7 +277,7 @@ if (mapsEl) jsonDir("maps").then(a => {
 
 
 const ptEl = document.getElementById("partners-list");
-if (ptEl) fetch("partners.json?v=" + Date.now()).then(r => r.json()).then(a => {
+if (ptEl) fetch("data/partners.json?v=" + Date.now()).then(r => r.json()).then(a => {
   const groups = [["site", "Friendly &amp; recommended sites"], ["app", "Friendly &amp; recommended apps"], ["other", "More friends"]];
   ptEl.innerHTML = groups.map(([k, t]) => { const l = a.filter(p => k === "other" ? !["site", "app"].includes(p.category) : p.category === k);
     return l.length ? `<h2>${t}</h2><div class="grid">${l.map(p => `<article class="card"><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p>${link(p.link, "Visit")}</article>`).join("")}</div>` : ""; }).join("") || empty("Coming soon.");
@@ -286,7 +287,7 @@ if (ptEl) fetch("partners.json?v=" + Date.now()).then(r => r.json()).then(a => {
 const dwEl = document.getElementById("dw");
 if (dwEl && CONFIG.discordServerId) fetch(`https://discord.com/api/guilds/${CONFIG.discordServerId}/widget.json`).then(r => r.json()).then(w => { if (w.name) dwEl.innerHTML = `<div class="card dwidget"><span class="online" aria-hidden="true"></span><span><strong>${w.presence_count}</strong> online in <strong>${esc(w.name)}</strong></span>${w.instant_invite && okUrl(w.instant_invite) ? `<a class="btn small" href="${esc(w.instant_invite)}" target="_blank" rel="noopener">Join</a>` : ""}</div>`; }).catch(() => {});
 
-/* ---------- Events (events/*.json): start/end dates, detail page, bracket, categories, related news ---------- */
+/* ---------- Events (data/events/*.json): start/end dates, detail page, bracket, categories, related news ---------- */
 const hasTime = e => /^\d{2}:\d{2}$/.test(e.time || "");
 const evStart = e => hasTime(e) ? new Date(`${e.date}T${e.time}:00Z`) : new Date(`${e.date}T00:00:00Z`);
 const evEnd = e => e.end && e.end >= e.date ? new Date(`${e.end}T23:59:59Z`) : hasTime(e) ? new Date(+evStart(e) + 3 * 36e5) : new Date(`${e.date}T23:59:59Z`);
@@ -337,6 +338,21 @@ const evResults = e => {
     return `<div class="card result ${medal(x.place)}">${img}<p class="place">${esc(x.place ? (/^\d+$/.test(x.place) ? "#" + x.place : x.place) : "")}</p><h3>${name}</h3>${x.note ? `<p>${esc(x.note)}</p>` : ""}</div>`;
   }).join("")}</div>`;
 };
+/* Match schedule: "matches": [{"time": "2026-12-05T16:00Z", "round": "...", "team1": "...", "team2": "...", "score": "4-3", "stream": "https://..."}]
+   Times are stored in GMT and shown in the visitor's time zone. */
+const evMatches = e => {
+  const m = (e.matches || []).filter(x => x && x.time && !isNaN(Date.parse(x.time))).sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
+  if (!m.length) return "";
+  const now = Date.now(), next = m.find(x => Date.parse(x.time) + 3 * 36e5 > now && !x.score);
+  const when = t => new Date(t).toLocaleString("en-GB", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+  const rows = m.map(x => {
+    const past = !!x.score || Date.parse(x.time) + 3 * 36e5 < now, live = !x.score && Date.parse(x.time) <= now && !past;
+    const res = x.score ? `<strong>${esc(x.score)}</strong>` : live ? `<span class="live-tag">Live</span>` : "";
+    const watch = x.stream && okUrl(x.stream) ? `<a href="${esc(x.stream)}" target="_blank" rel="noopener">${past ? "VOD" : "Watch"}</a>` : "";
+    return `<tr class="${x === next ? "next" : past ? "past" : ""}"><td>${when(x.time)}</td><td>${esc(x.round || "")}</td><td>${esc(x.team1 || "?")} <small>vs</small> ${esc(x.team2 || "?")}</td><td>${res}</td><td>${watch}</td></tr>`;
+  }).join("");
+  return `<h2>Schedule</h2><p class="hint">Times in your time zone${next ? ` · next match: <strong>${when(next.time)}</strong>` : ""}</p><div class="scroll"><table class="matches"><thead><tr><th>When</th><th>Round</th><th>Match</th><th>Score</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+};
 const evGallery = e => {
   const g = (e.gallery || []).filter(x => x && x.image && okUrl(x.image));
   if (!g.length) return "";
@@ -362,10 +378,10 @@ if (evPage) Promise.all([loadEvents(), loadNews().catch(() => [])]).then(([evs, 
     ${cats.length ? `<h2>Categories</h2><div class="grid">${cats.map(c => `<div class="card"><h3>${esc(c.name)}</h3>${c.description ? `<p>${esc(c.description)}</p>` : ""}</div>`).join("")}</div>` : ""}
     ${e.details ? `<h2>Information</h2><div id="article">${md(e.details)}</div>` : ""}
     ${emb ? `<h2>Bracket</h2>${emb}` : ""}
-    ${evResults(e)}${evGallery(e)}
+    ${evMatches(e)}${evResults(e)}${evGallery(e)}
     ${links.length ? `<h2>Useful links</h2><div class="cta">${links.map(l => `<a class="btn ghost small" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || l.url)}</a>`).join("")}</div>` : ""}
     ${rel.length ? `<h2>News about this event</h2><div class="stack">${rel.map(newsCard).join("")}</div>` : ""}
-    ${shareBar(location.origin + "/event?id=" + encodeURIComponent(e._id), e.title)}`;
+    ${shareBar("https://osu-news.com/e/" + encodeURIComponent(e._id), e.title)}`;
 }).catch(() => fail(evPage));
 
 /* ---------- Visit statistics (GoatCounter, no cookies) and click tracking ---------- */
@@ -407,3 +423,7 @@ if (voteEl) jsonDir("votes").then(a => {
         <div class="bar" role="img" aria-label="${pct}% of the votes"><span style="width:${pct}%"></span></div><p class="hint">${c.votes || 0} vote${(c.votes || 0) > 1 ? "s" : ""} · ${pct}%</p></article>`;
     }).join("")}</div></section>`;
 }).catch(() => {});
+
+/* ---------- Installable app (PWA): offline support ---------- */
+if ("serviceWorker" in navigator && location.protocol === "https:" && document.body.dataset.page !== "admin.html")
+  addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));

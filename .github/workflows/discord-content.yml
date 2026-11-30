@@ -2,7 +2,7 @@ name: Discord - new news, articles and announcements
 on:
   push:
     branches: [main]
-    paths: ['news/*.json', 'articles/*.md', 'announcements/*.json']
+    paths: ['data/news/*.json', 'data/articles/*.md', 'data/announcements/*.json']
 permissions:
   contents: read
 jobs:

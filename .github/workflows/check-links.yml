@@ -1,0 +1,16 @@
+name: Check links
+on:
+  schedule:
+    - cron: '37 9 * * 0'   # every Sunday morning
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every link of the site
+        env:
+          DISCORD_WEBHOOK_TEAM: ${{ secrets.DISCORD_WEBHOOK_TEAM }}
+        run: python3 .github/scripts/check_links.py

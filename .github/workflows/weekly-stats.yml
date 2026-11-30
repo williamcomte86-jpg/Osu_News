@@ -1,0 +1,17 @@
+name: Weekly stats (Discord)
+on:
+  schedule:
+    - cron: '23 8 * * 1'   # every Monday morning
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post the week's visits
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          DISCORD_WEBHOOK_TEAM: ${{ secrets.DISCORD_WEBHOOK_TEAM }}
+        run: python3 .github/scripts/weekly_stats.py

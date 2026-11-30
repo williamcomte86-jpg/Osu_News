@@ -3,7 +3,7 @@ import datetime, glob, json, os
 
 now = datetime.datetime.now(datetime.timezone.utc)
 done = []
-for path in sorted(glob.glob("drafts/*.json")):
+for path in sorted(glob.glob("data/drafts/*.json")):
     try:
         d = json.load(open(path, encoding="utf-8"))
         when = d.get("publish_at")

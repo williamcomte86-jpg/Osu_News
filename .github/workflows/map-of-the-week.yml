@@ -2,7 +2,7 @@ name: Map of the week - osu! details and Discord
 on:
   push:
     branches: [main]
-    paths: ['maps/*.json', '!maps/index.json']   # the panel also updates index.json: one run per map, not two
+    paths: ['data/maps/*.json', '!data/maps/index.json']   # the panel also updates index.json: one run per map, not two
   schedule:
     - cron: '7 16 * * 1'   # Mondays, a few minutes after the 16:00 GMT episode
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add maps
+          git add data/maps
           git diff --cached --quiet && exit 0
           git commit -m "Map of the week: add osu! details"
           ok=0

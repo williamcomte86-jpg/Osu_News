@@ -17,17 +17,17 @@
   const upload = async file => {
     const name = Date.now() + "-" + file.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-");
     const data = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.readAsDataURL(file); });
-    await putFile("images/uploads/" + name, data, "Upload " + name, null, true); return "images/uploads/" + name;
+    await putFile("assets/images/uploads/" + name, data, "Upload " + name, null, true); return "assets/images/uploads/" + name;
   };
   const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v));
 
   // [name, type, label, required, options]
   const FORMS = {
-    news: {label: "News", dir: "news", draftable: true, fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["text", "textarea", "Text", 1], ["link", "url", "Source link (optional)"], ["event", "eventsel", "Related event (optional)"], ["image", "file", "Image (optional)"]],
+    news: {label: "News", dir: "data/news", draftable: true, fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["text", "textarea", "Text", 1], ["link", "url", "Source link (optional)"], ["event", "eventsel", "Related event (optional)"], ["image", "file", "Image (optional)"]],
       build: v => ({name: `${v.date}-${slug(v.title)}.json`, body: JSON.stringify(clean({date: v.date, title: one(v.title), text: one(v.text), link: v.link, event: v.event, image: v.image}), null, 2)})},
-    article: {label: "Article", dir: "articles", draftable: true, fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["summary", "text", "Summary", 1], ["tags", "text", "Tags (comma separated)"], ["cover", "file", "Cover image (optional)"], ["body", "textarea", "Article (Markdown)", 1]],
+    article: {label: "Article", dir: "data/articles", draftable: true, fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["summary", "text", "Summary", 1], ["tags", "text", "Tags (comma separated)"], ["cover", "file", "Cover image (optional)"], ["body", "textarea", "Article (Markdown)", 1]],
       build: v => ({name: `${slug(v.title)}.md`, body: `---\ntitle: ${one(v.title)}\ndate: ${v.date}\nsummary: ${one(v.summary)}\ntags: ${one(v.tags)}\n${v.cover ? "cover: " + v.cover + "\n" : ""}---\n${v.body}\n`})},
-    event: {label: "Event", dir: "events", fields: [["start", "date", "Start date", 1], ["end", "date", "End date (same as start for one day)"], ["time", "time", "Start time in GMT (optional)"], ["title", "text", "Title", 1], ["categories", "textarea", "Categories (one per line: Name | short description)"], ["description", "textarea", "Short description (shown in the calendar)", 1], ["details", "textarea", "Full page text (Markdown, optional)"], ["bracket", "url", "Bracket link (optional)"], ["bracketEmbed", "url", "Bracket embed link, https (optional)"], ["links", "textarea", "Useful links (one per line: Label | URL)"], ["image", "file", "Cover image (optional)"]],
+    event: {label: "Event", dir: "data/events", fields: [["start", "date", "Start date", 1], ["end", "date", "End date (same as start for one day)"], ["time", "time", "Start time in GMT (optional)"], ["title", "text", "Title", 1], ["categories", "textarea", "Categories (one per line: Name | short description)"], ["description", "textarea", "Short description (shown in the calendar)", 1], ["details", "textarea", "Full page text (Markdown, optional)"], ["bracket", "url", "Bracket link (optional)"], ["bracketEmbed", "url", "Bracket embed link, https (optional)"], ["links", "textarea", "Useful links (one per line: Label | URL)"], ["image", "file", "Cover image (optional)"]],
       build: v => {
         if (v.end && v.end < v.start) throw new Error("The end date is before the start date.");
         const lines = t => t.split("\n").map(x => x.trim()).filter(Boolean);
@@ -35,14 +35,14 @@
         const links = lines(v.links).map(l => { const [label, ...r] = l.split("|"); return r.length ? {label: label.trim(), url: r.join("|").trim()} : {label: l, url: l}; });
         return {name: `${v.start}-${slug(v.title)}.json`, body: JSON.stringify(clean({start: v.start, end: v.end && v.end !== v.start ? v.end : "", time: v.time, title: one(v.title), categories: categories.length ? categories : "", description: one(v.description), details: v.details, bracket: v.bracket, bracketEmbed: v.bracketEmbed, links: links.length ? links : "", image: v.image}), null, 2)};
       }},
-    map: {label: "Map of the week", dir: "maps", fields: [["date", "date", "Episode date (any day of that week: it is moved to its Monday)", 1], ["link", "url", "osu! beatmap link", 1], ["note", "textarea", "Why we picked it (optional)"], ["custom", "file", "Custom image instead of the osu! banner (optional)"]],
+    map: {label: "Map of the week", dir: "data/maps", fields: [["date", "date", "Episode date (any day of that week: it is moved to its Monday)", 1], ["link", "url", "osu! beatmap link", 1], ["note", "textarea", "Why we picked it (optional)"], ["custom", "file", "Custom image instead of the osu! banner (optional)"]],
       build: v => {
         if (!/^https:\/\/osu\.ppy\.sh\/(beatmapsets|beatmaps|b|s)\/\d+/.test(v.link)) throw new Error("Paste an osu! beatmap link, for example https://osu.ppy.sh/beatmapsets/123456#osu/654321");
         const d = new Date(v.date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); // Monday of that week = episode day
         const monday = d.toISOString().slice(0, 10);
         return {name: `${monday}.json`, body: JSON.stringify(clean({date: monday, link: v.link, note: one(v.note), custom: v.custom, pending: true}), null, 2), after: `Week of ${monday}: title, artist, mapper, difficulty, stars and cover are added from osu! in 1-2 minutes. The map appears on the site and on Discord when that episode is released (Monday 16:00 GMT).`};
       }},
-    vote: {label: "Community vote", dir: "votes", fields: [["week", "date", "Episode where the winner is presented (moved to its Monday)", 1], ["candidates", "textarea", "Candidate maps: one osu! link per line (2 to 10, ideally 3 to 5)", 1], ["days", "select", "Vote duration (days)", 1, ["1", "2", "3", "4", "5", "6", "7"]], ["note", "textarea", "Message under the poll (optional)"]],
+    vote: {label: "Community vote", dir: "data/votes", fields: [["week", "date", "Episode where the winner is presented (moved to its Monday)", 1], ["candidates", "textarea", "Candidate maps: one osu! link per line (2 to 10, ideally 3 to 5)", 1], ["days", "select", "Vote duration (days)", 1, ["1", "2", "3", "4", "5", "6", "7"]], ["note", "textarea", "Message under the poll (optional)"]],
       build: v => {
         const links = v.candidates.split("\n").map(l => l.trim()).filter(Boolean);
         if (links.length < 2 || links.length > 10) throw new Error("Give between 2 and 10 osu! links, one per line.");
@@ -51,14 +51,14 @@
         const monday = d.toISOString().slice(0, 10);
         return {name: `${monday}.json`, body: JSON.stringify(clean({week: monday, candidates: links.map(link => ({link})), days: +v.days || 3, note: one(v.note), pending: true}), null, 2), after: "In 1-2 minutes the maps are filled from osu! and the poll is posted in the map-of-the-week channel. The counts on the site are updated every 2 hours."};
       }},
-    announce: {label: "Discord announcement", dir: "announcements", noIndex: true, fields: [["platform", "select", "Platform", 1, ["YouTube", "TikTok", "Instagram"]], ["title", "text", "Title", 1], ["url", "url", "Post link", 1], ["message", "textarea", "Message (optional)"]],
+    announce: {label: "Discord announcement", dir: "data/announcements", noIndex: true, fields: [["platform", "select", "Platform", 1, ["YouTube", "TikTok", "Instagram"]], ["title", "text", "Title", 1], ["url", "url", "Post link", 1], ["message", "textarea", "Message (optional)"]],
       build: v => ({name: `${Date.now()}-${slug(v.platform)}.json`, body: JSON.stringify(clean({platform: v.platform, title: one(v.title), url: v.url, message: one(v.message)}), null, 2)})}
   };
 
   const field = ([n, t, l, req, opt]) => `<label for="f_${n}">${esc(l)}${req ? " *" : ""}</label>` + (t === "textarea" ? `<textarea id="f_${n}" ${req ? "required" : ""} ${n === "body" ? 'style="min-height:18rem"' : ""}></textarea>` : t === "eventsel" ? `<select id="f_${n}"><option value="">None</option></select>` : t === "select" ? `<select id="f_${n}">${opt.map(o => `<option>${esc(o)}</option>`).join("")}</select>` : `<input id="f_${n}" type="${t}" ${req ? "required" : ""}>`);
   const say = (m, ok) => { const s = app.querySelector(".status"); if (s) { s.className = "status " + (ok ? "ok" : "err"); s.textContent = m; } };
 
-  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["results", "Event results"], ["drafts", "Drafts"], ["manage", "Manage / delete"], ["stats", "Statistics"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
+  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["results", "Event results & schedule"], ["drafts", "Drafts"], ["manage", "Manage / delete"], ["stats", "Statistics"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
 
   /* publishes a built file: file + index (one place, used by Publish and by "Publish now" on a draft) */
   async function publishBuilt(F, built) {
@@ -87,8 +87,9 @@
     const evSel = pane.querySelector("#f_event");
     const setToday = () => form.querySelectorAll("input[type=date]").forEach(i => { if (!i.value) i.value = new Date().toLocaleDateString("en-CA"); });
     const fill = () => { if (!draft) return; for (const [k, val] of Object.entries(draft.values)) { const el = form.querySelector("#f_" + k); if (el && el.type !== "file") el.value = val; } };
-    if (evSel) fetch("events/index.json?v=" + Date.now()).then(r => r.json()).then(l => { l.forEach(n => evSel.insertAdjacentHTML("beforeend", `<option value="${esc(n.replace(".json", ""))}">${esc(n.replace(".json", ""))}</option>`)); fill(); }).catch(() => {});
+    if (evSel) fetch("data/events/index.json?v=" + Date.now()).then(r => r.json()).then(l => { l.forEach(n => evSel.insertAdjacentHTML("beforeend", `<option value="${esc(n.replace(".json", ""))}">${esc(n.replace(".json", ""))}</option>`)); fill(); }).catch(() => {});
     fill(); setToday();
+    ["f_body", "f_details"].forEach(id => { const ta = form.querySelector("#" + id); if (ta) mdToolbar(ta); });
     if (cur === "vote") { form.querySelector("#f_days").value = "3"; voteStatus(pane); }
     if (draft && draft.publish_at) { const d = new Date(draft.publish_at); form.querySelector("#f__when").value = new Date(+d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); }
 
@@ -134,10 +135,62 @@
     };
   }
 
-  /* a draft = drafts/<type>-<name>.json with the form values and the file ready to publish */
+  /* Markdown toolbar + writing guide ("dictionary" of everything the site understands) above a textarea */
+  const MD = [
+    ["H2", "Section title", "line", "## ", "Section title"],
+    ["H3", "Sub-section title", "line", "### ", "Sub-section"],
+    ["B", "Bold", "wrap", "**", "bold text"],
+    ["I", "Italic", "wrap", "*", "italic text"],
+    ["Code", "Code in a sentence", "wrap", "`", "code"],
+    ["Link", "Link", "tpl", "[{s}](https://)", "link text"],
+    ["Image", "Image with caption (put the image in assets/images/)", "block", "![{s}](assets/images/my-image.jpg)", "Caption"],
+    ["List", "Bullet list", "line", "- ", "item"],
+    ["1.", "Numbered list", "line", "1. ", "step"],
+    ["Quote", "Quote", "line", "> ", "quoted text"],
+    ["Table", "Table", "block", "| Column 1 | Column 2 |\n|----------|----------|\n| Cell     | Cell     |", ""],
+    ["Code block", "Code block", "block", "```\n{s}\n```", "code"],
+    ["YouTube", "YouTube video (11-character video ID)", "block", "youtube: {s}", "dQw4w9WgXcQ"],
+    ["Divider", "Divider", "block", "---", ""]
+  ];
+  const GUIDE = [
+    ["## Title / ### Sub-title", "Section and sub-section titles (the main title comes from the Title field)", "## Results\n\n### Group A"],
+    ["**bold** *italic* `code`", "Text styles inside a sentence", "This is **bold**, *italic* and `code`."],
+    ["[text](https://...)", "Link, opens in a new tab", "[osu! website](https://osu.ppy.sh)"],
+    ["![caption](assets/images/file.jpg)", "Image on its own line, the caption is shown under it", ""],
+    ["- item / 1. step", "Bullet and numbered lists (one item per line)", "- First\n- Second\n\n1. One\n2. Two"],
+    ["> text", "Quote", "> Hit the circles in time with the music."],
+    ["| a | b |", "Table: the 2nd line with dashes is required", "| Mode | Players |\n|------|---------|\n| osu! | Many |"],
+    ["``` ... ```", "Code block (text shown as is)", "```\n{\"date\": \"2026-12-05\"}\n```"],
+    ["youtube: VIDEO_ID", "YouTube video player (the 11 characters after watch?v=)", ""],
+    ["---", "Divider line (alone, with an empty line before and after)", "Before\n\n---\n\nAfter"],
+    ["empty line", "New paragraph. A single line break stays in the same paragraph", "Paragraph one.\n\nParagraph two."]
+  ];
+  function mdToolbar(ta) {
+    const bar = document.createElement("div"); bar.className = "mdbar";
+    bar.innerHTML = MD.map(([l, t], i) => `<button type="button" class="chip" title="${esc(t)}" data-md="${i}">${esc(l)}</button>`).join("") +
+      `<details class="mdguide"><summary>Writing guide</summary><div class="scroll"><table><thead><tr><th>Write</th><th>What it does</th><th>Result</th></tr></thead><tbody>${GUIDE.map(([w, d, ex]) => `<tr><td><code>${esc(w)}</code></td><td>${esc(d)}</td><td>${ex ? `<div class="mdex">${md(ex)}</div>` : ""}</td></tr>`).join("")}</tbody></table></div><p class="hint">Click a button to insert it where the cursor is, or select text first to apply it to the selection. Use "Preview" to check the result.</p></details>`;
+    ta.before(bar);
+    bar.addEventListener("click", e => {
+      const b = e.target.closest("[data-md]"); if (!b) return;
+      const [, , kind, code, sample] = MD[+b.dataset.md];
+      const a = ta.selectionStart, z = ta.selectionEnd, sel = ta.value.slice(a, z) || sample, before = ta.value.slice(0, a), after = ta.value.slice(z);
+      let ins;
+      if (kind === "wrap") ins = code + sel + code;
+      else if (kind === "line") ins = (sel.split("\n").map((l, k) => (code === "1. " ? `${k + 1}. ` : code) + l).join("\n"));
+      else ins = code.replace("{s}", sel);
+      if (kind === "line" && before && !before.endsWith("\n")) ins = "\n" + ins;
+      if (kind === "block") ins = (before && !before.endsWith("\n\n") ? (before.endsWith("\n") ? "\n" : "\n\n") : "") + ins + "\n\n";
+      ta.value = before + ins + after; ta.focus();
+      const at = ta.value.indexOf(sel, before.length);
+      if (a === z && sample && at >= 0 && at < before.length + ins.length) ta.setSelectionRange(at, at + sel.length); // sample selected: just type to replace it
+      else { const p = before.length + ins.length; ta.setSelectionRange(p, p); }
+    });
+  }
+
+  /* a draft = data/drafts/<type>-<name>.json with the form values and the file ready to publish */
   async function saveDraft(cur, F, v, w) {
     if (w && F.fields.some(f => f[0] === "date")) v.date = new Date(+w - w.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); // the post is dated on its publication day
-    const built = F.build(v), path = `drafts/${cur}-${built.name.replace(/\.(json|md)$/, "")}.json`;
+    const built = F.build(v), path = `data/drafts/${cur}-${built.name.replace(/\.(json|md)$/, "")}.json`;
     const old = await getFile(path);
     const data = {type: cur, dir: F.dir, values: v, file: {name: built.name, body: built.body}, publish_at: w ? w.toISOString() : "", saved: new Date().toISOString()};
     await putFile(path, JSON.stringify(data, null, 2) + "\n", `${old ? "Update" : "Save"} draft ${path}`, old && old.sha);
@@ -148,9 +201,9 @@
   async function drafts(pane, user) {
     pane.innerHTML = "<p>Loading drafts…</p>";
     let list = [];
-    try { list = (await api(`repos/${REPO}/contents/drafts?ref=${BRANCH}`)).filter(f => f.name.endsWith(".json")); } catch (e) { list = []; }
+    try { list = (await api(`repos/${REPO}/contents/data/drafts?ref=${BRANCH}`)).filter(f => f.name.endsWith(".json")); } catch (e) { list = []; }
     if (!list.length) { pane.innerHTML = `<p class="note">No draft. Use "Save as draft" or "Publish later" in the News or Article tab.</p>`; return; }
-    const items = await Promise.all(list.map(async f => ({path: f.path, ...JSON.parse((await getFile(f.path)).text)})));
+    const items = (await Promise.all(list.map(async f => { const g = await getFile(f.path); return g && {path: f.path, ...JSON.parse(g.text)}; }))).filter(Boolean);
     items.sort((a, b) => (a.publish_at || "9") < (b.publish_at || "9") ? -1 : 1);
     pane.innerHTML = `<p class="hint">Drafts are not on the site. Scheduled drafts are published automatically (checked every hour). Note: the repository is public, so a draft can be read on GitHub.</p>` + items.map((d, i) => `<div class="item"><span><strong>${esc(d.values.title || d.file.name)}</strong> <small>(${esc(d.type)})</small><br><small>${d.publish_at ? "Scheduled: " + new Date(d.publish_at).toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}) : "Draft, not scheduled"}</small></span>
       <span class="row" style="margin:0"><button class="chip" data-a="edit" data-i="${i}">Edit</button><button class="chip" data-a="pub" data-i="${i}">Publish now</button><button class="chip" data-a="del" data-i="${i}">Delete</button></span></div>`).join("");
@@ -169,9 +222,9 @@
   async function voteStatus(pane) {
     const box = document.createElement("div"); box.innerHTML = "<h2>Latest votes</h2><p>Loading…</p>"; pane.append(box);
     try {
-      const ix = await readIndex("votes"), names = ix.list.slice(-4).reverse();
+      const ix = await readIndex("data/votes"), names = ix.list.slice(-4).reverse();
       if (!names.length) { box.innerHTML = "<h2>Latest votes</h2><p class=\"hint\">No vote yet.</p>"; return; }
-      const votes = await Promise.all(names.map(async n => ({n, ...JSON.parse((await getFile("votes/" + n)).text)})));
+      const votes = (await Promise.all(names.map(async n => { const f = await getFile("data/votes/" + n); return f && {n, ...JSON.parse(f.text)}; }))).filter(Boolean);
       box.innerHTML = "<h2>Latest votes</h2>" + votes.map((v, i) => {
         const state = v.error ? `Error: ${esc(v.error)}` : v.pending ? "Waiting for the osu! details…" : !v.discord ? "Waiting to be posted on Discord…" : v.closed ? "Closed" : "Open";
         const list = (v.candidates || []).map((c, k) => `${k === v.winner ? "🏆 " : ""}${esc(c.title ? `${c.artist} - ${c.title} [${c.difficulty}]` : c.link)}${c.votes != null ? ` · <strong>${c.votes}</strong> vote(s)` : ""}`).join("<br>");
@@ -189,18 +242,20 @@
 
   /* results and gallery of an event */
   async function results(pane) {
-    const ix = await readIndex("events");
+    const ix = await readIndex("data/events");
     pane.innerHTML = `<label for="rev">Event</label><select id="rev">${ix.list.slice().reverse().map(n => `<option value="${esc(n)}">${esc(n.replace(".json", ""))}</option>`).join("")}</select>
       <label for="rres">Results (one per line: Place | Name | Link (optional) | Image (optional))</label><textarea id="rres" style="min-height:9rem" placeholder="1 | PlayerName | https://osu.ppy.sh/users/123"></textarea>
       <label for="rresimg">Images for the results (optional, one per line, in the same order)</label><input id="rresimg" type="file" accept="image/*" multiple>
+      <label for="rmat">Match schedule (one per line: YYYY-MM-DD HH:MM in GMT | Round | Team A | Team B | Score (optional) | Stream link (optional))</label><textarea id="rmat" style="min-height:8rem" placeholder="2026-12-05 16:00 | Grand Final | France | Japan | 4-3 | https://twitch.tv/osulive"></textarea>
       <label for="rgal">Gallery (one per line: Image | Title | Author | Link)</label><textarea id="rgal" style="min-height:7rem"></textarea>
       <label for="rgalimg">Add images to the gallery (optional)</label><input id="rgalimg" type="file" accept="image/*" multiple>
       <div class="row"><button class="btn" id="rsave">Save results</button></div>`;
     const sel = pane.querySelector("#rev"), cell = s => (s || "").trim();
     let cur = null;
     const load = async () => {
-      cur = await getFile("events/" + sel.value); const e = JSON.parse(cur.text);
+      cur = sel.value ? await getFile("data/events/" + sel.value) : null; if (!cur) { say("No event found.", false); return; } const e = JSON.parse(cur.text);
       pane.querySelector("#rres").value = (e.results || []).map(r => [r.place, r.name, r.link, r.image].map(x => x || "").join(" | ").replace(/( \| )+$/, "")).join("\n");
+      pane.querySelector("#rmat").value = (e.matches || []).map(m => [m.time ? m.time.replace("T", " ").replace(/(:\d\d)(:\d\d)?(\.\d+)?Z$/, "$1") : "", m.round, m.team1, m.team2, m.score, m.stream].map(x => x || "").join(" | ").replace(/( \| )+$/, "")).join("\n");
       pane.querySelector("#rgal").value = (e.gallery || []).map(g => [g.image, g.title, g.author, g.link].map(x => x || "").join(" | ").replace(/( \| )+$/, "")).join("\n");
     };
     sel.onchange = () => load().catch(er => say("Error: " + er.message, false)); await load();
@@ -213,18 +268,24 @@
         for (let k = 0; k < rf.length && k < res.length; k++) res[k].image = await upload(rf[k]);
         const gal = lines("#rgal").map(([image, title, author, link]) => clean({image, title, author, link}));
         for (const f of pane.querySelector("#rgalimg").files) gal.push({image: await upload(f), title: f.name.replace(/\.[^.]+$/, "")});
-        const fresh = await getFile("events/" + sel.value), e = JSON.parse(fresh.text);
+        const mat = lines("#rmat").map(([t, round, team1, team2, score, stream]) => {
+          const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})$/.exec(t || "");
+          if (!m) throw new Error(`Match date not understood: "${t}". Use YYYY-MM-DD HH:MM (GMT), for example 2026-12-05 16:00`);
+          return clean({time: `${m[1]}T${m[2].padStart(2, "0")}:${m[3]}Z`, round, team1, team2, score, stream});
+        });
+        const fresh = await getFile("data/events/" + sel.value), e = JSON.parse(fresh.text);
         if (res.length) e.results = res; else delete e.results;
         if (gal.length) e.gallery = gal; else delete e.gallery;
-        await putFile("events/" + sel.value, JSON.stringify(e, null, 2) + "\n", `Results for ${sel.value}`, fresh.sha);
-        say(`Saved ${res.length} result(s) and ${gal.length} gallery image(s). The event page updates in 1-2 minutes.`, true); await load();
+        if (mat.length) e.matches = mat; else delete e.matches;
+        await putFile("data/events/" + sel.value, JSON.stringify(e, null, 2) + "\n", `Results for ${sel.value}`, fresh.sha);
+        say(`Saved ${res.length} result(s), ${gal.length} gallery image(s) and ${mat.length} match(es). The event page updates in 1-2 minutes.`, true); await load();
         pane.querySelector("#rresimg").value = ""; pane.querySelector("#rgalimg").value = "";
       } catch (er) { say("Error: " + er.message, false); }
     };
   }
 
   async function manage(pane) {
-    pane.innerHTML = `<label for="dirsel">Section</label><select id="dirsel">${["news", "articles", "events", "maps"].map(d => `<option>${d}</option>`).join("")}</select><div id="items"></div>`;
+    pane.innerHTML = `<label for="dirsel">Section</label><select id="dirsel">${["news", "articles", "events", "maps", "votes"].map(d => `<option value="data/${d}">${d}</option>`).join("")}</select><div id="items"></div>`;
     const draw = async () => {
       const dir = pane.querySelector("#dirsel").value, box = pane.querySelector("#items"); box.textContent = "Loading…";
       try {

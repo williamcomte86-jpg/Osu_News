@@ -3,7 +3,7 @@ title: Winter 2026 Fanart Contest - theme, rules and rewards
 date: 2026-11-30
 summary: The last osu! fanart contest of 2026 is open until 11 December: draw an osu! mascot in a winter setting and win main menu art, osu!supporter, badges and profile banners.
 tags: fanart, contest, community
-cover: images/events/winter_2026_fanart/winter_2026_banner.jpg
+cover: assets/images/events/winter_2026_fanart/winter_2026_banner.jpg
 event: 2026-11-20-winter-2026-fanart-contest
 ---
 Snow is on its way, and so is the **last official fanart contest of the year**. The **Winter 2026 Fanart Contest** runs from **20 November to 11 December 2026**.

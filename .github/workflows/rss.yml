@@ -2,7 +2,7 @@ name: RSS feed
 on:
   push:
     branches: [main]
-    paths: ['news/**', 'articles/**']
+    paths: ['data/news/**', 'data/articles/**']
   workflow_dispatch:
 permissions:
   contents: write
