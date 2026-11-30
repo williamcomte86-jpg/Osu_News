@@ -1,0 +1,26 @@
+{
+  "start": "2026-12-14",
+  "end": "2026-12-20",
+  "time": "16:00",
+  "title": "Example tournament week (replace me)",
+  "categories": [
+    {
+      "name": "Tournament",
+      "description": "Open to all players. Single elimination."
+    },
+    {
+      "name": "Drawing contest",
+      "description": "Draw your favourite map and share it on Discord."
+    }
+  ],
+  "description": "A short description shown in the calendar.",
+  "details": "## Rules\n\n- Rule one\n- Rule two\n\n## Prizes\n\nTo be announced.",
+  "bracket": "https://osu.ppy.sh",
+  "bracketEmbed": "",
+  "links": [
+    {
+      "label": "Discord",
+      "url": "https://osu.ppy.sh"
+    }
+  ]
+}

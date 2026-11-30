@@ -125,3 +125,9 @@ nav{gap:1.1rem}
 .adm{max-width:46rem}.adm label{display:block;font-weight:700;margin:1rem 0 .3rem}.adm input,.adm textarea,.adm select{width:100%;font:inherit;padding:.6rem .9rem;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .adm textarea{min-height:7rem}.adm .row{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}.adm .status{margin-top:1rem;font-weight:700}.adm .ok{color:#1a8f4d}.adm .err{color:#c0392b}
 .adm .item{display:flex;justify-content:space-between;gap:1rem;align-items:center;border-bottom:1px solid var(--line);padding:.5rem 0}
+
+.event h3 a{text-decoration:none;color:var(--ink)}.event h3 a:hover{color:var(--pink-d)}
+#event{max-width:46rem}#event h1{font-size:clamp(2.2rem,5vw,3.4rem);margin:.3rem 0 .6rem}.evmeta{margin:0 0 1rem}.lead{font-size:1.2rem}
+#event #article{max-width:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem 0}.stat{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:.9rem;text-align:center}
+.stat b{display:block;font:800 2rem/1 "Bricolage Grotesque",sans-serif}.stat span{font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--soft)}

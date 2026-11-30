@@ -32,7 +32,8 @@ for f in todo:
     try:
         if f.startswith("news/"):
             n = json.load(open(f)); desc = n.get("text", "") + (f"\n\n[Source]({n['link']})" if n.get("link") else "")
-            post(WH["news"], embed(n["title"], desc, f"{SITE}/news#{stem}", n.get("image")))
+            url = f"{SITE}/event?id={n['event']}" if n.get("event") else f"{SITE}/news#{stem}"
+            post(WH["news"], embed(n["title"], desc, url, n.get("image")))
         elif f.startswith("articles/"):
             a = front(open(f, encoding="utf-8").read())
             post(WH["articles"], embed(a["title"], a.get("summary", ""), f"{SITE}/article?id={stem}", a.get("cover")))

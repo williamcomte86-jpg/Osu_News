@@ -23,22 +23,28 @@
 
   // [name, type, label, required, options]
   const FORMS = {
-    news: {label: "News", dir: "news", fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["text", "textarea", "Text", 1], ["link", "url", "Source link (optional)"], ["image", "file", "Image (optional)"]],
-      build: v => ({name: `${v.date}-${slug(v.title)}.json`, body: JSON.stringify(clean({date: v.date, title: one(v.title), text: one(v.text), link: v.link, image: v.image}), null, 2)})},
+    news: {label: "News", dir: "news", fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["text", "textarea", "Text", 1], ["link", "url", "Source link (optional)"], ["event", "eventsel", "Related event (optional)"], ["image", "file", "Image (optional)"]],
+      build: v => ({name: `${v.date}-${slug(v.title)}.json`, body: JSON.stringify(clean({date: v.date, title: one(v.title), text: one(v.text), link: v.link, event: v.event, image: v.image}), null, 2)})},
     article: {label: "Article", dir: "articles", fields: [["date", "date", "Date", 1], ["title", "text", "Title", 1], ["summary", "text", "Summary", 1], ["tags", "text", "Tags (comma separated)"], ["cover", "file", "Cover image (optional)"], ["body", "textarea", "Article (Markdown)", 1]],
       build: v => ({name: `${slug(v.title)}.md`, body: `---\ntitle: ${one(v.title)}\ndate: ${v.date}\nsummary: ${one(v.summary)}\ntags: ${one(v.tags)}\n${v.cover ? "cover: " + v.cover + "\n" : ""}---\n${v.body}\n`})},
-    event: {label: "Event", dir: "events", fields: [["date", "date", "Date", 1], ["time", "time", "Time in GMT (optional)"], ["title", "text", "Title", 1], ["type", "text", "Type (Tournament, Stream...)"], ["description", "textarea", "Description"], ["link", "url", "Link (optional)"]],
-      build: v => ({name: `${v.date}-${slug(v.title)}.json`, body: JSON.stringify(clean({date: v.date, time: v.time, title: one(v.title), type: one(v.type), description: one(v.description), link: v.link}), null, 2)})},
+    event: {label: "Event", dir: "events", fields: [["start", "date", "Start date", 1], ["end", "date", "End date (same as start for one day)"], ["time", "time", "Start time in GMT (optional)"], ["title", "text", "Title", 1], ["categories", "textarea", "Categories (one per line: Name | short description)"], ["description", "textarea", "Short description (shown in the calendar)", 1], ["details", "textarea", "Full page text (Markdown, optional)"], ["bracket", "url", "Bracket link (optional)"], ["bracketEmbed", "url", "Bracket embed link, https (optional)"], ["links", "textarea", "Useful links (one per line: Label | URL)"], ["image", "file", "Cover image (optional)"]],
+      build: v => {
+        if (v.end && v.end < v.start) throw new Error("The end date is before the start date.");
+        const lines = t => t.split("\n").map(x => x.trim()).filter(Boolean);
+        const categories = lines(v.categories).map(l => { const [name, ...r] = l.split("|"); return clean({name: name.trim(), description: r.join("|").trim()}); });
+        const links = lines(v.links).map(l => { const [label, ...r] = l.split("|"); return r.length ? {label: label.trim(), url: r.join("|").trim()} : {label: l, url: l}; });
+        return {name: `${v.start}-${slug(v.title)}.json`, body: JSON.stringify(clean({start: v.start, end: v.end && v.end !== v.start ? v.end : "", time: v.time, title: one(v.title), categories: categories.length ? categories : "", description: one(v.description), details: v.details, bracket: v.bracket, bracketEmbed: v.bracketEmbed, links: links.length ? links : "", image: v.image}), null, 2)};
+      }},
     map: {label: "Map of the week", dir: "maps", fields: [["date", "date", "Week of", 1], ["title", "text", "Title", 1], ["artist", "text", "Artist", 1], ["mapper", "text", "Mapper", 1], ["note", "textarea", "Why we picked it"], ["link", "url", "osu! link"], ["image", "file", "Image (optional)"]],
       build: v => ({name: `${v.date}-${slug(v.title)}.json`, body: JSON.stringify(clean({date: v.date, title: one(v.title), artist: one(v.artist), mapper: one(v.mapper), note: one(v.note), link: v.link, image: v.image}), null, 2)})},
     announce: {label: "Discord announcement", dir: "announcements", noIndex: true, fields: [["platform", "select", "Platform", 1, ["YouTube", "TikTok", "Instagram"]], ["title", "text", "Title", 1], ["url", "url", "Post link", 1], ["message", "textarea", "Message (optional)"]],
       build: v => ({name: `${Date.now()}-${slug(v.platform)}.json`, body: JSON.stringify(clean({platform: v.platform, title: one(v.title), url: v.url, message: one(v.message)}), null, 2)})}
   };
 
-  const field = ([n, t, l, req, opt]) => `<label for="f_${n}">${esc(l)}${req ? " *" : ""}</label>` + (t === "textarea" ? `<textarea id="f_${n}" ${req ? "required" : ""} ${n === "body" ? 'style="min-height:18rem"' : ""}></textarea>` : t === "select" ? `<select id="f_${n}">${opt.map(o => `<option>${esc(o)}</option>`).join("")}</select>` : `<input id="f_${n}" type="${t}" ${req ? "required" : ""}>`);
+  const field = ([n, t, l, req, opt]) => `<label for="f_${n}">${esc(l)}${req ? " *" : ""}</label>` + (t === "textarea" ? `<textarea id="f_${n}" ${req ? "required" : ""} ${n === "body" ? 'style="min-height:18rem"' : ""}></textarea>` : t === "eventsel" ? `<select id="f_${n}"><option value="">None</option></select>` : t === "select" ? `<select id="f_${n}">${opt.map(o => `<option>${esc(o)}</option>`).join("")}</select>` : `<input id="f_${n}" type="${t}" ${req ? "required" : ""}>`);
   const say = (m, ok) => { const s = app.querySelector(".status"); if (s) { s.className = "status " + (ok ? "ok" : "err"); s.textContent = m; } };
 
-  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["manage", "Manage / delete"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
+  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["manage", "Manage / delete"], ["stats", "Statistics"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
 
   async function show(cur, user) {
     app.innerHTML = tabs(cur, user) + `<div id="pane"></div><p class="status" role="status"></p>`;
@@ -46,9 +52,12 @@
     app.querySelectorAll("[data-t]").forEach(b => b.onclick = () => show(b.dataset.t, user));
     const pane = app.querySelector("#pane");
     if (cur === "manage") return manage(pane);
+    if (cur === "stats") return stats(pane);
     const F = FORMS[cur];
     pane.innerHTML = `<form>${F.fields.map(field).join("")}<div class="row"><button class="btn" type="submit">Publish</button></div></form>`;
-    const form = pane.querySelector("form"); form.querySelectorAll("input[type=date]").forEach(i => i.valueAsDate = new Date());
+    const form = pane.querySelector("form");
+    const evSel = pane.querySelector("#f_event");
+    if (evSel) fetch("events/index.json?v=" + Date.now()).then(r => r.json()).then(l => l.forEach(n => evSel.insertAdjacentHTML("beforeend", `<option value="${esc(n.replace(".json", ""))}">${esc(n.replace(".json", ""))}</option>`))).catch(() => {}); form.querySelectorAll("input[type=date]").forEach(i => i.valueAsDate = new Date());
     form.onsubmit = async e => {
       e.preventDefault(); const btn = form.querySelector("button"); btn.disabled = true; say("Publishing…", true);
       try {
@@ -82,10 +91,39 @@
     pane.querySelector("#dirsel").onchange = draw; draw();
   }
 
+  async function stats(pane) {
+    const code = CONFIG.goatcounter;
+    if (!code) { pane.innerHTML = "<p>Statistics are not set up yet. Create a free GoatCounter site, then put its code in <code>goatcounter</code> in the CONFIG of <code>site.js</code> (see the guide).</p>"; return; }
+    let key = ""; try { key = sessionStorage.getItem("gc") || ""; } catch (e) {}
+    if (!key) {
+      pane.innerHTML = `<p>Paste your GoatCounter API key (permission: read statistics). It stays in this tab only.</p><label for="gck">GoatCounter API key</label><input id="gck" type="password" autocomplete="off"><div class="row"><button class="btn" id="gcgo">Show statistics</button></div>`;
+      pane.querySelector("#gcgo").onclick = () => { try { sessionStorage.setItem("gc", pane.querySelector("#gck").value.trim()); } catch (e) {} stats(pane); };
+      return;
+    }
+    const dash = `https://${code}.goatcounter.com`, iso = d => d.toISOString().replace(/\.\d{3}/, "");
+    const gc = (path, q) => fetch(`${dash}/api/v0/${path}?${new URLSearchParams(q)}`, {headers: {Authorization: "Bearer " + key, Accept: "application/json"}}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status + (r.status === 401 ? " (wrong key or missing permission)" : "")); return r.json(); });
+    const now = new Date(), day0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const R = [["Today", day0], ["Last 7 days", new Date(+day0 - 6 * 864e5)], ["Last 30 days", new Date(+day0 - 29 * 864e5)], ["All time", new Date("2026-01-01T00:00:00Z")]];
+    pane.innerHTML = `<p>Loading statistics… <a href="${dash}" target="_blank" rel="noopener">Open the full GoatCounter dashboard</a> · <button class="chip" id="gcout">Forget key</button></p><div class="stats" id="gct"></div><div id="gcl"></div>`;
+    pane.querySelector("#gcout").onclick = () => { try { sessionStorage.removeItem("gc"); } catch (e) {} stats(pane); };
+    try {
+      const tot = await Promise.all(R.map(([, from]) => gc("stats/total", {start: iso(from), end: iso(now)})));
+      pane.querySelector("#gct").innerHTML = R.map(([l], i) => `<div class="stat"><b>${(tot[i].total ?? 0).toLocaleString("en-GB")}</b><span>${l}<br>page views</span><br><small>${(tot[i].total_events ?? 0).toLocaleString("en-GB")} link clicks</small></div>`).join("");
+      const h = await gc("stats/hits", {start: iso(R[1][1]), end: iso(now), limit: 50});
+      const rows = (h.hits || []).map(x => ({p: x.path, n: x.count ?? 0, ev: !!x.event}));
+      const tab = (title, a) => `<h3>${title}</h3>${a.length ? a.slice(0, 12).map(x => `<div class="item"><span>${esc(x.p)}</span><strong>${x.n}</strong></div>`).join("") : "<p>No data yet.</p>"}`;
+      pane.querySelector("#gcl").innerHTML = tab("Top pages (last 7 days)", rows.filter(x => !x.ev)) + tab("Most clicked links (last 7 days)", rows.filter(x => x.ev));
+      say("", true);
+    } catch (er) {
+      pane.querySelector("#gcl").innerHTML = `<p class="status err">Could not load statistics: ${esc(er.message)}. If it says "Failed to fetch", your browser blocked the request: use the full GoatCounter dashboard instead.</p>`;
+    }
+  }
+
   async function start() {
     try {
       const repo = await api("repos/" + REPO);
       if (!repo.permissions || !repo.permissions.push) throw new Error("This token has no write access to the repository.");
+      try { localStorage.setItem("skipgc", "t"); } catch (e) {}
       const me = await api("user"); show("news", me.login);
     } catch (er) { try { sessionStorage.removeItem("gh"); } catch (e) {} token = ""; login(er.message); }
   }

@@ -10,6 +10,7 @@ const CONFIG = {
   emailContact: "contact@osu-news.com", // join the team, improvement ideas
   emailJobs: "jobs@osu-news.com", // applications to join the team
   discordServerId: "", // optional: Discord server ID (Server Settings > Widget) to show the online counter
+  goatcounter: "", // GoatCounter site code, e.g. "osu-news" for osu-news.goatcounter.com (enables visit statistics)
   releaseDay: 1,   // weekly episode day: 0=Sunday, 1=Monday ... 6=Saturday
   releaseHourGMT: 16, // release hour in GMT/UTC (16 = 16:00 GMT)
   // Your YouTube channel ID (starts with UC...). YouTube Studio > Settings > Channel > Advanced settings
@@ -49,7 +50,7 @@ if (yt) {
 
 /* ---------- News (news/*.json) and articles (articles/*.md) ---------- */
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt = d => new Date(d).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"});
+const fmt = d => new Date(d).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
 const okUrl = u => /^(https?:\/\/[^\s"<>]+|[\w\-./]+)$/.test(u || "") && !/^javascript:/i.test(u);
 const empty = m => `<p class="note">${m}</p>`;
 const fail = el => (el.innerHTML = empty(location.protocol === "file:" ? "This page cannot load news and articles when opened as a local file. Publish the site on GitHub Pages, or run a local server (see README)." : "Could not load the content. Check the index.json file of this folder."));
@@ -114,7 +115,7 @@ function md(src) {
 }
 
 const newsCard = n => `<article class="card news-item" id="${esc(n._id)}">${n.image && okUrl(n.image) ? `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy">` : ""}<time datetime="${esc(n.date)}">${fmt(n.date)}</time>
-  <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${okUrl(n.link) && n.link ? `<p><a href="${esc(n.link)}" target="_blank" rel="noopener">Read more</a></p>` : ""}${shareBar("https://osu-news.com/news#" + n._id, n.title)}</article>`;
+  <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${okUrl(n.link) && n.link ? `<p><a href="${esc(n.link)}" target="_blank" rel="noopener">Read more</a></p>` : ""}${n.event ? `<p><a class="btn small" href="event?id=${encodeURIComponent(n.event)}">See the event page</a></p>` : ""}${shareBar("https://osu-news.com/news#" + n._id, n.title)}</article>`;
 const tags = a => a.length ? `<p class="tags">${a.map(t => `<span>${esc(t)}</span>`).join("")}</p>` : "";
 const artCard = x => `<a class="card" href="article?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="" loading="lazy">` : ""}<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${tags(x.tags)}</a>`;
 
@@ -261,30 +262,77 @@ if (ptEl) fetch("partners.json?v=" + Date.now()).then(r => r.json()).then(a => {
 const dwEl = document.getElementById("dw");
 if (dwEl && CONFIG.discordServerId) fetch(`https://discord.com/api/guilds/${CONFIG.discordServerId}/widget.json`).then(r => r.json()).then(w => { if (w.name) dwEl.innerHTML = `<div class="card dwidget"><span class="online" aria-hidden="true"></span><span><strong>${w.presence_count}</strong> online in <strong>${esc(w.name)}</strong></span>${w.instant_invite && okUrl(w.instant_invite) ? `<a class="btn small" href="${esc(w.instant_invite)}" target="_blank" rel="noopener">Join</a>` : ""}</div>`; }).catch(() => {});
 
-/* ---------- Events calendar (events/*.json) ---------- */
+/* ---------- Events (events/*.json): start/end dates, detail page, bracket, categories, related news ---------- */
 const hasTime = e => /^\d{2}:\d{2}$/.test(e.time || "");
-const evTime = e => hasTime(e) ? new Date(`${e.date}T${e.time}:00Z`) : new Date(`${e.date}T23:59:59Z`);
+const evStart = e => hasTime(e) ? new Date(`${e.date}T${e.time}:00Z`) : new Date(`${e.date}T00:00:00Z`);
+const evEnd = e => e.end && e.end >= e.date ? new Date(`${e.end}T23:59:59Z`) : hasTime(e) ? new Date(+evStart(e) + 3 * 36e5) : new Date(`${e.date}T23:59:59Z`);
+const evRange = e => {
+  if (!e.end || e.end <= e.date) return fmt(e.date);
+  const a = new Date(e.date + "T12:00:00Z"), b = new Date(e.end + "T12:00:00Z");
+  return a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear() ? `${a.getUTCDate()} – ${fmt(e.end)}` : `${fmt(e.date)} – ${fmt(e.end)}`;
+};
 const evIcs = e => {
-  const f = d => d.toISOString().replace(/[-:]|\.\d{3}/g, ""), st = evTime(e);
-  const when = hasTime(e) ? ["DTSTART:" + f(st), "DTEND:" + f(new Date(+st + 36e5))] : ["DTSTART;VALUE=DATE:" + e.date.replace(/-/g, ""), "DTEND;VALUE=DATE:" + e.date.replace(/-/g, "")];
-  const t = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Osu_News//EN", "BEGIN:VEVENT", "UID:" + e.date + "-" + encodeURIComponent(e.title) + "@osu-news.com", "DTSTAMP:" + f(new Date()), ...when, "SUMMARY:" + e.title, "DESCRIPTION:" + (e.description || "").replace(/\n/g, " "), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const f = d => d.toISOString().replace(/[-:]|\.\d{3}/g, ""), nd = s => s.replace(/-/g, "");
+  const endDay = new Date(new Date((e.end || e.date) + "T12:00:00Z").getTime() + 864e5).toISOString().slice(0, 10);
+  const when = hasTime(e) && !e.end ? ["DTSTART:" + f(evStart(e)), "DTEND:" + f(evEnd(e))] : ["DTSTART;VALUE=DATE:" + nd(e.date), "DTEND;VALUE=DATE:" + nd(endDay)];
+  const t = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Osu_News//EN", "BEGIN:VEVENT", "UID:" + e._id + "@osu-news.com", "DTSTAMP:" + f(new Date()), ...when, "SUMMARY:" + e.title, "DESCRIPTION:" + (e.description || "").replace(/\n/g, " ") + " https://osu-news.com/event?id=" + e._id, "URL:https://osu-news.com/event?id=" + e._id, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   return "data:text/calendar;charset=utf-8," + encodeURIComponent(t);
 };
+const evCats = e => (e.categories || []).map(c => typeof c === "string" ? c : c.name).concat(e.type ? [e.type] : []);
+const evStatus = e => { const n = Math.ceil((evStart(e) - Date.now()) / 864e5); return Date.now() >= evStart(e) && Date.now() <= evEnd(e) ? "Ongoing now" : n > 0 ? `Starts in ${n} day${n > 1 ? "s" : ""}` : n === 0 ? "Starts today" : "Finished"; };
+const evWhen = e => e.end && e.end > e.date ? evRange(e) + (hasTime(e) ? ` · starts ${e.time} GMT` : "") : hasTime(e) ? `${evStart(e).toLocaleString("en-GB", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"})} (your time) · ${e.time} GMT` : evRange(e);
 const evCard = e => {
-  const d = new Date(e.date + "T12:00:00Z"), n = Math.ceil((evTime(e) - Date.now()) / 864e5);
-  const when = hasTime(e) ? evTime(e).toLocaleString("en-GB", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"}) + " (your time) · " + e.time + " GMT" : fmt(e.date);
+  const d = new Date(e.date + "T12:00:00Z"), cats = evCats(e);
   return `<article class="card event"><div class="datebox"><b>${d.getUTCDate()}</b><span>${d.toLocaleDateString("en-GB", {month: "short", timeZone: "UTC"})}</span></div><div>
-    ${e.type ? `<p class="tags"><span>${esc(e.type)}</span></p>` : ""}<h3>${esc(e.title)}</h3><p>${when}${n > 0 ? ` · in ${n} day${n > 1 ? "s" : ""}` : n === 0 ? " · today" : ""}</p>
-    ${e.description ? `<p>${esc(e.description)}</p>` : ""}<p class="evlinks">${okUrl(e.link) && e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">More info</a>` : ""}<a download="${esc(e.title)}.ics" href="${evIcs(e)}">Add to calendar</a></p></div></article>`;
+    ${cats.length ? `<p class="tags">${cats.map(c => `<span>${esc(c)}</span>`).join("")}</p>` : ""}<h3><a href="event?id=${encodeURIComponent(e._id)}">${esc(e.title)}</a></h3>
+    <p>${esc(evWhen(e))} · <strong>${evStatus(e)}</strong></p>
+    ${e.description ? `<p>${esc(e.description)}</p>` : ""}<p class="evlinks"><a href="event?id=${encodeURIComponent(e._id)}">Event page</a><a download="${esc(e.title)}.ics" href="${evIcs(e)}">Add to calendar</a></p></div></article>`;
 };
-const loadEvents = () => loadFolder("events", t => JSON.parse(t)).then(a => a.sort((x, y) => evTime(x) - evTime(y)));
-const upcoming = e => +evTime(e) >= Date.now() - 3 * 36e5;
+const loadEvents = () => loadFolder("events", (t, n) => { const o = JSON.parse(t); return {...o, date: o.start || o.date, _id: n.replace(".json", "")}; }).then(a => a.sort((x, y) => evStart(x) - evStart(y)));
+const upcoming = e => +evEnd(e) >= Date.now();
 const evEl = document.getElementById("events-list");
 if (evEl) loadEvents().then(a => {
   const up = a.filter(upcoming), past = a.filter(e => !upcoming(e)).reverse();
   let m = "", out = "";
-  up.forEach(e => { const k = e.date.slice(0, 7); if (k !== m) { m = k; out += `<h2>${new Date(k + "-01T12:00:00Z").toLocaleDateString("en-GB", {month: "long", year: "numeric", timeZone: "UTC"})}</h2>`; } out += evCard(e) + " "; });
-  evEl.innerHTML = (out ? `<div class="stack">${out.replace(/<\/article> /g, "</article>")}</div>` : empty("No upcoming event yet. Come back soon!")) + (past.length ? `<details class="faq"><summary>Past events (${past.length})</summary><div class="stack" style="margin-top:1rem">${past.map(evCard).join("")}</div></details>` : "");
+  up.forEach(e => { const k = e.date.slice(0, 7); if (k !== m) { m = k; out += `<h2>${new Date(k + "-01T12:00:00Z").toLocaleDateString("en-GB", {month: "long", year: "numeric", timeZone: "UTC"})}</h2>`; } out += evCard(e); });
+  evEl.innerHTML = (out ? `<div class="stack">${out}</div>` : empty("No upcoming event yet. Come back soon!")) + (past.length ? `<details class="faq"><summary>Past events (${past.length})</summary><div class="stack" style="margin-top:1rem">${past.map(evCard).join("")}</div></details>` : "");
 }).catch(() => fail(evEl));
 const nxEl = document.getElementById("next-events");
 if (nxEl) loadEvents().then(a => { const up = a.filter(upcoming).slice(0, 3); if (up.length) { nxEl.innerHTML = up.map(evCard).join(""); document.getElementById("next-events-wrap").hidden = false; } }).catch(() => {});
+
+/* Event detail page: event?id=<file name without .json> */
+const evPage = document.getElementById("event");
+if (evPage) Promise.all([loadEvents(), loadNews().catch(() => [])]).then(([evs, news]) => {
+  const e = evs.find(x => x._id === new URLSearchParams(location.search).get("id"));
+  if (!e) { evPage.innerHTML = empty("Event not found. <a href='events'>See all events</a>"); return; }
+  document.title = e.title + " | Osu_News";
+  const cats = (e.categories || []).map(c => typeof c === "string" ? {name: c} : c);
+  const links = (e.links || []).filter(l => l.url && okUrl(l.url));
+  const rel = news.filter(n => n.event === e._id);
+  const emb = e.bracketEmbed && /^https:\/\//.test(e.bracketEmbed) ? `<div class="video"><iframe src="${esc(e.bracketEmbed)}" title="Bracket" loading="lazy"></iframe></div>` : "";
+  evPage.innerHTML = `<p class="crumbs"><a href="./">Home</a> › <a href="events">Events</a></p>
+    ${evCats(e).length ? `<p class="tags">${evCats(e).map(c => `<span>${esc(c)}</span>`).join("")}</p>` : ""}<h1>${esc(e.title)}</h1>
+    <p class="evmeta"><strong>${esc(evWhen(e))}</strong> · ${evStatus(e)}</p>
+    ${e.image && okUrl(e.image) ? `<img class="cover" src="${esc(e.image)}" alt="">` : ""}
+    ${e.description ? `<p class="lead">${esc(e.description)}</p>` : ""}
+    <div class="cta"><a class="btn small" download="${esc(e.title)}.ics" href="${evIcs(e)}">Add to calendar</a>${e.bracket && okUrl(e.bracket) ? `<a class="btn small" href="${esc(e.bracket)}" target="_blank" rel="noopener">Open the bracket</a>` : ""}</div>
+    ${cats.length ? `<h2>Categories</h2><div class="grid">${cats.map(c => `<div class="card"><h3>${esc(c.name)}</h3>${c.description ? `<p>${esc(c.description)}</p>` : ""}</div>`).join("")}</div>` : ""}
+    ${e.details ? `<h2>Information</h2><div id="article">${md(e.details)}</div>` : ""}
+    ${emb ? `<h2>Bracket</h2>${emb}` : ""}
+    ${links.length ? `<h2>Useful links</h2><div class="cta">${links.map(l => `<a class="btn ghost small" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || l.url)}</a>`).join("")}</div>` : ""}
+    ${rel.length ? `<h2>News about this event</h2><div class="stack">${rel.map(newsCard).join("")}</div>` : ""}
+    ${shareBar(location.origin + "/event?id=" + encodeURIComponent(e._id), e.title)}`;
+}).catch(() => fail(evPage));
+
+/* ---------- Visit statistics (GoatCounter, no cookies) and click tracking ---------- */
+if (CONFIG.goatcounter && document.body.dataset.page !== "admin.html") {
+  const g = document.createElement("script");
+  g.async = true; g.src = "https://gc.zgo.at/count.js"; g.dataset.goatcounter = `https://${CONFIG.goatcounter}.goatcounter.com/count`;
+  document.head.append(g);
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("a");
+  if (!a || !window.goatcounter || !goatcounter.count) return;
+  const k = a.dataset.link || (a.protocol.startsWith("http") && a.hostname !== location.hostname ? "ext/" + a.hostname : "");
+  if (k) goatcounter.count({path: "click/" + k, title: "Click: " + k, event: true});
+});
