@@ -1,0 +1,32 @@
+{
+  "start": "2026-11-20",
+  "end": "2026-12-11",
+  "title": "Winter 2026 Fanart Contest",
+  "categories": [
+    {
+      "name": "Drawing contest",
+      "description": "Draw any of the osu! (or community) mascots in a winter theme or setting."
+    }
+  ],
+  "description": "The last official osu! fanart contest of the year: draw an osu! (or community) mascot in a winter theme. Open from 20 November to 11 December 2026.",
+  "details": "## The theme\n\n**Draw any of the osu! (or community) mascots in a winter theme or setting!** All you need is a pen of any kind.\n\nThe full theme and rules are in the official osu! news post.\n\n## How to take part\n\n1. Read the theme and rules in the official news post.\n2. Submit your drawing on the official contest page.\n3. You can resubmit your entry as many times as you want until the timer runs out.\n4. Share your art on social media with the tag `#osufanart`.\n\n## Rewards\n\n- A selection of the top-voted finalists will be featured on the **main menu** and receive **3 months of osu!supporter**.\n- The **top 3** will receive bespoke **profile badges** made from their own creations.\n- The **top 4** will be featured as a limited-time selection of **default profile banners**.\n\n## Winners\n\nThe four winners will be announced here after the contest.\n\n## Previous edition\n\nSee the entries of the [Winter 2025 contest](https://osu.ppy.sh/community/contests/269).",
+  "links": [
+    {
+      "label": "Official news post (theme and rules)",
+      "url": "https://osu.ppy.sh/home/news/2026-11-20-winter-2026-fanart-contest"
+    },
+    {
+      "label": "Submit your fanart (contest page)",
+      "url": "https://osu.ppy.sh/community/contests/297"
+    },
+    {
+      "label": "Winter 2025 contest",
+      "url": "https://osu.ppy.sh/community/contests/269"
+    },
+    {
+      "label": "Halloween 2026 banners",
+      "url": "https://osu.ppy.sh/home/news/2026-10-20-halloween-2026-fanart-contest-results"
+    }
+  ],
+  "image": "images/events/winter_2026_fanart/winter_2026_banner.jpg"
+}
