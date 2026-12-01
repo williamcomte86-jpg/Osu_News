@@ -329,11 +329,24 @@ if (oneEl) loadArticles().then(a => {
 /* ---------- Theme toggle, icons, back to top ---------- */
 const root = document.documentElement;
 try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+const sysDark = matchMedia("(prefers-color-scheme:dark)");
+const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : sysDark.matches;
+const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
+function paintTheme() {
+  const d = isDark(), btn = document.querySelector(".theme");
+  if (btn) { btn.innerHTML = d ? SUN : MOON; btn.setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode"); btn.title = btn.getAttribute("aria-label"); }
+  const sheetBtn = document.querySelector(".sheet-theme"); if (sheetBtn) sheetBtn.textContent = d ? "☀ Light mode" : "☾ Dark mode";
+  const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", bg)); // browser bar / phone status bar
+}
 document.querySelector(".theme").onclick = () => {
-  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
-  const n = dark ? "light" : "dark"; root.dataset.theme = n;
+  const n = isDark() ? "light" : "dark"; root.dataset.theme = n;
   try { localStorage.setItem("theme", n); } catch (e) {}
+  paintTheme();
 };
+sysDark.addEventListener && sysDark.addEventListener("change", paintTheme);
+paintTheme();
 const ICONS = {
   youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="var(--card)"/>',
   tiktok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2 4.2 5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
