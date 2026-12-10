@@ -1,0 +1,50 @@
+{
+  "currency": "€",
+  "contact": "contact@osu-news.com",
+  "intro": "Run an osu! Discord server, a tournament, a website, a tool or a channel? Get it in front of the Osu_News community. Every request is reviewed by hand.",
+  "tiers": [
+    {
+      "id": "community",
+      "name": "Community",
+      "price": 2,
+      "for": "Discord servers, small projects and tournaments",
+      "perks": [
+        "Your card on this page, in the right section",
+        "Logo initials, short description and link",
+        "Marked as a partner, renewed every month"
+      ]
+    },
+    {
+      "id": "featured",
+      "name": "Featured",
+      "price": 5,
+      "popular": true,
+      "for": "Projects that want more visibility",
+      "perks": [
+        "Everything in Community",
+        "Highlighted card, shown first in its section",
+        "One post per month in our Discord announcements"
+      ]
+    },
+    {
+      "id": "spotlight",
+      "name": "Spotlight",
+      "price": 10,
+      "for": "Big launches, tournaments and events",
+      "perks": [
+        "Everything in Featured",
+        "Large card at the top of this page",
+        "A shout-out in one weekly episode per month"
+      ]
+    }
+  ],
+  "rules": [
+    "Your project must be about osu! or its community.",
+    "No cheats, multi-accounting, account selling, boosting or score farming services.",
+    "No gambling, NSFW, hateful or illegal content, and nothing that breaks the osu! or Discord terms of service.",
+    "Paid listings are always marked \"Partner\": our free recommendations stay independent and cannot be bought.",
+    "We review every request and can refuse one without giving a reason.",
+    "Listings are billed per month: stop whenever you want, the month already started is not refunded.",
+    "If a listed project stops following these rules, we can remove it."
+  ]
+}

@@ -445,12 +445,65 @@ if (mapsEl) jsonDir("maps").then(a => {
 }).catch(() => fail(mapsEl));
 
 
+/* ---------- Partners page ----------
+   data/partners.json: [{"category": "site|app|discord|tournament|creator|other", "name", "description", "link",
+                         "tier": "community|featured|spotlight" (paid listing, optional), "logo": "image url" (optional)}]
+   data/partners-offer.json: monthly plans, rules and contact address shown in "Get your project on this page". */
 const ptEl = document.getElementById("partners-list");
-if (ptEl) fetch("data/partners.json?v=" + Date.now()).then(r => r.json()).then(a => {
-  const groups = [["site", "Friendly &amp; recommended sites"], ["app", "Friendly &amp; recommended apps"], ["other", "More friends"]];
-  ptEl.innerHTML = groups.map(([k, t]) => { const l = a.filter(p => k === "other" ? !["site", "app"].includes(p.category) : p.category === k);
-    return l.length ? `<h2>${t}</h2><div class="grid">${l.map(p => `<article class="card"><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p>${link(p.link, "Visit")}</article>`).join("")}</div>` : ""; }).join("") || empty("Coming soon.");
-}).catch(() => fail(ptEl));
+if (ptEl) {
+  const PT_GROUPS = [["site", "Friendly &amp; recommended sites", "Websites the community uses every day."],
+    ["app", "Friendly &amp; recommended apps", "Tools to play, map and record better."],
+    ["discord", "Discord servers", "Places to hang out with other players."],
+    ["tournament", "Tournaments", "Brackets worth following."],
+    ["creator", "Creators", "Channels and artists we love."],
+    ["other", "More friends", ""]];
+  const PT_COLORS = ["#ff66aa", "#66ccff", "#f5c542", "#4cd9a0", "#c77dff", "#ff9f5a"];
+  const ptHash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const ptHost = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+  const ptMark = p => p.logo && okUrl(p.logo) ? `<img class="pt-mark" src="${esc(p.logo)}" alt="" loading="lazy">`
+    : `<span class="pt-mark" style="--c:${PT_COLORS[ptHash(p.name || "?") % PT_COLORS.length]}" aria-hidden="true">${esc(((s => s.charAt(0).toUpperCase() + s.slice(1))((p.name || "?").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2))) || "?")}</span>`;
+  const ptCard = p => {
+    const paid = ["community", "featured", "spotlight"].includes(p.tier), host = ptHost(p.link);
+    const open = okUrl(p.link) && p.link ? `<a class="pt-go" href="${esc(p.link)}" target="_blank" rel="noopener">Visit <span aria-hidden="true">→</span></a>` : "";
+    return `<article class="card pt-card${p.tier === "featured" ? " pt-featured" : ""}${p.tier === "spotlight" ? " pt-spot" : ""}">
+      <div class="pt-top">${ptMark(p)}<div><h3>${esc(p.name)}</h3>${host ? `<p class="pt-host">${esc(host)}</p>` : ""}</div>${paid ? `<span class="pt-badge" title="Paid listing: this project supports Osu_News">Partner</span>` : ""}</div>
+      <p class="pt-desc">${esc(p.description)}</p>${open}</article>`;
+  };
+  const ptRank = p => ({spotlight: 0, featured: 1, community: 2})[p.tier] ?? 3;
+  fetch("data/partners.json?v=" + Date.now()).then(r => r.json()).then(a => {
+    const spot = a.filter(p => p.tier === "spotlight");
+    const known = PT_GROUPS.slice(0, -1).map(g => g[0]);
+    let html = spot.length ? `<h2>In the spotlight</h2><div class="grid pt-grid pt-spotgrid">${spot.map(ptCard).join("")}</div>` : "";
+    html += PT_GROUPS.map(([k, t, sub]) => {
+      const l = a.filter(p => p.tier !== "spotlight" && (k === "other" ? !known.includes(p.category) : p.category === k)).sort((x, y) => ptRank(x) - ptRank(y));
+      const invite = k === "discord" || k === "tournament" ? `<a class="card pt-card pt-empty" href="#get-featured"><span class="pt-plus" aria-hidden="true">+</span><h3>Your ${k === "discord" ? "server" : "tournament"} here?</h3><p class="pt-desc">Get listed from ${esc(window.PT_FROM || "a few euros")} a month.</p></a>` : "";
+      if (!l.length && !invite) return "";
+      return `<section class="pt-group"><h2>${t}</h2>${sub ? `<p class="pt-groupsub">${sub}</p>` : ""}<div class="grid pt-grid">${l.map(ptCard).join("")}${invite}</div></section>`;
+    }).join("");
+    ptEl.innerHTML = html || empty("Coming soon.");
+  }).catch(() => fail(ptEl));
+}
+const poEl = document.getElementById("partner-offer");
+if (poEl) fetch("data/partners-offer.json?v=" + Date.now()).then(r => r.json()).then(o => {
+  const cur = o.currency || "€", mail = o.contact || "contact@osu-news.com";
+  const price = t => `${t.price}${cur}`;
+  const apply = t => "mailto:" + mail + "?subject=" + encodeURIComponent(`Partner request - ${t.name} plan`) + "&body=" + encodeURIComponent(
+    `Hi Osu_News team!\n\nPlan: ${t.name} (${price(t)} / month)\nProject name:\nLink:\nType (Discord server, tournament, website, app, creator):\nShort description (1-2 sentences):\nLogo (optional link):\n\nI have read the partner rules.\n`);
+  const cheapest = Math.min(...(o.tiers || []).map(t => +t.price || Infinity));
+  if (isFinite(cheapest)) window.PT_FROM = cheapest + cur;
+  if (isFinite(cheapest)) document.querySelectorAll(".pt-empty .pt-desc").forEach(p => p.textContent = `Get listed from ${cheapest}${cur} a month.`);
+  poEl.innerHTML = `${o.intro ? `<p class="pt-sub">${esc(o.intro)}</p>` : ""}
+    <div class="pt-tiers">${(o.tiers || []).map(t => `<article class="pt-tier${t.popular ? " pt-pop-tier" : ""}">${t.popular ? `<span class="pt-ribbon">Most popular</span>` : ""}
+      <h3>${esc(t.name)}</h3><p class="pt-price"><strong>${esc(price(t))}</strong><span>/ month</span></p>${t.for ? `<p class="pt-for">${esc(t.for)}</p>` : ""}
+      <ul>${(t.perks || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <a class="btn${t.popular ? "" : " ghost"}" href="${esc(apply(t))}">Apply for ${esc(t.name)}</a></article>`).join("")}</div>
+    <div class="pt-how"><div><b>1</b><span>Send your request by email (the buttons above fill it in for you) or open a ticket on our <a href="${esc(CONFIG.discord)}" target="_blank" rel="noopener">Discord</a>.</span></div>
+      <div><b>2</b><span>We check your project against the rules below, usually within a few days.</span></div>
+      <div><b>3</b><span>Once accepted, we send you the payment details and your card goes live.</span></div></div>
+    <h3 id="rules" class="pt-rules-title">Partner rules</h3>
+    <ul class="pt-rules">${(o.rules || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+    <p class="hint">Questions? Write to <a href="mailto:${esc(mail)}">${esc(mail)}</a>.</p>`;
+}).catch(() => fail(poEl));
 
 /* ---------- Discord widget (needs discordServerId in CONFIG) ---------- */
 const dwEl = document.getElementById("dw");
