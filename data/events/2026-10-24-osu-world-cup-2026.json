@@ -28,7 +28,53 @@
     {
       "label": "Tournament sheet (Google Sheets)",
       "url": "https://docs.google.com/spreadsheets/d/136yKaeBtlxHo7o7TQxHflLOw1T67ahn8vF2FTJ0IjFc/edit?rm=minimal&gid=1075626328#gid=1075626328"
+    },
+    {
+      "label": "Grand Finals map pool (article)",
+      "url": "https://osu-news.com/article?id=owc-2026-grand-finals-map-pool"
+    },
+    {
+      "label": "Grand Finals map pack (264 MB)",
+      "url": "https://packs.ppy.sh/P345%20-%20osu%21%20World%20Cup%202026%3A%20Grand%20Finals.zip"
+    },
+    {
+      "label": "Grand Finals showcase (YouTube)",
+      "url": "https://www.youtube.com/watch?v=FGgnf_BONfw"
+    },
+    {
+      "label": "Live on Twitch (osulive)",
+      "url": "https://www.twitch.tv/osulive"
     }
   ],
-  "image": "assets/images/events/OWC_2026/photo_base.jpg"
+  "image": "assets/images/events/OWC_2026/photo_base.jpg",
+  "matches": [
+    {
+      "time": "2026-12-12T12:00Z",
+      "round": "Grand Finals (45)",
+      "team1": "Australia",
+      "team2": "Poland",
+      "stream": "https://www.twitch.tv/osulive"
+    },
+    {
+      "time": "2026-12-12T13:30Z",
+      "round": "Grand Finals showmatch",
+      "team1": "Showmatch",
+      "team2": "TBA",
+      "stream": "https://www.twitch.tv/osulive"
+    },
+    {
+      "time": "2026-12-13T04:00Z",
+      "round": "Grand Finals (46a, if Australia wins 45)",
+      "team1": "United States",
+      "team2": "Australia",
+      "stream": "https://www.twitch.tv/osulive"
+    },
+    {
+      "time": "2026-12-13T19:00Z",
+      "round": "Grand Finals (46b, if Poland wins 45)",
+      "team1": "United States",
+      "team2": "Poland",
+      "stream": "https://www.twitch.tv/osulive"
+    }
+  ]
 }
