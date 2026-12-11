@@ -1,7 +1,7 @@
 /* Osu_News service worker: makes the site installable and readable offline.
    Network first (always fresh when online), saved copy when offline, offline page as last resort.
    Change VERSION to force every visitor to drop the old saved copies. */
-const VERSION = "osu-news-v4";
+const VERSION = "osu-news-v5";
 const SAVED = "osu-news-saved";   // articles saved by the visitor ("Save for later"): kept across updates
 const SHELL = ["/", "/assets/css/style.css", "/assets/js/site.js", "/assets/images/logo.svg", "/offline.html", "/manifest.webmanifest", "/assets/images/app/icon-192.png"];
 

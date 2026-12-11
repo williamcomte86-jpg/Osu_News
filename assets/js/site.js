@@ -282,7 +282,16 @@ const newsCard = n => {
   return `<article class="card news-item" id="${esc(n._id)}">${n.image && okUrl(n.image) ? `<img class="cover" src="${esc(n.image)}" alt="" loading="lazy">` : ""}${n._new ? NEW_BADGE : ""}<time datetime="${esc(n.date)}">${fmt(n.date)}</time>
   <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${acts ? `<div class="actions">${acts}</div>` : ""}${shareBar("https://osu-news.com/n/" + n._id, n.title)}</article>`;
 };
-const tags = a => a.length ? `<p class="tags">${a.map(t => `<span>${esc(t)}</span>`).join("")}</p>` : "";
+/* brand guide: each show segment has its colour (Beatmap pink, Tournaments gold, Mapping blue, Replay green, Spotlight purple) */
+const rub = t => { const s = String(t).toLowerCase();
+  if (/tournament|world cup|\bowc\b|\bcwc\b|\bmwc|\btwc\b|cup|bracket|result|esports|qualifier|finals?\b/.test(s)) return "tourn";
+  if (/mapping|mapper|storyboard|featured artist|mentorship|modding/.test(s)) return "mapping";
+  if (/replay|score|\bpp\b|record|\bfc\b/.test(s)) return "replay";
+  if (/player|spotlight|interview|profile/.test(s)) return "spot";
+  if (/beatmap|map pool|mappool|map of the week|ranked|loved|\bmaps?\b/.test(s)) return "beatmap";
+  return ""; };
+const tagSpan = t => { const r = rub(t); return `<span${r ? ` data-rub="${r}"` : ""}>${esc(t)}</span>`; };
+const tags = a => a.length ? `<p class="tags">${a.map(tagSpan).join("")}</p>` : "";
 const artCard = x => `<a class="card" href="article?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="" loading="lazy">` : ""}${x._new ? NEW_BADGE : ""}<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${tags(x.tags)}</a>`;
 
 const newsEl = document.getElementById("news-list");
@@ -486,7 +495,7 @@ if (ptEl) {
 const poEl = document.getElementById("partner-offer");
 if (poEl) fetch("data/partners-offer.json?v=" + Date.now()).then(r => r.json()).then(o => {
   const cur = o.currency || "€", mail = o.contact || "contact@osu-news.com";
-  const price = t => `${t.price}${cur}`;
+  const price = t => `${cur}${t.price}`;   // English format: €2
   const apply = t => "mailto:" + mail + "?subject=" + encodeURIComponent(`Partner request - ${t.name} plan`) + "&body=" + encodeURIComponent(
     `Hi Osu_News team!\n\nPlan: ${t.name} (${price(t)} / month)\nProject name:\nLink:\nType (Discord server, tournament, website, app, creator):\nShort description (1-2 sentences):\nLogo (optional link):\n\nI have read the partner rules.\n`);
   const cheapest = Math.min(...(o.tiers || []).map(t => +t.price || Infinity));
@@ -531,7 +540,7 @@ const evWhen = e => e.end && e.end > e.date ? evRange(e) + (hasTime(e) ? ` · st
 const evCard = e => {
   const d = new Date(e.date + "T12:00:00Z"), cats = evCats(e);
   return `<article class="card event"><div class="datebox"><b>${d.getUTCDate()}</b><span>${d.toLocaleDateString("en-GB", {month: "short", timeZone: "UTC"})}</span></div><div>
-    ${cats.length ? `<p class="tags">${cats.map(c => `<span>${esc(c)}</span>`).join("")}</p>` : ""}<h3><a href="event?id=${encodeURIComponent(e._id)}">${esc(e.title)}</a></h3>
+    ${cats.length ? `<p class="tags">${cats.map(tagSpan).join("")}</p>` : ""}<h3><a href="event?id=${encodeURIComponent(e._id)}">${esc(e.title)}</a></h3>
     <p>${esc(evWhen(e))} · <strong>${evStatus(e)}</strong></p>
     ${e.description ? `<p>${esc(e.description)}</p>` : ""}<p class="evlinks"><a href="event?id=${encodeURIComponent(e._id)}">${(e.results || []).length ? "See the results" : "Event page"}</a><a download="${esc(e.title)}.ics" href="${evIcs(e)}">Add to calendar</a></p></div></article>`;
 };
@@ -593,7 +602,7 @@ if (evPage) Promise.all([loadEvents(), loadNews().catch(() => [])]).then(([evs, 
   const emb = e.bracketEmbed && /^https:\/\//.test(e.bracketEmbed) ? `<div class="bracket-wrap"><div class="bracket locked"><iframe src="${esc(e.bracketEmbed)}" title="Bracket" loading="lazy" allowfullscreen></iframe><button class="bracket-lock" type="button"><span>Click to explore the bracket</span></button></div>
     <div class="bracket-bar"><span class="bracket-hint">Scroll the page normally: the bracket is locked.</span><button class="chip" type="button" data-b="lock" hidden>Done, back to the page</button><button class="chip" type="button" data-b="full">Full screen</button><a class="chip" href="${esc(e.bracket && okUrl(e.bracket) ? e.bracket : e.bracketEmbed)}" target="_blank" rel="noopener">Open in a new tab</a></div></div>` : "";
   evPage.innerHTML = `<p class="crumbs"><a href="./">Home</a> › <a href="events">Events</a></p>
-    ${evCats(e).length ? `<p class="tags">${evCats(e).map(c => `<span>${esc(c)}</span>`).join("")}</p>` : ""}<h1>${esc(e.title)}</h1>
+    ${evCats(e).length ? `<p class="tags">${evCats(e).map(tagSpan).join("")}</p>` : ""}<h1>${esc(e.title)}</h1>
     <p class="evmeta"><strong>${esc(evWhen(e))}</strong> · ${evStatus(e)}</p>
     ${e.image && okUrl(e.image) ? `<img class="cover natural" src="${esc(e.image)}" alt="">` : ""}
     ${e.description ? `<p class="lead">${esc(e.description)}</p>` : ""}
