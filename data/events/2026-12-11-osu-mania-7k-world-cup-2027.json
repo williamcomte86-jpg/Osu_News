@@ -1,0 +1,32 @@
+{
+  "start": "2026-12-11",
+  "end": "2027-02-21",
+  "title": "osu!mania 7K World Cup 2027",
+  "categories": [
+    {
+      "name": "Tournament",
+      "description": "The official osu!mania 7K World Cup: national teams of 2 to 5 players, double-elimination bracket."
+    }
+  ],
+  "description": "The 11th osu!mania 7K World Cup, hosted by the osu! team. Registrations are open until 26 December 2026; the Grand Finals are on 20–21 February 2027.",
+  "details": "## About the tournament\n\nThe **osu!mania 7K World Cup 2027** (MWC 7K 2027) is the 11th edition of the official 7-key country tournament, hosted by the osu! team.\n\n- **Format:** country teams of **2 to 5 players**, qualifiers then a **double-elimination bracket**\n- **Scoring:** ScoreV2, Team Vs, Free Mod with No Fail\n- **Who can play:** rank **#5,000 or better** in the osu!mania 7K global ranking, and no breach of the community rules in the last 12 months\n\n## Schedule\n\n| Stage | Date |\n|---|---|\n| Registrations | 11 Dec 2026 (12:00 UTC) → 26 Dec 2026 (23:59 UTC) |\n| Qualifier showcase | 3 Jan 2027 (14:00 UTC) |\n| Qualifiers | 9–10 Jan 2027 |\n| Round of 32 | 16–17 Jan 2027 |\n| Round of 16 | 23–24 Jan 2027 |\n| Quarterfinals | 30–31 Jan 2027 |\n| Semifinals | 6–7 Feb 2027 |\n| Finals | 13–14 Feb 2027 |\n| Grand Finals | 20–21 Feb 2027 |\n\n## Prizes\n\n**$1,200** prize pool plus limited-edition merch: 50% for 1st, 30% for 2nd, 20% for 3rd. The winning team also gets the **osu!mania 7K Champion** profile title for one year.\n\n## Staff\n\nManagers: Azer, ChillierPear, LeoFLT and Sakura006. Mappool selectors: ExNeko (lead), _Kobii and Blocko.\n\nWe will cover the tournament in our weekly episodes and on our Discord.",
+  "links": [
+    {
+      "label": "Official information page",
+      "url": "https://osu.ppy.sh/wiki/en/Tournaments/MWC/2027_7K"
+    },
+    {
+      "label": "Register your country team",
+      "url": "https://osu.ppy.sh/community/tournaments/59"
+    },
+    {
+      "label": "Forum discussion",
+      "url": "https://osu.ppy.sh/community/forums/topics/2270641"
+    },
+    {
+      "label": "Live on Twitch (osulive)",
+      "url": "https://www.twitch.tv/osulive"
+    }
+  ],
+  "image": "assets/images/events/MWC_7K_2027/mwc_7k_2027_banner.jpg"
+}
