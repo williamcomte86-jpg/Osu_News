@@ -110,7 +110,7 @@ document.querySelectorAll("[data-mail]").forEach(e => e.textContent = CONFIG[e.d
 const yt = document.getElementById("yt");
 if (yt) {
   if (CONFIG.youtubeChannelId.startsWith("UC")) {
-    yt.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=UU${CONFIG.youtubeChannelId.slice(2)}&hl=en" title="Latest Osu_News videos" loading="lazy" allowfullscreen></iframe>`;
+    yt.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=UULF${CONFIG.youtubeChannelId.slice(2)}&hl=en" title="Latest Osu_News videos" loading="lazy" allowfullscreen></iframe>`;
   } else {
     yt.innerHTML = `<p class="note">Add your <code>youtubeChannelId</code> in <code>site.js</code> to show all your YouTube videos here.</p>`;
   }
