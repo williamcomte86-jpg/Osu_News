@@ -2,6 +2,8 @@ name: Discord - new YouTube videos
 on:
   schedule:
     - cron: '*/30 * * * *'
+    # extra checks on Monday right after the episode (16:00-18:00 UTC = 17:00-19:00 Paris in winter)
+    - cron: '5,20,35,50 16,17 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
