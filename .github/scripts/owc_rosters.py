@@ -42,7 +42,7 @@ def osu(path):
             raise
 
 
-files = sorted(glob.glob("data/owc/*.json"))
+files = sorted(f for f in glob.glob("data/owc/*.json") if os.path.basename(f)[:4].isdigit())  # data/owc/2026.json, not index.json
 if not files:
     sys.exit("No data/owc/<year>.json file.")
 src = f"data/owc/{os.environ['OWC_YEAR']}.json" if os.environ.get("OWC_YEAR") else files[-1]
