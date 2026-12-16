@@ -11,6 +11,7 @@ const CONFIG = {
   emailJobs: "jobs@osu-news.com", // applications to join the team
   emailSubmit: "submit@osu-news.com", // news tips sent by the community ("Send us a news" page)
   submitForm: "", // optional: link of a Google Form for news tips (leave "" to use only the email form)
+  tipsApi: "https://osu-news-tips.william-raptor-collabosu.workers.dev", // optional: address of the Cloudflare Worker (code kept outside the site, in Bureau\Osu_news\09_Worker), e.g. "https://osu-news-tips.yourname.workers.dev". Turns on direct sending, screenshots, tracking codes and the scouts wall
   onesignalAppId: "6042bed7-7d45-406f-aca6-cb6f027cf332", // OneSignal App ID (public): turns on phone notifications
   onesignalSafariId: "web.onesignal.auto.1a908d8f-b1c2-454b-a8c2-6bb9d82d2555", // OneSignal Safari web ID (public), for Safari on Mac
   buttondown: "", // optional: Buttondown username, turns on the weekly newsletter sign-up
@@ -868,14 +869,18 @@ if (glEl) loadGlossary().then(list => {
   if (location.hash && !location.hash.startsWith("#gl-")) focusTerm(decodeURIComponent(location.hash.slice(1)));
 });
 
-/* ---------- "Send us a news" page: builds an email to the team (no account, no secret key) ----------
-   Link to a category from another page with submit?cat=mapping (tournament, record, update, mapping, community, other). */
+/* ---------- "Send us a news" page ----------
+   With CONFIG.tipsApi: the tip is sent directly to the team's private Discord (Cloudflare Worker), with a screenshot and a tracking code.
+   Without it (or if the service is down): builds an email to the team. No account, no secret key in the site.
+   Link to a category from another page with submit?cat=mapping (tournament, record, update, mapping, community, other); submit?track=ON-XXXXXX opens the tracking. */
 const subForm = document.getElementById("submit-form");
 if (subForm) {
+  const API = CONFIG.tipsApi && /^https:\/\//.test(CONFIG.tipsApi) ? CONFIG.tipsApi.replace(/\/$/, "") : "";
   document.querySelectorAll("[data-submit-mail]").forEach(e => { e.textContent = CONFIG.emailSubmit; e.href = "mailto:" + CONFIG.emailSubmit; });
   const gf = document.getElementById("gform");
   if (gf && CONFIG.submitForm && okUrl(CONFIG.submitForm)) { gf.hidden = false; gf.querySelector("a").href = CONFIG.submitForm; }
-  const $ = s => subForm.querySelector(s), linksEl = $("#sb-links"), KEY = "submitDraft";
+  const $ = s => subForm.querySelector(s), byId = id => document.getElementById(id), linksEl = $("#sb-links"), KEY = "submitDraft", MINE = "myTips";
+  const started = Date.now();
   const TIPS = {
     "Competitive / tournament": ["e.g. Team Japan wins the TWC 2026", "Name the tournament, the stage and the result. A link to the bracket or the VOD is perfect."],
     "Record / top play": ["e.g. New pp record by …", "Give the pp, the accuracy, the mods and the map. Link the score or the replay."],
@@ -886,11 +891,12 @@ if (subForm) {
   };
   const CAT_KEYS = {tournament: "Competitive / tournament", record: "Record / top play", update: "Game update", mapping: "Mapping", community: "Community / art / events", other: "Other"};
   const cat = () => (subForm.querySelector('[name="category"]:checked') || {}).value || "Other";
-  const showCat = () => { const t = TIPS[cat()]; $("#s_title").placeholder = t[0]; document.getElementById("sb-cat-tip").textContent = "💡 " + t[1]; };
-  const counts = () => subForm.querySelectorAll(".sb-count").forEach(c => { const f = document.getElementById(c.dataset.for); c.textContent = `${f.value.length} / ${f.maxLength}`; c.classList.toggle("warn", f.value.length > f.maxLength * .9); });
-  const addLink = (val = "") => { const n = linksEl.children.length; if (n >= 3) return; linksEl.insertAdjacentHTML("beforeend", `<div class="sb-link"><input name="link" type="url" inputmode="url" placeholder="https://" aria-label="Source link ${n + 1}"><button type="button" class="sb-del" aria-label="Remove this link">✕</button></div>`); linksEl.lastElementChild.querySelector("input").value = val; document.getElementById("sb-add-link").hidden = linksEl.children.length >= 3; };
-  linksEl.addEventListener("click", e => { const d = e.target.closest(".sb-del"); if (d) { d.parentElement.remove(); document.getElementById("sb-add-link").hidden = false; save(); } });
-  document.getElementById("sb-add-link").onclick = () => { addLink(); linksEl.lastElementChild.querySelector("input").focus(); };
+  const showCat = () => { const t = TIPS[cat()]; $("#s_title").placeholder = t[0]; byId("sb-cat-tip").textContent = "💡 " + t[1]; };
+  const counts = () => subForm.querySelectorAll(".sb-count").forEach(c => { const f = byId(c.dataset.for); c.textContent = `${f.value.length} / ${f.maxLength}`; c.classList.toggle("warn", f.value.length > f.maxLength * .9); });
+  const addLink = (val = "") => { const n = linksEl.children.length; if (n >= 3) return; linksEl.insertAdjacentHTML("beforeend", `<div class="sb-link"><input name="link" type="url" inputmode="url" placeholder="https://" aria-label="Source link ${n + 1}"><button type="button" class="sb-del" aria-label="Remove this link">✕</button></div>`); linksEl.lastElementChild.querySelector("input").value = val; byId("sb-add-link").hidden = linksEl.children.length >= 3; };
+  linksEl.addEventListener("click", e => { const d = e.target.closest(".sb-del"); if (d) { d.parentElement.remove(); byId("sb-add-link").hidden = false; save(); } });
+  byId("sb-add-link").onclick = () => { addLink(); linksEl.lastElementChild.querySelector("input").focus(); };
+
   /* draft kept in this browser only, until the tip is sent */
   const data = () => ({category: cat(), title: $("#s_title").value, details: $("#s_details").value, when: $("#s_when").value, mode: $("#s_mode").value,
     links: [...subForm.querySelectorAll('[name="link"]')].map(i => i.value.trim()).filter(Boolean), name: $("#s_name").value, contact: $("#s_contact").value,
@@ -903,13 +909,50 @@ if (subForm) {
     const ls = d.links || []; linksEl.querySelector("input").value = ls[0] || ""; ls.slice(1).forEach(l => addLink(l));
   };
   try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d) fill(d); } catch (e) {}
-  const qc = CAT_KEYS[new URLSearchParams(location.search).get("cat")]; if (qc) subForm.querySelector(`[name="category"][value="${qc}"]`).checked = true;
+  const params = new URLSearchParams(location.search);
+  const qc = CAT_KEYS[params.get("cat")]; if (qc) subForm.querySelector(`[name="category"][value="${qc}"]`).checked = true;
   $("#s_when").max = new Date().toISOString().slice(0, 10);
-  subForm.addEventListener("input", () => { counts(); save(); });
-  subForm.addEventListener("change", () => { showCat(); save(); });
+  subForm.addEventListener("input", e => { if (e.target.type !== "file") { counts(); save(); } });
+  subForm.addEventListener("change", e => { if (e.target.type !== "file") { showCat(); save(); } });
   showCat(); counts();
 
-  const err = (id, msg) => { const el = document.getElementById("e_" + id); el.textContent = msg; const f = id === "link" ? null : document.getElementById("s_" + id); if (f) f.setAttribute("aria-invalid", msg ? "true" : "false"); return !msg; };
+  /* screenshot (direct sending only): big pictures are made smaller in the browser before sending */
+  let shot = null;
+  const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.round(n / 1024) + " KB";
+  const shrink = file => new Promise((res, rej) => {
+    if (file.type === "image/gif") return file.size <= 8e6 ? res(file) : rej(new Error("This GIF is too big (8 MB maximum)."));
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1920 / Math.max(img.width, img.height));
+      if (k === 1 && file.size <= 1.5e6) { URL.revokeObjectURL(u); return res(file); }
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob(b => b ? res(new File([b], "screenshot.jpg", {type: "image/jpeg"})) : rej(new Error("Could not read this picture.")), "image/jpeg", .85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("Could not read this picture.")); };
+    img.src = u;
+  });
+  const setShot = async file => {
+    byId("e_image").textContent = "";
+    if (!file) { shot = null; byId("sb-prev").hidden = true; $("#s_image").value = ""; return; }
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) { byId("e_image").textContent = "Choose a PNG, JPG, WEBP or GIF picture."; return; }
+    if (file.size > 25e6) { byId("e_image").textContent = "This picture is too big (25 MB maximum before compression)."; return; }
+    try { shot = await shrink(file); } catch (e) { byId("e_image").textContent = e.message; return; }
+    const pv = byId("sb-prev"); pv.hidden = false; pv.querySelector("img").src = URL.createObjectURL(shot);
+    byId("sb-prev-name").textContent = file.name; byId("sb-prev-size").textContent = kb(shot.size) + (shot !== file ? ` (was ${kb(file.size)})` : "");
+  };
+  if (API) {
+    byId("sb-shot").hidden = false; byId("sb-go").textContent = "Send my tip";
+    byId("sb-how").innerHTML = "Your tip goes straight to the team, no email needed. You get a tracking code to follow it. Your draft is kept in this browser until you send it.";
+    $("#s_image").onchange = e => setShot(e.target.files[0]);
+    byId("sb-img-del").onclick = () => setShot(null);
+    const drop = subForm.querySelector(".sb-drop");
+    ["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+    ["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+    drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) setShot(f); });
+  }
+
+  const err = (id, msg) => { const el = byId("e_" + id); el.textContent = msg; const f = id === "link" ? null : byId("s_" + id); if (f) f.setAttribute("aria-invalid", msg ? "true" : "false"); return !msg; };
   const check = () => {
     const d = data(); let ok = true, first = null;
     const t = d.title.trim(), x = d.details.trim();
@@ -917,7 +960,7 @@ if (subForm) {
     if (!err("details", !x ? "Tell us what happened." : x.length < 30 ? `A few more words, please (${30 - x.length} more characters).` : "")) { ok = false; first = first || "s_details"; }
     const bad = d.links.find(l => !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(l));
     if (!err("link", bad ? "This link does not look right. It should start with https://" : "")) { ok = false; first = first || "sb-links"; }
-    if (first) { const f = document.getElementById(first); (f.querySelector ? f.querySelector("input") || f : f).focus(); }
+    if (first) { const f = byId(first); (f.tagName === "DIV" ? f.querySelector("input") : f).focus(); }
     return ok ? d : null;
   };
   const text = d => [`Category: ${d.category}${d.mode ? " · " + d.mode : ""}`, d.when ? `When: ${d.when}` : "", "", "What happened:", d.details.trim(), "",
@@ -925,18 +968,78 @@ if (subForm) {
     `From: ${d.name.trim() || "anonymous"}${d.contact.trim() ? " (" + d.contact.trim() + ")" : ""}`,
     `Credit me if used: ${d.credit ? "yes" : "no"}${d.involved ? "\nI am involved in this news." : ""}`, "", "Sent from osu-news.com/submit"].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
   let last = "";
-  subForm.onsubmit = e => {
-    e.preventDefault();
-    const d = check(); if (!d) return;
+  const byMail = d => {
     last = `${d.title.trim()}\n\n${text(d)}`;
     location.href = `mailto:${CONFIG.emailSubmit}?subject=${encodeURIComponent("[News tip] " + d.title.trim())}&body=${encodeURIComponent(text(d))}`;
-    const done = document.getElementById("submit-done"); done.hidden = false; done.focus();
+    const done = byId("submit-done"); done.hidden = false; done.focus();
     try { localStorage.removeItem(KEY); } catch (e) {}
   };
-  document.getElementById("sb-copy").onclick = e => { const b = e.currentTarget; (navigator.clipboard ? navigator.clipboard.writeText(last) : Promise.reject()).then(() => { b.textContent = "Copied!"; setTimeout(() => b.textContent = "Copy my tip", 1600); }).catch(() => { b.textContent = "Select and copy the text below"; b.insertAdjacentHTML("afterend", `<textarea class="sb-raw" rows="6" readonly>${esc(last)}</textarea>`); }); };
-  const reset = () => { subForm.reset(); [...linksEl.children].slice(1).forEach(x => x.remove()); document.getElementById("sb-add-link").hidden = false; ["title", "details", "link"].forEach(k => err(k, "")); try { localStorage.removeItem(KEY); } catch (e) {} showCat(); counts(); };
-  document.getElementById("sb-clear").onclick = () => { if (confirm("Clear the whole form?")) reset(); };
-  document.getElementById("sb-new").onclick = () => { reset(); document.getElementById("submit-done").hidden = true; $("#s_title").focus(); };
+  const mine = () => { try { return JSON.parse(localStorage.getItem(MINE) || "[]"); } catch (e) { return []; } };
+  const direct = async d => {
+    const go = byId("sb-go"), es = byId("e_send"); es.innerHTML = ""; go.disabled = true; go.textContent = "Sending…";
+    const fd = new FormData();
+    for (const k of ["category", "title", "details", "when", "mode", "name", "contact"]) fd.append(k, String(d[k]).trim());
+    d.links.forEach(l => fd.append("link", l)); fd.append("credit", d.credit ? "yes" : "no"); fd.append("involved", d.involved ? "yes" : "no");
+    fd.append("website", $("#s_website").value); fd.append("t", String(Date.now() - started));
+    if (shot) fd.append("image", shot, shot.name);
+    try {
+      const r = await fetch(API + "/tip", {method: "POST", body: fd}); const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.code) { if (r.status >= 500 || !j.error) throw new Error("down"); es.textContent = j.error; return; }
+      try { localStorage.setItem(MINE, JSON.stringify([{code: j.code, title: d.title.trim(), date: new Date().toISOString().slice(0, 10)}, ...mine()].slice(0, 20))); localStorage.removeItem(KEY); } catch (e) {}
+      byId("sent-code").textContent = j.code; const done = byId("sent-done"); done.hidden = false; done.focus(); drawMine();
+    } catch (e) {
+      es.innerHTML = 'Our sending service did not answer. <button type="button" class="sb-mailbtn">Send it by email instead</button>';
+      es.querySelector("button").onclick = () => byMail(d);
+    } finally { go.disabled = false; go.textContent = "Send my tip"; }
+  };
+  subForm.onsubmit = e => { e.preventDefault(); const d = check(); if (!d) return; if (API) direct(d); else byMail(d); };
+  const copy = (btn, txt, label) => (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { btn.textContent = "Copied!"; setTimeout(() => btn.textContent = label, 1600); });
+  byId("sb-copy").onclick = e => { const b = e.currentTarget; copy(b, last, "Copy my tip").catch(() => { b.textContent = "Select and copy the text below"; b.insertAdjacentHTML("afterend", `<textarea class="sb-raw" rows="6" readonly>${esc(last)}</textarea>`); }); };
+  byId("sb-copy-code").onclick = e => copy(e.currentTarget, byId("sent-code").textContent, "Copy").catch(() => {});
+  const reset = () => { subForm.reset(); [...linksEl.children].slice(1).forEach(x => x.remove()); byId("sb-add-link").hidden = false; ["title", "details", "link"].forEach(k => err(k, "")); byId("e_send").textContent = ""; setShot(null); try { localStorage.removeItem(KEY); } catch (e) {} showCat(); counts(); };
+  byId("sb-clear").onclick = () => { if (confirm("Clear the whole form?")) reset(); };
+  const again = () => { reset(); byId("submit-done").hidden = true; byId("sent-done").hidden = true; $("#s_title").focus(); };
+  byId("sb-new").onclick = again; byId("sb-new2").onclick = again;
+
+  /* tracking: a tip goes Received → Being checked → Used (or Not used this time) */
+  const STEPS = [["received", "Received"], ["checking", "Being checked"], ["used", "Used"]];
+  const statusCard = t => {
+    const idx = t.status === "not_used" ? 2 : STEPS.findIndex(s => s[0] === t.status);
+    const steps = STEPS.map(([k, l], i) => `<li class="${i < idx ? "done" : i === idx ? "cur" : ""}${t.status === "not_used" && i === 2 ? " no" : ""}">${t.status === "not_used" && i === 2 ? "Not used this time" : l}</li>`).join("");
+    const msg = t.status === "used" ? (t.episode ? `🎉 Your tip is in the episode of <b>${fmt(t.episode)}</b>. Thank you!` : "🎉 Your tip was used. Thank you!")
+      : t.status === "not_used" ? "We could not use this one, but thank you! Keep them coming." : t.status === "checking" ? "The team is checking your tip right now." : "The team got your tip and will look at it soon.";
+    return `<div class="sb-status"><div class="sb-status-top"><b>${esc(t.code)}</b><span>${esc(t.title)}</span></div><ol class="sb-steps-bar">${steps}</ol><p>${msg}</p></div>`;
+  };
+  const track = async code => {
+    const out = byId("track-result"); code = code.trim().toUpperCase();
+    if (!/^ON-[A-Z0-9]{6}$/.test(code)) { out.innerHTML = '<p class="sb-err">A code looks like ON-AB12CD.</p>'; return; }
+    out.innerHTML = '<p class="hint">Checking…</p>';
+    try { const r = await fetch(`${API}/status?code=${encodeURIComponent(code)}`); const j = await r.json(); out.innerHTML = r.ok ? statusCard(j) : `<p class="sb-err">${esc(j.error || "Not found.")}</p>`; }
+    catch (e) { out.innerHTML = '<p class="sb-err">Could not check right now. Try again in a moment.</p>'; }
+  };
+  const drawMine = async () => {
+    const box = byId("my-tips"), list = mine().slice(0, 8); if (!list.length) { box.innerHTML = ""; return; }
+    box.innerHTML = `<h3>Your tips from this browser</h3><div class="sb-mine">${list.map(t => `<button type="button" class="sb-mine-row" data-code="${esc(t.code)}"><b>${esc(t.code)}</b><span>${esc(t.title)}</span><em data-st="${esc(t.code)}">…</em></button>`).join("")}</div>`;
+    box.querySelectorAll("[data-code]").forEach(b => b.onclick = () => { byId("track-code").value = b.dataset.code; track(b.dataset.code); });
+    await Promise.all(list.map(t => fetch(`${API}/status?code=${encodeURIComponent(t.code)}`).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+      const el = box.querySelector(`[data-st="${CSS.escape(t.code)}"]`); if (el) { el.textContent = j ? j.label : "unknown"; el.className = "st-" + (j ? j.status : "x"); }
+    })));
+  };
+  /* wall of scouts */
+  const wall = async () => {
+    try {
+      const j = await fetch(API + "/wall").then(r => r.json()); const el = byId("scouts-list"); byId("scouts").hidden = false;
+      const cls = t => t === "Elite scout" ? "t3" : t === "Super scout" ? "t2" : "t1";
+      el.innerHTML = (j.scouts || []).length ? `<div class="sb-scouts">${j.scouts.map((s, i) => `<div class="sb-scout ${cls(s.tier)}"><span class="sb-rank">${i + 1}</span><span class="sb-scout-main"><b>${esc(s.name)}</b><small>${esc(s.tier)} · ${s.count} tip${s.count > 1 ? "s" : ""} used</small></span></div>`).join("")}</div>`
+        : `<p class="sb-empty">No scout yet. Your tip could be the first one on this wall!</p>`;
+    } catch (e) {}
+  };
+  if (API) {
+    byId("track").hidden = false;
+    byId("track-form").onsubmit = e => { e.preventDefault(); track(byId("track-code").value); };
+    drawMine(); wall();
+    const tc = params.get("track"); if (tc) { byId("track-code").value = tc; track(tc); byId("track").scrollIntoView(); }
+  }
 }
 
 /* ---------- Weekly newsletter sign-up (Buttondown) ---------- */

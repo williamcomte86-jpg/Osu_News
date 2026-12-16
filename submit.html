@@ -15,6 +15,7 @@
 
 <div class="sb-layout">
 <form id="submit-form" class="sb-form" novalidate>
+ <div class="sb-hp" aria-hidden="true"><label for="s_website">Leave this empty</label><input id="s_website" name="website" tabindex="-1" autocomplete="off"></div>
  <fieldset class="sb-block">
   <legend><span>1</span>What is it about?</legend>
   <div class="sb-cats" role="radiogroup" aria-label="Category">
@@ -50,6 +51,11 @@
   </div>
   <button class="sb-add" type="button" id="sb-add-link">+ Add another link</button>
   <span class="sb-err" id="e_link"></span>
+  <div class="sb-shot" id="sb-shot" hidden>
+   <label class="sb-drop" for="s_image"><input id="s_image" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><b>📷 Add a screenshot</b><span>Optional · PNG, JPG, WEBP or GIF · drop it here or click</span></label>
+   <div class="sb-prev" id="sb-prev" hidden><img alt="Your screenshot"><div><b id="sb-prev-name"></b><small id="sb-prev-size"></small></div><button type="button" class="sb-del" id="sb-img-del" aria-label="Remove the screenshot">✕</button></div>
+   <span class="sb-err" id="e_image"></span>
+  </div>
  </fieldset>
 
  <fieldset class="sb-block">
@@ -63,9 +69,18 @@
  </fieldset>
 
  <div class="sb-send">
-  <button class="btn" type="submit">Prepare the email</button>
+  <button class="btn" type="submit" id="sb-go">Prepare the email</button>
   <button class="sb-clear" type="button" id="sb-clear">Clear the form</button>
-  <p class="hint">This opens your email app with everything filled in: you just press send. It goes to <a data-submit-mail href="#"></a>. Your draft is kept in this browser until you send it.</p>
+  <p class="hint" id="sb-how">This opens your email app with everything filled in: you just press send. It goes to <a data-submit-mail href="#"></a>. Your draft is kept in this browser until you send it.</p>
+  <p class="sb-err sb-send-err" id="e_send" role="alert"></p>
+ </div>
+
+ <div class="sb-done" id="sent-done" hidden tabindex="-1">
+  <h2>Sent! Thank you 🎉</h2>
+  <p>The team got your tip. Keep your tracking code to follow it:</p>
+  <p class="sb-code"><b id="sent-code"></b><button class="btn small ghost" type="button" id="sb-copy-code">Copy</button></p>
+  <p class="hint">You can follow it below in <a href="#track">Track your tip</a>, from this browser or any other one with the code.</p>
+  <div class="cta"><button class="btn small" type="button" id="sb-new2">Send another tip</button></div>
  </div>
 
  <div class="sb-done" id="submit-done" hidden tabindex="-1">
@@ -104,4 +119,17 @@
  <p class="note" id="gform" hidden>Prefer a form without email? <a href="#" target="_blank" rel="noopener">Use our Google Form</a>.</p>
 </aside>
 </div>
+
+<section class="sb-track" id="track" hidden>
+ <div class="sb-track-head"><h2>Track your tip</h2><p>Enter the code you got when you sent your tip.</p></div>
+ <form class="sb-track-form" id="track-form"><input id="track-code" placeholder="ON-AB12CD" aria-label="Tracking code" maxlength="9" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Check</button></form>
+ <div id="track-result" aria-live="polite"></div>
+ <div id="my-tips"></div>
+</section>
+
+<section class="sb-wall" id="scouts" hidden>
+ <div class="sb-track-head"><h2>Thanks to our scouts</h2><p>Everyone whose tip made it into an episode, a news or an article. Send yours and your name could be next!</p></div>
+ <div class="sb-tiers"><span class="sb-tier t1">Scout · 1 tip</span><span class="sb-tier t2">Super scout · 3 tips</span><span class="sb-tier t3">Elite scout · 10 tips</span></div>
+ <div id="scouts-list"></div>
+</section>
 </main><footer></footer><script src="assets/js/site.js"></script></body></html>

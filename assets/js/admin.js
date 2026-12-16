@@ -58,7 +58,7 @@
   const field = ([n, t, l, req, opt]) => `<label for="f_${n}">${esc(l)}${req ? " *" : ""}</label>` + (t === "textarea" ? `<textarea id="f_${n}" ${req ? "required" : ""} ${n === "body" ? 'style="min-height:18rem"' : ""}></textarea>` : t === "eventsel" ? `<select id="f_${n}"><option value="">None</option></select>` : t === "select" ? `<select id="f_${n}">${opt.map(o => `<option>${esc(o)}</option>`).join("")}</select>` : `<input id="f_${n}" type="${t}" ${req ? "required" : ""}>`);
   const say = (m, ok) => { const s = app.querySelector(".status"); if (s) { s.className = "status " + (ok ? "ok" : "err"); s.textContent = m; } };
 
-  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["results", "Event results & schedule"], ["glossary", "Glossary"], ["drafts", "Drafts"], ["manage", "Manage / delete"], ["stats", "Statistics"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
+  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["results", "Event results & schedule"], ["glossary", "Glossary"], ["tips", "News tips"], ["drafts", "Drafts"], ["manage", "Manage / delete"], ["stats", "Statistics"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
 
   /* publishes a built file: file + index (one place, used by Publish and by "Publish now" on a draft) */
   async function publishBuilt(F, built) {
@@ -78,6 +78,7 @@
     if (cur === "stats") return stats(pane);
     if (cur === "results") return results(pane);
     if (cur === "glossary") return glossary(pane);
+    if (cur === "tips") return tipsPane(pane);
     if (cur === "drafts") return drafts(pane, user);
     const F = FORMS[cur];
     const extra = F.draftable ? `<label for="f__when">Publish later (optional: date and time in your time zone)</label><input id="f__when" type="datetime-local">
@@ -286,6 +287,45 @@
   }
 
   /* osu! glossary (data/glossary.json): one term per line "Term | other names | definition" */
+  /* News tips sent from osu-news.com/submit (Cloudflare Worker, code kept in Bureau\Osu_news\09_Worker).
+     The admin key is the ADMIN_KEY secret of the worker: it is only kept in this tab (sessionStorage), never in the site. */
+  async function tipsPane(pane) {
+    const API = (typeof CONFIG !== "undefined" && CONFIG.tipsApi || "").replace(/\/$/, "");
+    if (!/^https:\/\//.test(API)) { pane.innerHTML = `<p class="note">Direct sending is not set up yet: add the address of your worker in <code>tipsApi</code> at the top of <code>assets/js/site.js</code> (see the guide in Bureau\\Osu_news\\09_Worker). Until then, tips arrive by email at ${esc(CONFIG.emailSubmit || "")}.</p>`; return; }
+    let key = ""; try { key = sessionStorage.getItem("tipsKey") || ""; } catch (e) {}
+    const LBL = {received: "Received", checking: "Being checked", used: "Used", not_used: "Not used"};
+    const call = (path, body) => fetch(API + path, {method: body ? "POST" : "GET", headers: {Authorization: "Bearer " + key, ...(body ? {"Content-Type": "application/json"} : {})}, ...(body ? {body: JSON.stringify(body)} : {})}).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; });
+    const ask = msg => {
+      pane.innerHTML = `<form id="tk"><label for="tk_key">Admin key of the tips service</label><input id="tk_key" type="password" autocomplete="off" required><p class="hint">The ADMIN_KEY you set in Cloudflare. Kept only in this tab until you close it.</p><div class="row"><button class="btn">Open</button></div>${msg ? `<p class="status err">${esc(msg)}</p>` : ""}</form>`;
+      pane.querySelector("#tk").onsubmit = e => { e.preventDefault(); key = pane.querySelector("#tk_key").value.trim(); try { sessionStorage.setItem("tipsKey", key); } catch (er) {} load(); };
+    };
+    let filter = "open";
+    const load = async () => {
+      if (!key) return ask();
+      pane.innerHTML = "<p>Loading tips…</p>";
+      let tips; try { tips = (await call("/admin/tips")).tips; } catch (e) { try { sessionStorage.removeItem("tipsKey"); } catch (er) {} key = ""; return ask(e.message); }
+      const shown = tips.filter(t => filter === "all" || (filter === "open" ? ["received", "checking"].includes(t.status) : t.status === filter));
+      const monday = (() => { const d = new Date(); d.setUTCDate(d.getUTCDate() + (8 - d.getUTCDay()) % 7); return d.toISOString().slice(0, 10); })();
+      pane.innerHTML = `<p class="hint">Every tip is also posted in your private Discord channel with all its details (contact, sources, screenshot). Here you only change its status: the sender sees it with their tracking code, and "Used" tips with credit go on the scouts wall.</p>
+        <div class="row">${[["open", "To do"], ["used", "Used"], ["not_used", "Not used"], ["all", "All"]].map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join("")}<button class="chip" id="tk_out">Forget the key</button></div>
+        ${shown.length ? shown.map(t => `<div class="item tk-item" data-code="${esc(t.code)}"><div><strong>${esc(t.title)}</strong><br><small>${esc(t.code)} · ${esc(t.created.slice(0, 10))} · ${esc(t.category)}${t.credit ? ` · credit: ${esc(t.name)}` : " · no credit"}</small></div>
+          <div class="tk-ctl"><select aria-label="Status">${Object.entries(LBL).map(([k, l]) => `<option value="${k}"${k === t.status ? " selected" : ""}>${l}</option>`).join("")}</select><input type="date" aria-label="Episode date" value="${esc(t.episode || monday)}" ${t.status === "used" ? "" : "hidden"}><button class="chip tk-save">Save</button></div></div>`).join("") : '<p class="note">Nothing here.</p>'}
+        <p class="status" role="status"></p>`;
+      pane.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; load(); });
+      pane.querySelector("#tk_out").onclick = () => { try { sessionStorage.removeItem("tipsKey"); } catch (e) {} key = ""; ask(); };
+      pane.querySelectorAll(".tk-item").forEach(row => {
+        const sel = row.querySelector("select"), date = row.querySelector("input[type=date]");
+        sel.onchange = () => { date.hidden = sel.value !== "used"; };
+        row.querySelector(".tk-save").onclick = async () => {
+          const st = pane.querySelector(".status");
+          try { const r = await call("/admin/status", {code: row.dataset.code, status: sel.value, episode: sel.value === "used" ? date.value : ""}); st.className = "status ok"; st.textContent = `${row.dataset.code}: ${LBL[sel.value]}${r.reached ? ` · ${r.tip.name} is now ${r.reached}! A reminder to give the Discord role was posted in your channel.` : ""}`; }
+          catch (e) { st.className = "status err"; st.textContent = e.message; }
+        };
+      });
+    };
+    load();
+  }
+
   async function glossary(pane) {
     const f = await getFile("data/glossary.json"), list = f ? JSON.parse(f.text) : [];
     pane.innerHTML = `<p class="hint">One term per line: <code>Term | other names, comma separated (optional) | definition</code>. In articles and event pages, the first time a term appears it gets a dotted underline: hovering or tapping it shows the definition. Short abbreviations in capitals (HR, DT, TB…) only match in capitals.</p>
