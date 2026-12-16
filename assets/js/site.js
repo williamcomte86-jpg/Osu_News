@@ -23,7 +23,7 @@ const CONFIG = {
   youtubeChannelId: "UC4izmRi5D5MACagvP1NrY4g"
 };
 /* =========================================================================== */
-const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["episodes.html","Episodes"],["maps.html","Map of the week"],["rankings.html","Rankings"],["events.html","Events"],["socials.html","Socials"],["about.html","About"]];
+const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["episodes.html","Episodes"],["maps.html","Map of the week"],["artists.html","Artists"],["rankings.html","Rankings"],["events.html","Events"],["socials.html","Socials"],["about.html","About"]];
 const url = h => h === "index.html" ? "./" : h.replace(".html", "");
 const page = document.body.dataset.page;
 document.querySelector("header").innerHTML = `
@@ -955,3 +955,77 @@ if (rkEl) (async () => {
   };
   draw();
 })().catch(() => fail(rkEl));
+
+/* ---------- Featured Artists page ----------
+   data/artists/artists.json: every osu! Featured Artist (.github/scripts/featured_artists.py, every Wednesday) */
+const faEl = document.getElementById("artists");
+if (faEl) (async () => {
+  const d = await fetch("data/artists/artists.json?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!d || !(d.artists || []).length) { faEl.innerHTML = empty("The artist list appears after the first weekly update."); return; }
+  const DAY = 864e5, now = Date.now();
+  const all = d.artists.map(a => ({...a, _new: !!(a.added && now - Date.parse(a.added) < 30 * DAY)}));
+  let fresh = all.filter(a => a._new), freshTitle = "New this month";
+  if (!fresh.length) { fresh = all.filter(a => a.osu_new); freshTitle = "New on osu!"; fresh.forEach(a => a._new = true); }
+  fresh.sort((a, b) => (b.added || "").localeCompare(a.added || "") || b.id - a.id);
+  const gCount = {}; all.forEach(a => (a.genres || []).forEach(g => gCount[g] = (gCount[g] || 0) + 1));
+  const genres = Object.keys(gCount).sort((a, b) => gCount[b] - gCount[a]);
+  const labels = [...new Set(all.filter(a => a.label).map(a => a.label.name))].sort();
+  const LINK = {spotify: "Spotify", youtube: "YouTube", soundcloud: "SoundCloud", bandcamp: "Bandcamp", twitter: "X", website: "Website", apple: "Apple Music", applemusic: "Apple Music", tiktok: "TikTok", instagram: "Instagram", twitch: "Twitch", facebook: "Facebook", patreon: "Patreon"};
+  const ORDER = ["spotify", "youtube", "soundcloud", "bandcamp", "apple", "applemusic", "website", "twitter"];
+  const linkList = a => Object.entries(a.links || {}).filter(([, u]) => okUrl(u)).sort((x, y) => ((ORDER.indexOf(x[0]) + 1) || 99) - ((ORDER.indexOf(y[0]) + 1) || 99));
+  const pills = (a, max) => linkList(a).slice(0, max).map(([k, u]) => `<a class="fa-link fa-${esc(k)}" href="${esc(u)}" target="_blank" rel="noopener">${esc(LINK[k] || k[0].toUpperCase() + k.slice(1))}</a>`).join("");
+  const osuUrl = a => `https://osu.ppy.sh/beatmaps/artists/${a.id}`;
+  const maps = a => `https://osu.ppy.sh/beatmapsets?q=featured_artist%3D${a.id}`;
+  const tr = n => `${num(n || 0)} track${n === 1 ? "" : "s"}`;
+  const gTags = a => (a.genres || []).length ? `<span class="fa-genres">${a.genres.map(g => `<span>${esc(g)}</span>`).join("")}</span>` : "";
+  const img = (u, cls) => u && okUrl(u) ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="${cls}"></span>`;
+
+  const spot = a => `<article class="fa-spot" id="a${a.id}">
+    <div class="fa-spot-bg">${img(a.header || a.cover, "fa-spot-img")}</div>
+    <div class="fa-spot-body">${img(a.cover, "fa-spot-pic")}
+      <div class="fa-spot-main">${NEW_BADGE}<h3><a href="${osuUrl(a)}" target="_blank" rel="noopener">${esc(a.name)}</a></h3>
+        <p class="fa-meta">${tr(a.tracks)}${a.albums ? ` · ${a.albums} album${a.albums > 1 ? "s" : ""}` : ""}${a.added ? ` · added ${fmt(a.added)}` : ""}${a.label ? ` · ${esc(a.label.name)}` : ""}</p>
+        ${gTags(a)}${a.bio ? `<p class="fa-bio">${esc(a.bio)}</p>` : ""}
+        <div class="fa-links"><a class="fa-link fa-osu" href="${maps(a)}" target="_blank" rel="noopener">Beatmaps</a>${pills(a, 4)}</div></div></div></article>`;
+
+  const card = a => `<article class="fa-card${a._new ? " is-new" : ""}" id="a${a.id}">
+    <a class="fa-pic" href="${osuUrl(a)}" target="_blank" rel="noopener" aria-label="${esc(a.name)} on osu!">${img(a.cover, "fa-img")}${a._new ? NEW_BADGE : ""}${a.label && a.label.icon && okUrl(a.label.icon) ? `<img class="fa-label" src="${esc(a.label.icon)}" alt="${esc(a.label.name)}" title="${esc(a.label.name)}" loading="lazy">` : ""}</a>
+    <div class="fa-body"><h3><a href="${osuUrl(a)}" target="_blank" rel="noopener">${esc(a.name)}</a></h3>
+      <p class="fa-meta">${tr(a.tracks)}${a.label ? ` · ${esc(a.label.name)}` : ""}</p>${gTags(a)}
+      <div class="fa-links"><a class="fa-link fa-osu" href="${maps(a)}" target="_blank" rel="noopener">Maps</a>${pills(a, 3)}</div></div></article>`;
+
+  let q = "", genre = "", label = "", sort = "az", shown = 60;
+  const SORTS = [["az", "Name (A–Z)"], ["new", "Newest first"], ["tracks", "Most tracks"]];
+  const list = () => {
+    let r = all.filter(a => (!genre || (a.genres || []).includes(genre)) && (!label || (a.label && a.label.name === label)) && (!q || a.name.toLowerCase().includes(q) || (a.genres || []).some(g => g.toLowerCase().includes(q))));
+    const by = {az: (a, b) => a.name.localeCompare(b.name, "en", {sensitivity: "base", numeric: true}), new: (a, b) => b.id - a.id, tracks: (a, b) => (b.tracks || 0) - (a.tracks || 0) || a.name.localeCompare(b.name)};
+    return r.sort(by[sort]);
+  };
+  const gridHtml = () => {
+    const r = list();
+    return `<p class="hint fa-found">${r.length === all.length ? `${num(r.length)} artists` : `${num(r.length)} of ${num(all.length)} artists`}</p>
+      <div class="fa-grid">${r.slice(0, shown).map(card).join("") || empty("No artist matches your search.")}</div>
+      ${r.length > shown ? `<button class="btn fa-more" type="button">Show more artists (${num(r.length - shown)} left)</button>` : ""}`;
+  };
+  faEl.innerHTML = `<div class="fa-facts"><span><b>${num(d.count)}</b> artists</span><span><b>${num(d.tracks)}</b> licensed tracks</span><span><b>${genres.length}</b> genres</span><span>Updated ${fmt(d.date)}</span></div>
+    ${fresh.length ? `<section class="fa-new"><div class="ev-head"><h2>${freshTitle}</h2><span class="ev-count">${fresh.length}</span></div><div class="fa-spots">${fresh.slice(0, 6).map(spot).join("")}</div>${fresh.length > 6 ? `<p class="hint">And ${fresh.length - 6} more marked <b>New</b> in the list below.</p>` : ""}</section>` : ""}
+    <section class="fa-all"><div class="ev-head"><h2>All artists</h2></div>
+      <div class="rk-bar fa-tools"><input class="rk-search" id="fa-q" type="search" placeholder="Find an artist or a genre" aria-label="Find an artist or a genre">
+        <label class="owc-sort">Sort by <select id="fa-sort">${SORTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label></div>
+      <div class="rk-chips fa-chips" aria-label="Genre"><button class="chip" type="button" data-g="" aria-pressed="true">All genres</button>${genres.slice(0, 14).map(g => `<button class="chip" type="button" data-g="${esc(g)}" aria-pressed="false">${esc(g)} <small>${gCount[g]}</small></button>`).join("")}${labels.map(l => `<button class="chip fa-lab" type="button" data-lab="${esc(l)}" aria-pressed="false">Label: ${esc(l)}</button>`).join("")}</div>
+      <div id="fa-grid"></div></section>`;
+  const gridEl = faEl.querySelector("#fa-grid");
+  const draw = () => { gridEl.innerHTML = gridHtml(); const m = gridEl.querySelector(".fa-more"); if (m) m.onclick = () => { shown += 60; draw(); }; };
+  faEl.querySelector("#fa-q").oninput = e => { q = e.target.value.trim().toLowerCase(); shown = 60; draw(); };
+  faEl.querySelector("#fa-sort").onchange = e => { sort = e.target.value; shown = 60; draw(); };
+  faEl.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { genre = b.dataset.g; faEl.querySelectorAll("[data-g]").forEach(x => x.setAttribute("aria-pressed", x === b)); shown = 60; draw(); });
+  faEl.querySelectorAll("[data-lab]").forEach(b => b.onclick = () => { label = label === b.dataset.lab ? "" : b.dataset.lab; faEl.querySelectorAll("[data-lab]").forEach(x => x.setAttribute("aria-pressed", x.dataset.lab === label)); shown = 60; draw(); });
+  draw();
+  /* link from a news (artists#a123): show that artist and highlight it */
+  const h = /^#a(\d+)$/.exec(location.hash);
+  if (h) {
+    let t = faEl.querySelector("#a" + h[1]);
+    if (!t) { const i = list().findIndex(a => String(a.id) === h[1]); if (i >= 0) { shown = Math.ceil((i + 1) / 60) * 60; draw(); t = faEl.querySelector("#a" + h[1]); } }
+    if (t) { t.classList.add("fa-hit"); setTimeout(() => t.scrollIntoView({behavior: "smooth", block: "center"}), 150); }
+  }
+})().catch(() => fail(faEl));
