@@ -491,7 +491,7 @@ if (mapsEl) jsonDir("maps").then(a => {
   const srColor = s => s < 2 ? "#4fc0ff" : s < 2.7 ? "#4fffd5" : s < 4 ? "#7cff4f" : s < 5.3 ? "#f6f05c" : s < 6.5 ? "#ff8068" : s < 7.5 ? "#ff3c71" : s < 8.5 ? "#6563de" : "#18158e";
   const stars = m => m.stars ? `<span class="mw-sr" style="--sr:${srColor(+m.stars)}">★ ${Number(m.stars).toFixed(2)}</span>` : "";
   const imgOf = m => [m.custom, m.image].find(x => x && okUrl(x)) || "";
-  const bgOf = m => [m.custom, m.background, m.image].find(x => x && okUrl(x)) || "";
+  const bgOf = m => [m.custom, m.image, m.background].find(x => x && okUrl(x)) || "";
   const [top, ...rest] = shown;
   mapsEl.innerHTML = `<article class="mw-top">${bgOf(top) ? `<img class="mw-bg" src="${esc(bgOf(top))}" alt="" loading="lazy">` : ""}
     <div class="mw-top-in">
@@ -1265,10 +1265,15 @@ if (lgToc && "IntersectionObserver" in window) {
 /* ---------- YouTube videos (data/videos/videos.json, from .github/scripts/videos_list.py) ----------
    Light player: only the thumbnail loads; the real YouTube player loads when you press play. */
 const loadVideos = () => fetch("data/videos/videos.json?v=" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []);
-const ytThumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
+const ytThumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/maxresdefault.jpg`;
+/* shorts: the vertical cover; episodes: the full HD thumbnail. If one does not exist, the next one is tried. */
+const ytImg = (id, short) => { const e = encodeURIComponent(id), l = short ? ["oardefault", "maxresdefault", "hq720", "hqdefault"] : ["maxresdefault", "hq720", "sddefault", "hqdefault"];
+  return `<img src="https://i.ytimg.com/vi/${e}/${l[0]}.jpg" data-alt="${l.slice(1).join(",")}" data-yid="${esc(id)}" alt="" loading="lazy" onload="ytChk(this)" onerror="ytNext(this)">`; };
+window.ytNext = img => { const l = (img.dataset.alt || "").split(",").filter(Boolean); if (!l.length) { img.onerror = null; return; } img.dataset.alt = l.slice(1).join(","); img.src = `https://i.ytimg.com/vi/${encodeURIComponent(img.dataset.yid)}/${l[0]}.jpg`; };
+window.ytChk = img => { if (img.naturalWidth && img.naturalWidth <= 120) ytNext(img); }; // YouTube answers a 120 px grey picture when a size is missing
 const epNum = t => { const m = /#\s?(\d+)/.exec(t || ""); return m ? +m[1] : null; };
 const cleanTitle = t => String(t || "").replace(/\s*#(osu|shorts)\b/gi, "").replace(/\s*\|\s*Osu[ _]News\s*#\d+\s*$/i, "").trim();
-const ytLite = (v, cls = "") => `<div class="yt-lite ${cls}" data-yt="${esc(v.id)}" data-title="${esc(v.title)}"><img src="${ytThumb(v.id)}" alt="" loading="lazy"><button type="button" class="yt-play" aria-label="Play: ${esc(v.title)}"><svg viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#ff0033"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></button></div>`;
+const ytLite = (v, cls = "") => `<div class="yt-lite ${cls}" data-yt="${esc(v.id)}" data-title="${esc(v.title)}">${ytImg(v.id, false)}<button type="button" class="yt-play" aria-label="Play: ${esc(v.title)}"><svg viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#ff0033"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></button></div>`;
 document.addEventListener("click", e => {
   const b = e.target.closest(".yt-lite"); if (!b || b.querySelector("iframe")) return;
   b.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.yt)}?autoplay=1&rel=0&hl=en" title="${esc(b.dataset.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
@@ -1282,8 +1287,6 @@ if (document.querySelector(".hm")) {
   const paint = () => {
     const now = new Date(), next = nextRelease(now), ms = next - now, f = Math.max(0, Math.min(1, ms / 6048e5));
     const out = 6048e5 - ms < 3 * 36e5;
-    ring.style.transform = `scale(${out ? 1 : 1 + f * .85})`;
-    ring.style.opacity = out ? 0 : .35 + (1 - f) * .65;
     if (out) { dEl.textContent = "LIVE"; uEl.textContent = "new episode"; }
     else if (ms >= 864e5) { const d = Math.floor(ms / 864e5); dEl.textContent = d; uEl.textContent = d > 1 ? "days" : "day"; }
     else if (ms >= 36e5) { const h = Math.floor(ms / 36e5); dEl.textContent = h; uEl.textContent = h > 1 ? "hours" : "hour"; }
@@ -1304,7 +1307,7 @@ if (document.querySelector(".hm")) {
       <div class="hm-ep-meta">${n ? `<span class="hm-epn">EP ${String(n).padStart(3, "0")}</span>` : ""}<h3>${esc(cleanTitle(v.title))}</h3><p>${fmt(v.published)} · ${views(v.views)}</p></div>`;
     if (shorts.length) {
       shEl.hidden = false;
-      shEl.innerHTML = `<div class="hm-head"><h2>Shorts</h2><a href="${esc(CONFIG.youtube)}/shorts" target="_blank" rel="noopener">More →</a></div><div class="hm-shorts-row">${shorts.map(s => `<a class="hm-short" href="https://www.youtube.com/shorts/${encodeURIComponent(s.id)}" target="_blank" rel="noopener"><img src="${ytThumb(s.id)}" alt="" loading="lazy"><span>${esc(cleanTitle(s.title))}</span><small>${views(s.views)}</small></a>`).join("")}</div>`;
+      shEl.innerHTML = `<div class="hm-head"><h2>Shorts</h2><a href="${esc(CONFIG.youtube)}/shorts" target="_blank" rel="noopener">More →</a></div><div class="hm-shorts-row">${shorts.map(s => `<a class="hm-short" href="https://www.youtube.com/shorts/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">${ytImg(s.id, true)}<span>${esc(cleanTitle(s.title))}</span><small>${views(s.views)}</small></a>`).join("")}</div>`;
     }
   });
 
@@ -1372,12 +1375,12 @@ if (epFeat) {
       document.getElementById("ep-all-wrap").hidden = false;
       document.getElementById("ep-count").textContent = `${eps.length} episode${eps.length > 1 ? "s" : ""}`;
       const grid = document.getElementById("ep-grid");
-      grid.innerHTML = eps.map((v, i) => { const n = epNum(v.title); return `<button type="button" class="ep-card${i === 0 ? " on" : ""}" data-i="${i}"><span class="ep-thumb"><img src="${ytThumb(v.id)}" alt="" loading="lazy">${n ? `<span class="ep-n">#${n}</span>` : ""}<span class="ep-playmini" aria-hidden="true">▶</span></span><span class="ep-card-t">${esc(cleanTitle(v.title))}</span><span class="ep-card-m">${fmt(v.published)} · ${views(v.views)}</span></button>`; }).join("");
+      grid.innerHTML = eps.map((v, i) => { const n = epNum(v.title); return `<button type="button" class="ep-card${i === 0 ? " on" : ""}" data-i="${i}"><span class="ep-thumb">${ytImg(v.id, false)}${n ? `<span class="ep-n">#${n}</span>` : ""}<span class="ep-playmini" aria-hidden="true">▶</span></span><span class="ep-card-t">${esc(cleanTitle(v.title))}</span><span class="ep-card-m">${fmt(v.published)} · ${views(v.views)}</span></button>`; }).join("");
       grid.onclick = e => { const c = e.target.closest(".ep-card"); if (!c) return; grid.querySelectorAll(".ep-card").forEach(x => x.classList.toggle("on", x === c)); feature(eps[+c.dataset.i]); epFeat.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"}); };
     }
     if (shorts.length) {
       document.getElementById("ep-shorts-wrap").hidden = false;
-      document.getElementById("ep-shorts").innerHTML = shorts.slice(0, 12).map(s => `<a class="hm-short" href="https://www.youtube.com/shorts/${encodeURIComponent(s.id)}" target="_blank" rel="noopener"><img src="${ytThumb(s.id)}" alt="" loading="lazy"><span>${esc(cleanTitle(s.title))}</span><small>${fmt(s.published)} · ${views(s.views)}</small></a>`).join("");
+      document.getElementById("ep-shorts").innerHTML = shorts.slice(0, 12).map(s => `<a class="hm-short" href="https://www.youtube.com/shorts/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">${ytImg(s.id, true)}<span>${esc(cleanTitle(s.title))}</span><small>${fmt(s.published)} · ${views(s.views)}</small></a>`).join("");
     }
   });
 }
