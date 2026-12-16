@@ -2,6 +2,10 @@
   "start": "2026-12-11",
   "end": "2027-02-21",
   "title": "osu!mania 7K World Cup 2027",
+  "format": "Online",
+  "mode": "osu!mania",
+  "prize": "Profile badges",
+  "featured": true,
   "categories": [
     {
       "name": "Tournament",

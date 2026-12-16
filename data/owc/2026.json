@@ -1,0 +1,930 @@
+{
+ "title": "osu! World Cup 2026",
+ "event": "2026-10-24-osu-world-cup-2026",
+ "mode": "osu",
+ "source": "Official OWC 2026 participant list",
+ "teams": [
+  {
+   "cc": "AR",
+   "country": "Argentina",
+   "players": [
+    "Bomilk",
+    "Pipipupu997",
+    "Penguo",
+    "R1cho",
+    "smashcae",
+    "Amuro",
+    "BossPlays",
+    "Gaspi"
+   ]
+  },
+  {
+   "cc": "AU",
+   "country": "Australia",
+   "players": [
+    "ASecretBox",
+    "mrekk",
+    "cloppit",
+    "superi0r",
+    "Zyntex",
+    "Xaver",
+    "treyarch",
+    "palr"
+   ]
+  },
+  {
+   "cc": "AT",
+   "country": "Austria",
+   "players": [
+    "fedoragoose",
+    "Akuma no Tenshi",
+    "z9a",
+    "tsumiya",
+    "lamenting alice",
+    "tomadoi",
+    "Nekoyase",
+    "Eta Carinae"
+   ]
+  },
+  {
+   "cc": "BY",
+   "country": "Belarus",
+   "players": [
+    "Nuwo",
+    "CUPSIZEFAN",
+    "dados123",
+    "bern1sh",
+    "anmear",
+    "L1ssak",
+    "Neatral",
+    "Neonith"
+   ]
+  },
+  {
+   "cc": "BE",
+   "country": "Belgium",
+   "players": [
+    "lychee boba",
+    "Catgirl66",
+    "5joshi",
+    "Aya Shameimaru",
+    "MarilBee",
+    "iblue",
+    "Kaja",
+    "Kayziix"
+   ]
+  },
+  {
+   "cc": "BR",
+   "country": "Brazil",
+   "players": [
+    "monte",
+    "Exxotl",
+    "shwq",
+    "Yuichi",
+    "Coreanmaluco",
+    "Kurumiw",
+    "-Hirata",
+    "NYASH"
+   ]
+  },
+  {
+   "cc": "BG",
+   "country": "Bulgaria",
+   "players": [
+    "Prahosnika",
+    "Ivanix",
+    "yun",
+    "Thornnn",
+    "werkzu",
+    "Danoninoplayer",
+    "Ted",
+    "Valcsh"
+   ]
+  },
+  {
+   "cc": "KH",
+   "country": "Cambodia",
+   "players": [
+    "Jestrr_",
+    "Ainee",
+    "iToxicShadow",
+    "lyschid",
+    "Sambath",
+    "tsp648",
+    "YuuSakku"
+   ]
+  },
+  {
+   "cc": "CA",
+   "country": "Canada",
+   "players": [
+    "yip",
+    "Zylice",
+    "xootynator",
+    "puppy",
+    "Wanderio",
+    "kurtis-",
+    "PinkEyeFan2013",
+    "Zucchiniii"
+   ]
+  },
+  {
+   "cc": "CL",
+   "country": "Chile",
+   "players": [
+    "Gonzah",
+    "Alfiu",
+    "Mathi",
+    "Nekore",
+    "NO37",
+    "tfge",
+    "siiphs",
+    "Jyuifty"
+   ]
+  },
+  {
+   "cc": "CN",
+   "country": "China",
+   "players": [
+    "lolol235",
+    "4k110sh1",
+    "Crystal",
+    "Ledeau_Fox",
+    "z980838928",
+    "Moonlit111",
+    "Finloge",
+    "Dwagon"
+   ]
+  },
+  {
+   "cc": "CO",
+   "country": "Colombia",
+   "players": [
+    "Carlosflow",
+    "Jekuru",
+    "Okinari",
+    "Tlain",
+    "Ichinose Rika",
+    "Schwarze",
+    "gato hongo",
+    "-warb-"
+   ]
+  },
+  {
+   "cc": "HR",
+   "country": "Croatia",
+   "players": [
+    "tigiexe",
+    "-Milfy",
+    "-Rigel-",
+    "KarliXon",
+    "larpbob yes-019",
+    "my angel suobi"
+   ]
+  },
+  {
+   "cc": "CZ",
+   "country": "Czechia",
+   "players": [
+    "Dri3x",
+    "fisskill",
+    "leancat",
+    "Toji_fushiguro_",
+    "miorn",
+    "lucker",
+    "Shutterstock",
+    "RiceShower"
+   ]
+  },
+  {
+   "cc": "DK",
+   "country": "Denmark",
+   "players": [
+    "Sobu",
+    "thebeastjona",
+    "i suck LMAO",
+    "resto druid",
+    "Lothjon",
+    "godmorgen",
+    "miina",
+    "fuzzy paws"
+   ]
+  },
+  {
+   "cc": "DO",
+   "country": "Dominican Republic",
+   "players": [
+    "Skill",
+    "Gorrino",
+    "heidy",
+    "Basei",
+    "AshClown",
+    "amatriciana"
+   ]
+  },
+  {
+   "cc": "EE",
+   "country": "Estonia",
+   "players": [
+    "EvilGamings",
+    "Anolikaru",
+    "kellad",
+    "MEGAHELLO",
+    "stennu",
+    "tambet",
+    "The Hassle",
+    "TommeX"
+   ]
+  },
+  {
+   "cc": "FI",
+   "country": "Finland",
+   "players": [
+    "Nev-",
+    "[Q]",
+    "AllyrD",
+    "Amasetic",
+    "Isak-",
+    "Mike Tyson",
+    "savilju",
+    "turqqis"
+   ]
+  },
+  {
+   "cc": "FR",
+   "country": "France",
+   "players": [
+    "Musty",
+    "Hifkil",
+    "Satsukiiii",
+    "MyzeJD",
+    "-bouingue",
+    "Thundur",
+    "fiaee",
+    "JapWhite"
+   ]
+  },
+  {
+   "cc": "DE",
+   "country": "Germany",
+   "players": [
+    "criller",
+    "aimbotcone",
+    "Fleh",
+    "-lion",
+    "runnysunny",
+    "Tim Kackner",
+    "vin",
+    "ZeitFrost"
+   ]
+  },
+  {
+   "cc": "GR",
+   "country": "Greece",
+   "players": [
+    "JackPaX",
+    "-Puyu",
+    "bob man",
+    "ckoj",
+    "Hlias",
+    "awesomemacD",
+    "MyAimTocype",
+    "Soupmio"
+   ]
+  },
+  {
+   "cc": "HK",
+   "country": "Hong Kong",
+   "players": [
+    "misha awa",
+    "mcy4",
+    "maxbireo",
+    "A21",
+    "F2X",
+    "Tommy315",
+    "Zoomeree",
+    "Hibiki"
+   ]
+  },
+  {
+   "cc": "HU",
+   "country": "Hungary",
+   "players": [
+    "defii",
+    "pekomama1",
+    "konpekora1",
+    "csaba21123",
+    "linkay",
+    "Winkero",
+    "baliiii",
+    "matyk0"
+   ]
+  },
+  {
+   "cc": "IN",
+   "country": "India",
+   "players": [
+    "ArtoriaMyAngel",
+    "Smudgy24",
+    "-kyaru",
+    "zmecha",
+    "SirYourPizza",
+    "OsuMaster1290",
+    "Clairentea",
+    "Mahiru My Angel"
+   ]
+  },
+  {
+   "cc": "ID",
+   "country": "Indonesia",
+   "players": [
+    "Deeto",
+    "Fuma",
+    "Stixe",
+    "Hakui Koyori",
+    "kyojaku",
+    "LoidKun",
+    "Bbriant",
+    "MineFrostID"
+   ]
+  },
+  {
+   "cc": "IE",
+   "country": "Ireland",
+   "players": [
+    "M a t t y",
+    "nava",
+    "rbk",
+    "Ralmbry",
+    "scug",
+    "Yoomsi",
+    "hongtongbong"
+   ]
+  },
+  {
+   "cc": "IL",
+   "country": "Israel",
+   "players": [
+    "whalee",
+    "AbdulPlaysYT",
+    "cute boyfailure",
+    "shavit",
+    "MahmoodPlaysYT",
+    "Quincy_",
+    "snowfort",
+    "Chiharu"
+   ]
+  },
+  {
+   "cc": "IT",
+   "country": "Italy",
+   "players": [
+    "bananachi",
+    "Ryuzaki",
+    "Rejax",
+    "zekk",
+    "m4rkvc",
+    "duke",
+    "Loreriv",
+    "Frenklee"
+   ]
+  },
+  {
+   "cc": "JP",
+   "country": "Japan",
+   "players": [
+    "Rum1a",
+    "ChocoPafe",
+    "hosesan1020",
+    "Rikuima",
+    "Furamun",
+    "haga1115",
+    "shouponpon",
+    "Aotoleen"
+   ]
+  },
+  {
+   "cc": "KZ",
+   "country": "Kazakhstan",
+   "players": [
+    "ItzZeroIce",
+    "3uma",
+    "Ravexi",
+    "alisher67",
+    "[ BlackCat ]",
+    "anizaka",
+    "caqopuTT",
+    "falaa"
+   ]
+  },
+  {
+   "cc": "LV",
+   "country": "Latvia",
+   "players": [
+    "waywern2012",
+    "xan_ly",
+    "Murzikk",
+    "StellarOW",
+    "kbwaaablya",
+    "Anonymoose",
+    "UselessJohn",
+    "hihihaha142"
+   ]
+  },
+  {
+   "cc": "LT",
+   "country": "Lithuania",
+   "players": [
+    "CamperLt",
+    "Darnix",
+    "Furudo Erika",
+    "Hera_",
+    "ganjanov",
+    "Torment",
+    "Sunless_",
+    "ite"
+   ]
+  },
+  {
+   "cc": "MO",
+   "country": "Macau",
+   "players": [
+    "Tokirii",
+    "Chino-",
+    "FakeAlexChio",
+    "knight87",
+    "Polyr3x",
+    "SBHO",
+    "sus--cho"
+   ]
+  },
+  {
+   "cc": "MY",
+   "country": "Malaysia",
+   "players": [
+    "mabayu",
+    "AHotDawg",
+    "Chibi Maruko",
+    "Lunasa",
+    "mint breeze",
+    "n0 b4lls",
+    "Rampax",
+    "wuhua"
+   ]
+  },
+  {
+   "cc": "MT",
+   "country": "Malta",
+   "players": [
+    "Naiad",
+    "modules",
+    "Ositrics",
+    "Shircals",
+    "Skrildemon",
+    "robticc"
+   ]
+  },
+  {
+   "cc": "MX",
+   "country": "Mexico",
+   "players": [
+    "-Wolfy-",
+    "Abran",
+    "Dreamz",
+    "Mizan",
+    "Nuni",
+    "pundice",
+    "shiromisu",
+    "Sodor"
+   ]
+  },
+  {
+   "cc": "MN",
+   "country": "Mongolia",
+   "players": [
+    "seegii",
+    "Timur",
+    "tuuli",
+    "7akira",
+    "Nukeeowo",
+    "Zetler",
+    "murun_"
+   ]
+  },
+  {
+   "cc": "NL",
+   "country": "Netherlands",
+   "players": [
+    "G e n g a o z o",
+    "Aheo",
+    "Tutel",
+    "John ethken",
+    "dracoria",
+    "luciano",
+    "Manievat",
+    "UC2"
+   ]
+  },
+  {
+   "cc": "NZ",
+   "country": "New Zealand",
+   "players": [
+    "Saiyku",
+    "clafrelys",
+    "ozbert",
+    "NichoIas",
+    "HaSappy",
+    "she gon pay me",
+    "pii",
+    "Ryshult"
+   ]
+  },
+  {
+   "cc": "MK",
+   "country": "North Macedonia",
+   "players": [
+    "haiks",
+    "Deviation",
+    "MALESHEVSKI",
+    "ItzGangsterHD",
+    "Skopje",
+    "Dzimky"
+   ]
+  },
+  {
+   "cc": "NO",
+   "country": "Norway",
+   "players": [
+    "YokesPai",
+    "antonyw",
+    "HUNDUR",
+    "Melvr",
+    "NINERIK",
+    "papercandle",
+    "Pinguinzi",
+    "Read Horimiya"
+   ]
+  },
+  {
+   "cc": "PA",
+   "country": "Panama",
+   "players": [
+    "Sirny",
+    "Neocraft",
+    "Osakari",
+    "IDunotnow",
+    "Koboss2x",
+    "CG14"
+   ]
+  },
+  {
+   "cc": "PY",
+   "country": "Paraguay",
+   "players": [
+    "splenty",
+    "Peloraje",
+    "myobash",
+    "Jotta",
+    "baatyy",
+    "Ronald PY"
+   ]
+  },
+  {
+   "cc": "PE",
+   "country": "Peru",
+   "players": [
+    "Arnold24x24",
+    "IRanko",
+    "MiguisXD",
+    "[MG]Luciano",
+    "miss yo",
+    "Daldor",
+    "Judani",
+    "zecutor"
+   ]
+  },
+  {
+   "cc": "PH",
+   "country": "Philippines",
+   "players": [
+    "GabberSS",
+    "Icarussy",
+    "ZaNy_",
+    "LordGabriel",
+    "Impowster",
+    "EViLseeeen11l1",
+    "Maron",
+    "puffonxe"
+   ]
+  },
+  {
+   "cc": "PL",
+   "country": "Poland",
+   "players": [
+    "gnahus",
+    "Ivaxa",
+    "MALISZEWSKI",
+    "Rafis",
+    "ecca",
+    "BMG_",
+    "teffek",
+    "hav"
+   ]
+  },
+  {
+   "cc": "PT",
+   "country": "Portugal",
+   "players": [
+    "uatzap",
+    "RafaMat",
+    "Kuronora",
+    "Pinto",
+    "godempressalice",
+    "Netizz",
+    "TamamoLover",
+    "Kenzol"
+   ]
+  },
+  {
+   "cc": "PR",
+   "country": "Puerto Rico",
+   "players": [
+    "Txmas",
+    "Unexpected",
+    "Shade-ette",
+    "Tepi",
+    "yeudeedle",
+    "JoseSucks",
+    "Jerrerox-",
+    "cristian-"
+   ]
+  },
+  {
+   "cc": "RO",
+   "country": "Romania",
+   "players": [
+    "origin_",
+    "badeu",
+    "bsm",
+    "Remirakk",
+    "roliy",
+    "capybaras",
+    "Kehest",
+    "robotonic"
+   ]
+  },
+  {
+   "cc": "RU",
+   "country": "Russian Federation",
+   "players": [
+    "garab1k",
+    "BJIADOC",
+    "Chicony",
+    "desuqe",
+    "killer2007",
+    "reimia",
+    "Skrowell",
+    "Welter"
+   ]
+  },
+  {
+   "cc": "SA",
+   "country": "Saudi Arabia",
+   "players": [
+    "osu shallah",
+    "3BDOOO",
+    "CallMeRed",
+    "sheard",
+    "EyesNeverOpen",
+    "Equidimensional",
+    "Riquiria",
+    "CLU7TCH"
+   ]
+  },
+  {
+   "cc": "SG",
+   "country": "Singapore",
+   "players": [
+    "hollowknees",
+    "Bronya",
+    "Mekeyo",
+    "lifetime",
+    "Dawnwing",
+    "GSBlank",
+    "Hecatia",
+    "wick"
+   ]
+  },
+  {
+   "cc": "SK",
+   "country": "Slovakia",
+   "players": [
+    "Drxvmik",
+    "Dugyy",
+    "MaWa-7 0-0 AI",
+    "permamaslo",
+    "PeteX",
+    "pluk",
+    "Seviade",
+    "SLOVAKTRUCKER"
+   ]
+  },
+  {
+   "cc": "ZA",
+   "country": "South Africa",
+   "players": [
+    "WhiteAfrican",
+    "_Willow",
+    "Frostwizard",
+    "Satrbucks",
+    "Slowp0ke",
+    "Sneaky Golem",
+    "Tr1xz",
+    "hearts"
+   ]
+  },
+  {
+   "cc": "KR",
+   "country": "South Korea",
+   "players": [
+    "FlyingTuna",
+    "NeliNyan",
+    "Suyung_",
+    "Suyong_",
+    "815",
+    "MYKEYBOARD",
+    "Nopekjk",
+    "jahkon"
+   ]
+  },
+  {
+   "cc": "ES",
+   "country": "Spain",
+   "players": [
+    "A L E P H",
+    "Palodex",
+    "NHarmonia",
+    "Dario",
+    "[dekori]",
+    "Approach Rate",
+    "creator",
+    "towny1"
+   ]
+  },
+  {
+   "cc": "SE",
+   "country": "Sweden",
+   "players": [
+    "scylla",
+    "trumpatino69",
+    "MrNeasel",
+    "Lantis",
+    "rngdle",
+    "Fejlan",
+    "Timpower",
+    "Zever"
+   ]
+  },
+  {
+   "cc": "CH",
+   "country": "Switzerland",
+   "players": [
+    "-Spartan",
+    "flopper727",
+    "frierenfan1337",
+    "marcel7",
+    "Sil",
+    "Skellers",
+    "TheLBGovernment",
+    "jayson92"
+   ]
+  },
+  {
+   "cc": "TW",
+   "country": "Taiwan",
+   "players": [
+    "Flyer",
+    "willy0214",
+    "Ethan2222",
+    "Ruyaya",
+    "GAO HAO",
+    "_Shield",
+    "Rizer",
+    "Qualifiers"
+   ]
+  },
+  {
+   "cc": "TH",
+   "country": "Thailand",
+   "players": [
+    "ChaiPhukChep",
+    "Arz3",
+    "nwd",
+    "ywd",
+    "soft bunny",
+    "chantarazu",
+    "fuzzyu",
+    "[ Master ]"
+   ]
+  },
+  {
+   "cc": "TR",
+   "country": "Türkiye",
+   "players": [
+    "Orkay",
+    "Raikouhou",
+    "kr__",
+    "LyeRR",
+    "spray-",
+    "Nymphe",
+    "Ievi-",
+    "Shinkiro"
+   ]
+  },
+  {
+   "cc": "UA",
+   "country": "Ukraine",
+   "players": [
+    "s-chilla",
+    "POMAH",
+    "Kotsik",
+    "EPEMA",
+    "nooneloves",
+    "kulerbruh",
+    "mam0nt",
+    "KEKW_"
+   ]
+  },
+  {
+   "cc": "AE",
+   "country": "United Arab Emirates",
+   "players": [
+    "sylriu",
+    "-aico",
+    "bol",
+    "divi",
+    "nawras",
+    "Rowlet",
+    "wack",
+    "Yoo Da Hee"
+   ]
+  },
+  {
+   "cc": "GB",
+   "country": "United Kingdom",
+   "players": [
+    "budge",
+    "Akolibed",
+    "saim",
+    "SinqHD",
+    "Bubbleman",
+    "Plasma",
+    "Mahmood",
+    "lystia"
+   ]
+  },
+  {
+   "cc": "US",
+   "country": "United States",
+   "players": [
+    "Pezz",
+    "tekkito",
+    "rektygon",
+    "decaten",
+    "BoshyMan741",
+    "EthantrixV3",
+    "TTv_UFO",
+    "xymbii"
+   ]
+  },
+  {
+   "cc": "UY",
+   "country": "Uruguay",
+   "players": [
+    "Rebo",
+    "Alyra",
+    "daanit",
+    "helvetia",
+    "LittleFede",
+    "PLOXARU",
+    "Ryo Mizoguchi",
+    "Shikkesora"
+   ]
+  },
+  {
+   "cc": "VN",
+   "country": "Vietnam",
+   "players": [
+    "Ho Quang Hieu",
+    "Another Guy",
+    "Tonnisdk",
+    "[ReiKo_Relax]",
+    "Ayamaki",
+    "vouillet",
+    "-Kiyoko-",
+    "hotcat190"
+   ]
+  }
+ ]
+}

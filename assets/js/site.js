@@ -547,12 +547,83 @@ const evCard = e => {
 };
 const loadEvents = () => loadFolder("events", (t, n) => { const o = JSON.parse(t); return {...o, date: o.start || o.date, _id: n.replace(".json", "")}; }).then(a => a.sort((x, y) => evStart(x) - evStart(y)));
 const upcoming = e => +evEnd(e) >= Date.now();
+/* ---------- Flags (assets/images/flags/<cc>.png) and country names, shared by the events and rankings pages ---------- */
+const regionName = (() => { let dn = null; try { dn = new Intl.DisplayNames(["en"], {type: "region"}); } catch (e) { /* old browser */ } return cc => { try { return (dn && dn.of(cc)) || cc; } catch (e) { return cc; } }; })();
+const flagImg = (cc, cls = "flg") => cc && /^[a-z]{2}$/i.test(cc) ? `<img class="${cls}" src="assets/images/flags/${cc.toLowerCase()}.png" alt="${esc(cc.toUpperCase())}" title="${esc(regionName(cc.toUpperCase()))}" width="27" height="20" loading="lazy" decoding="async">` : "";
+const ccOfName = (() => {
+  let m = null;
+  return name => {
+    if (!m) {
+      m = {}; const L = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      for (const a of L) for (const b of L) { const n = regionName(a + b); if (n && n !== a + b) m[n.toLowerCase()] = a + b; }
+      Object.assign(m, {"usa": "US", "united states": "US", "uk": "GB", "united kingdom": "GB", "south korea": "KR", "korea": "KR", "russia": "RU", "russian federation": "RU", "türkiye": "TR", "turkey": "TR", "czech republic": "CZ", "czechia": "CZ", "hong kong": "HK", "macau": "MO", "macao": "MO", "taiwan": "TW", "vietnam": "VN", "north macedonia": "MK"});
+    }
+    return m[String(name || "").trim().toLowerCase()] || "";
+  };
+})();
+const num = n => Number(n).toLocaleString("en-US");
+const arrow = (d, isNew) => isNew ? '<span class="mv new" title="New this week">NEW</span>' : d == null ? '<span class="mv"></span>' : d > 0 ? `<span class="mv up" title="Up ${num(d)} since last week">▲ ${num(d)}</span>` : d < 0 ? `<span class="mv down" title="Down ${num(-d)} since last week">▼ ${num(-d)}</span>` : '<span class="mv same" title="No change">=</span>';
+const avatar = (id, url, size = 32) => `<img class="ava" src="${esc(url || (id ? `https://a.ppy.sh/${id}` : "assets/images/logo.svg"))}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" onerror="this.src='assets/images/logo.svg'">`;
+
+/* ---------- Events page, laid out like an esports calendar: ongoing (Featured / Today / All), upcoming by month, past with winners.
+   Optional fields of an event file: "format" (Online / LAN / International LAN), "location" + "locationCC" (e.g. "Banten, Indonesia" + "ID"),
+   "teams" (e.g. "64" or "8+"), "prize" (e.g. "$10,000" or "Profile badges"), "mode" (osu!, osu!taiko, osu!catch, osu!mania, All modes),
+   "logo" (square image) and "featured" (true = shown in the Featured tab). ---------- */
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+const evDay = d => `${d.toLocaleDateString("en-GB", {month: "short", timeZone: "UTC"})} ${ordinal(d.getUTCDate())}`;
+const evDates = e => { const a = new Date(e.date + "T12:00:00Z"), b = e.end && e.end > e.date ? new Date(e.end + "T12:00:00Z") : null; return b ? `${evDay(a)} - ${evDay(b)}` : evDay(a); };
+const evFormat = e => { const f = String(e.format || "").toLowerCase(); return f.includes("intl") || f.includes("international") ? "Intl. LAN" : f.includes("lan") ? "LAN" : f.includes("online") ? "Online" : ""; };
+const evLogo = (e, cls = "ev-logo") => {
+  const src = e.logo && okUrl(e.logo) ? e.logo : e.image && okUrl(e.image) ? e.image : "";
+  return src ? `<span class="${cls}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="${cls} ev-ini" aria-hidden="true">${esc((e.title || "?").replace(/^osu!\s*/i, "").trim().charAt(0).toUpperCase())}</span>`;
+};
+const evWinner = e => { const w = (e.results || []).find(r => String(r.place).replace(/\D/g, "") === "1"); return w ? w.name : ""; };
+const evHasMatchToday = e => { const t = new Date().toDateString(); return (e.matches || []).some(m => m && m.time && new Date(m.time).toDateString() === t); };
+const evBadges = e => {
+  const now = Date.now(), start = +evStart(e), out = [];
+  const f = evFormat(e); if (f) out.push(`<span class="ev-badge ${f === "Online" ? "ev-on" : "ev-lan"}">${f}</span>`);
+  if (start > now && start - now < 2 * 864e5) out.push('<span class="ev-badge ev-soon">Starting soon</span>');
+  else if (now >= start && +evEnd(e) - now < 864e5 && +evEnd(e) > now) out.push('<span class="ev-badge ev-soon">Last day</span>');
+  if (evHasMatchToday(e)) out.push('<span class="ev-badge ev-live">Matches today</span>');
+  return out.join("");
+};
+const evTile = e => `<a class="ev-tile" href="event?id=${encodeURIComponent(e._id)}">${evLogo(e)}<span class="ev-tile-main"><strong>${esc(e.title)}</strong><small>${evDates(e)}${e.mode ? ` · ${esc(e.mode)}` : ""}</small></span><span class="ev-tile-badges">${evBadges(e)}</span></a>`;
+const evRow = (e, past) => {
+  const where = e.location ? `${flagImg(e.locationCC)}${esc(e.location)}` : evFormat(e) === "Online" || !evFormat(e) ? `<span class="ev-globe" aria-hidden="true">🌐</span>Online` : "";
+  const win = past ? evWinner(e) : "";
+  const third = past ? (win ? `<span class="ev-stat ev-s1"><b>${flagImg(ccOfName(win))}${esc(win)}</b><small>Winner</small></span>` : `<span class="ev-stat ev-s1"><b>—</b><small>Winner</small></span>`)
+    : `<span class="ev-stat ev-s1"><b>${esc(e.teams || "—")}</b><small>${/^\d+\+?$/.test(String(e.teams || "")) ? "Teams" : "Participants"}</small></span>`;
+  return `<a class="ev-row" href="event?id=${encodeURIComponent(e._id)}">${evLogo(e)}
+    <span class="ev-main"><strong>${esc(e.title)}</strong><small>${where ? `${where} | ` : ""}${evDates(e)}</small></span>
+    ${third}<span class="ev-stat ev-s2"><b>${esc(e.prize || "—")}</b><small>Prize</small></span>
+    <span class="ev-type">${evFormat(e) ? `<span class="ev-badge ${evFormat(e) === "Online" ? "ev-on" : "ev-lan"}">${evFormat(e)}</span>` : ""}${e.mode ? `<small>${esc(e.mode)}</small>` : ""}</span></a>`;
+};
+const monthKey = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", {month: "long", year: "numeric", timeZone: "UTC"});
 const evEl = document.getElementById("events-list");
 if (evEl) loadEvents().then(a => {
-  const up = a.filter(upcoming), past = a.filter(e => !upcoming(e)).reverse();
-  let m = "", out = "";
-  up.forEach(e => { const k = e.date.slice(0, 7); if (k !== m) { m = k; out += `<h2>${new Date(k + "-01T12:00:00Z").toLocaleDateString("en-GB", {month: "long", year: "numeric", timeZone: "UTC"})}</h2>`; } out += evCard(e); });
-  evEl.innerHTML = (out ? `<div class="stack">${out}</div>` : empty("No upcoming event yet. Come back soon!")) + (past.length ? `<details class="faq"><summary>Past events (${past.length})</summary><div class="stack" style="margin-top:1rem">${past.map(evCard).join("")}</div></details>` : "");
+  const now = Date.now();
+  const live = a.filter(e => now >= +evStart(e) && now <= +evEnd(e));
+  const soon = a.filter(e => +evStart(e) > now && +evStart(e) - now < 864e5);
+  const later = a.filter(e => +evStart(e) > now && !soon.includes(e));
+  const past = a.filter(e => +evEnd(e) < now).reverse();
+  const tabs = {
+    featured: [...live, ...soon].filter(e => e.featured === true || e.featured === "true" || e.featured === "Yes"),
+    today: [...live, ...soon].filter(e => evHasMatchToday(e) || new Date(+evStart(e)).toDateString() === new Date().toDateString() || +evEnd(e) - now < 864e5 || soon.includes(e)),
+    all: [...live, ...soon]
+  };
+  let tab = tabs.featured.length ? "featured" : "all";
+  const byMonth = (list, isPast) => { let m = "", out = ""; for (const e of list) { const k = monthKey(isPast ? (e.end || e.date) : e.date); if (k !== m) { m = k; out += `<h3 class="ev-month">${k}</h3>`; } out += evRow(e, isPast); } return out; };
+  const PAST_STEP = 8; let pastShown = PAST_STEP;
+  const draw = () => {
+    const list = tabs[tab];
+    evEl.innerHTML = `<section class="ev-block"><div class="ev-head"><h2>Ongoing events</h2><div class="ev-tabs" role="tablist">${[["featured", "Featured"], ["today", "Today"], ["all", "All"]].map(([k, l]) => `<button class="ev-tab" role="tab" type="button" data-t="${k}" aria-selected="${k === tab}">${l}<span>${tabs[k].length}</span></button>`).join("")}</div></div>
+      ${list.length ? `<div class="ev-tiles">${list.map(evTile).join("")}</div>` : `<p class="ev-empty">${tab === "today" ? "No event with matches today." : tab === "featured" ? "No featured event right now." : "No event in progress right now."}</p>`}</section>
+      <section class="ev-block"><div class="ev-head"><h2>Upcoming events</h2></div>${later.length ? `<div class="ev-list">${byMonth(later)}</div>` : '<p class="ev-empty">No upcoming event yet. Come back soon!</p>'}</section>
+      ${past.length ? `<section class="ev-block"><div class="ev-head"><h2>Past events</h2><span class="ev-count">${past.length}</span></div><div class="ev-list">${byMonth(past.slice(0, pastShown), true)}</div>${past.length > pastShown ? `<button class="chip ev-more" type="button">Show more past events</button>` : ""}</section>` : ""}`;
+    evEl.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+    const more = evEl.querySelector(".ev-more"); if (more) more.onclick = () => { pastShown += PAST_STEP; draw(); };
+  };
+  draw();
 }).catch(() => fail(evEl));
 const nxEl = document.getElementById("next-events");
 if (nxEl) loadEvents().then(a => { const up = a.filter(upcoming).slice(0, 3); if (up.length) { nxEl.innerHTML = up.map(evCard).join(""); document.getElementById("next-events-wrap").hidden = false; } }).catch(() => {});
@@ -768,27 +839,77 @@ if (page !== "admin.html") Promise.all([loadNews().catch(() => []), loadArticles
   dot("news", n.filter(x => x._new).length); dot("articles", a.filter(x => x._new).length);
 });
 
-/* ---------- Rankings page (data/rankings/<date>.json, written every week by .github/scripts/rankings.py) ---------- */
+/* ---------- Rankings page ----------
+   data/rankings/<date>.json: weekly performance rankings (.github/scripts/rankings.py)
+   data/owc/<year>.json: OWC teams and players (edited by hand) + data/rankings/owc-<year>.json: their rank, pp and avatar (.github/scripts/owc_rosters.py) */
 const rkEl = document.getElementById("rankings");
 if (rkEl) (async () => {
-  const v = "?v=" + Date.now();
-  const names = await fetch("data/rankings/index.json" + v).then(r => r.json()).catch(() => []);
-  if (!names.length) { rkEl.innerHTML = empty("The first rankings will appear after the next weekly update."); return; }
-  const d = await fetch(`data/rankings/${names[names.length - 1]}${v}`).then(r => r.json());
-  const COUNTRY = {global: "Global"};
-  const label = k => COUNTRY[k] || (Intl.DisplayNames ? new Intl.DisplayNames(["en"], {type: "region"}).of(k) : k);
-  const prof = (id, name) => `<a href="https://osu.ppy.sh/users/${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(name)}</a>`;
-  const cc = c => c ? `<span class="cc">${esc(c)}</span>` : "";
-  const move = p => p.new ? '<span class="mv up">new</span>' : p.d > 0 ? `<span class="mv up">▲${p.d}</span>` : p.d < 0 ? `<span class="mv down">▼${-p.d}</span>` : p.d === 0 ? '<span class="mv">=</span>' : "";
-  const keys = Object.keys(d.lists);
-  let cur = keys[0];
-  const table = () => `<div class="rk-table" role="table" aria-label="${esc(label(cur))} ranking">${d.lists[cur].map(p => `<div class="rk-row" role="row"><span class="rk-n">#${p.r}</span><span class="rk-p">${cc(p.cc)}${prof(p.id, p.name)}${cur !== "global" && p.g ? `<small>#${p.g} global</small>` : ""}</span><span class="rk-pp">${Math.round(p.pp).toLocaleString("en")}pp</span>${move(p)}</div>`).join("")}</div>`;
-  const climbers = (d.climbers || []).length ? `<h2>Biggest climbers</h2><p class="hint">Among the global top 200, compared with ${fmt(d.previous)}.</p><div class="grid">${d.climbers.map(c => `<div class="card climb"><span class="mv up">▲${c.from - c.to}</span><h3>${cc(c.cc)}${prof(c.id, c.name)}</h3><p>#${c.from} → <strong>#${c.to}</strong> · +${Math.round(c.gain)}pp</p></div>`).join("")}</div>` : "";
-  const plays = (d.plays || []).length ? `<h2>Top plays of the week</h2><div class="stack">${d.plays.map((s, i) => `<a class="card play" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="play-n">${i + 1}</span><div><h3>${Math.round(s.pp)}pp · ${esc(s.name)} ${cc(s.cc)}</h3><p>${esc(s.artist)} - ${esc(s.title)} [${esc(s.version)}]</p><p class="tags">${(s.mods.length ? s.mods : ["NM"]).map(m => `<span>${esc(m)}</span>`).join("")}<span>${s.acc.toFixed(2)}%</span>${s.fc ? "<span>FC</span>" : `<span>${s.miss} miss</span>`}</p></div></a>`).join("")}</div>` : "";
+  const v = "?v=" + Date.now(), get = u => fetch(u + v).then(r => r.ok ? r.json() : null).catch(() => null);
+  const names = (await get("data/rankings/index.json")) || [];
+  const d = names.length ? await get(`data/rankings/${names[names.length - 1]}`) : null;
+  const owcFiles = ((await get("data/owc/index.json")) || []).filter(n => /^\d{4}\.json$/.test(n)).sort();
+  const owcYear = owcFiles.length ? owcFiles[owcFiles.length - 1].slice(0, 4) : null;
+  const [owc, owcStats] = owcYear ? await Promise.all([get(`data/owc/${owcYear}.json`), get(`data/rankings/owc-${owcYear}.json`)]) : [null, null];
+  const owcEvent = owc && owc.event ? await get(`data/events/${owc.event}.json`) : null;
+
+  const label = k => k === "global" ? "Global" : regionName(k);
+  const prof = (id, name) => id ? `<a href="https://osu.ppy.sh/users/${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(name)}</a>` : `<span>${esc(name)}</span>`;
+  const TABS = [["perf", "Performance"], ["owc", owc ? `OWC ${owcYear} rosters` : ""], ["climbers", "Climbers"], ["plays", "Top plays"]].filter(t => t[1]);
+  let tab = (location.hash.slice(1) && TABS.some(t => t[0] === location.hash.slice(1))) ? location.hash.slice(1) : "perf";
+  let list = d ? Object.keys(d.lists)[0] : null, q = "", sort = "place", owcQ = "";
+
+  /* --- Performance: podium + table --- */
+  const perf = () => {
+    if (!d) return empty("The first rankings will appear after the next weekly update.");
+    const rows = d.lists[list].filter(p => !q || p.name.toLowerCase().includes(q));
+    const podium = q ? "" : `<div class="rk-podium">${d.lists[list].slice(0, 3).map(p => `<div class="rk-pod p${p.r}">
+      <span class="rk-pod-n">#${p.r}</span>${avatar(p.id, null, 72)}<h3>${flagImg(p.cc)}${prof(p.id, p.name)}</h3>
+      <p class="rk-pod-pp">${num(Math.round(p.pp))}<small>pp</small></p><p class="rk-pod-meta">${p.acc ? p.acc.toFixed(2) + "% acc" : ""}${list !== "global" && p.g ? ` · #${num(p.g)} global` : ""}</p>${arrow(p.d, p.new)}</div>`).join("")}</div>`;
+    const body = rows.filter(p => q || p.r > 3).map(p => `<div class="rk-line"><span class="rk-n">#${p.r}</span>${arrow(p.d, p.new)}<span class="rk-who">${avatar(p.id, null, 30)}${flagImg(p.cc)}${prof(p.id, p.name)}${list !== "global" && p.g ? `<small>#${num(p.g)} global</small>` : ""}</span><span class="rk-acc">${p.acc ? p.acc.toFixed(2) + "%" : ""}</span><span class="rk-pp">${num(Math.round(p.pp))}pp</span></div>`).join("");
+    return `<div class="rk-bar"><div class="rk-chips" role="tablist" aria-label="Ranking">${Object.keys(d.lists).map(k => `<button class="chip rk-c" type="button" data-l="${esc(k)}" aria-pressed="${k === list}">${k === "global" ? '<span aria-hidden="true">🌍</span>' : flagImg(k)}${esc(label(k))}</button>`).join("")}</div>
+      <input class="rk-search" type="search" placeholder="Find a player" aria-label="Find a player" value="${esc(q)}"></div>
+      ${podium}<div class="rk-head"><span>Rank</span><span>Change</span><span>Player</span><span>Accuracy</span><span>Performance</span></div><div class="rk-lines">${body || empty("No player matches your search.")}</div>`;
+  };
+
+  /* --- OWC rosters --- */
+  const owcView = () => {
+    const st = {}; for (const t of (owcStats && owcStats.teams) || []) st[t.cc] = t.players;
+    const res = {}, capt = {};
+    for (const r of (owcEvent && owcEvent.results) || []) { const cc = ccOfName(r.name); if (cc) { res[cc] = String(r.place).replace(/\D/g, ""); const m = /^([^,(]+)\s*\(captain\)/i.exec(r.note || ""); if (m) capt[cc] = m[1].trim().toLowerCase(); } }
+    let teams = owc.teams.map(t => {
+      const ps = (st[t.cc] || t.players.map(n => ({name: n, listed: n}))).map(p => ({...p, cap: capt[t.cc] && (p.listed || p.name).toLowerCase() === capt[t.cc]}));
+      const ranked = ps.filter(p => p.rank).sort((a, b) => a.rank - b.rank);
+      const top4 = ranked.slice(0, 4), avg = top4.length ? Math.round(top4.reduce((s, p) => s + p.rank, 0) / top4.length) : null;
+      return {...t, players: [...ranked, ...ps.filter(p => !p.rank)], avg, best: ranked[0] ? ranked[0].rank : null, place: res[t.cc] ? +res[t.cc] : null, name: regionName(t.cc)};
+    });
+    const total = teams.reduce((s, t) => s + t.players.length, 0);
+    if (owcQ) teams = teams.filter(t => t.name.toLowerCase().includes(owcQ) || t.players.some(p => (p.name || "").toLowerCase().includes(owcQ) || (p.listed || "").toLowerCase().includes(owcQ)));
+    const by = {place: (a, b) => (a.place || 99) - (b.place || 99) || (a.avg || 1e9) - (b.avg || 1e9), avg: (a, b) => (a.avg || 1e9) - (b.avg || 1e9), best: (a, b) => (a.best || 1e9) - (b.best || 1e9), az: (a, b) => a.name.localeCompare(b.name)};
+    teams.sort(by[sort]);
+    const champ = owc.teams.find(t => res[t.cc] === "1");
+    const medal = p => p === 1 ? '<span class="owc-medal gold">🏆 Champion</span>' : p === 2 ? '<span class="owc-medal silver">2nd place</span>' : p === 3 ? '<span class="owc-medal bronze">3rd place</span>' : "";
+    const card = t => `<article class="owc-team${t.place && t.place <= 3 ? " top" + t.place : ""}"><div class="owc-head">${flagImg(t.cc, "flg big")}<div><h3>${esc(t.name)}</h3><p>${t.avg ? `Team average <b>#${num(t.avg)}</b>` : `${t.players.length} players`}</p></div>${medal(t.place)}</div>
+      <ol>${t.players.map(p => `<li>${avatar(p.id, p.avatar, 30)}<span class="owc-name"><span class="owc-n">${prof(p.id, p.name || p.listed)}${p.cap ? '<span class="owc-cap" title="Captain">C</span>' : ""}</span><small>${p.rank ? `${num(Math.round(p.pp || 0))}pp${p.crank ? ` · #${num(p.crank)} ${esc(t.cc)}` : ""}` : "rank not available yet"}</small></span>${p.rank ? `<span class="owc-r"><b>#${num(p.rank)}</b>${arrow(p.prev ? p.prev - p.rank : null)}</span>` : '<span class="owc-r"><b class="muted">—</b></span>'}</li>`).join("")}</ol></article>`;
+    return `<div class="owc-hero">${champ ? `<div class="owc-champ">${flagImg(champ.cc, "flg big")}<div><small>osu! World Cup ${owcYear} champion</small><strong>${esc(regionName(champ.cc))}</strong></div></div>` : ""}
+      <div class="owc-facts"><span><b>${owc.teams.length}</b> nations</span><span><b>${total}</b> players</span><span>${owcStats ? `Ranks updated ${fmt(owcStats.date)}${owcStats.previous ? ` · arrows since ${fmt(owcStats.previous)}` : ""}` : "Ranks, pp and avatars appear after the next weekly update"}</span></div></div>
+      <div class="rk-bar"><label class="owc-sort">Sort by <select id="owc-sort">${[["place", "Final placement"], ["avg", "Team average rank"], ["best", "Best player"], ["az", "Country (A–Z)"]].map(([k, l]) => `<option value="${k}"${k === sort ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+      <input class="rk-search" id="owc-q" type="search" placeholder="Find a country or a player" aria-label="Find a country or a player" value="${esc(owcQ)}"></div>
+      <div class="owc-grid">${teams.map(card).join("") || empty("No team matches your search.")}</div>`;
+  };
+
+  /* --- Climbers and top plays --- */
+  const climbers = () => d && (d.climbers || []).length ? `<p class="hint">Biggest jumps in the global top 200, compared with ${fmt(d.previous)}.</p><div class="rk-climb">${d.climbers.map(c => `<a class="rk-cl" href="https://osu.ppy.sh/users/${encodeURIComponent(c.id)}" target="_blank" rel="noopener">${avatar(c.id, null, 48)}<span><strong>${flagImg(c.cc)}${esc(c.name)}</strong><small>#${num(c.from)} → #${num(c.to)}${c.gain ? ` · +${num(Math.round(c.gain))}pp` : ""}</small></span>${arrow(c.from - c.to)}</a>`).join("")}</div>` : empty("Climbers appear from the second weekly update, once there is a previous week to compare with.");
+  const plays = () => d && (d.plays || []).length ? `<div class="rk-plays">${d.plays.map((s, i) => `<a class="rk-play" href="${esc(s.url)}" target="_blank" rel="noopener"><span class="rk-play-n">${i + 1}</span>${avatar(s.uid, null, 44)}<span class="rk-play-main"><strong>${esc(s.title)} <small>[${esc(s.version)}]</small></strong><small>${flagImg(s.cc)}${esc(s.name)} · ${esc(s.artist)}</small></span><span class="rk-play-stats"><b>${num(Math.round(s.pp))}pp</b><small>${s.mods && s.mods.length ? "+" + s.mods.map(esc).join("") + " · " : ""}${s.acc}% · ${s.fc ? "FC" : s.miss + " miss"}</small></span></a>`).join("")}</div>` : empty("No top play this week yet.");
+
   const draw = () => {
-    rkEl.innerHTML = `<p class="hint">Updated ${fmt(d.date)}${d.previous ? ` · changes since ${fmt(d.previous)}` : ""}</p>
-      <div class="rk-tabs" role="tablist">${keys.map(k => `<button class="chip" role="tab" data-k="${esc(k)}" aria-pressed="${k === cur}">${esc(label(k))}</button>`).join("")}</div>${table()}${climbers}${plays}`;
-    rkEl.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { cur = b.dataset.k; draw(); });
+    rkEl.innerHTML = `<p class="hint">${d ? `osu! standard · updated ${fmt(d.date)}${d.previous ? ` · arrows show the change since ${fmt(d.previous)}` : " · arrows appear from the next weekly update"}` : ""}</p>
+      <div class="rk-tabs" role="tablist">${TABS.map(([k, l]) => `<button class="rk-tab" role="tab" type="button" data-tab="${k}" aria-selected="${k === tab}">${esc(l)}</button>`).join("")}</div>
+      <div class="rk-panel">${tab === "perf" ? perf() : tab === "owc" ? owcView() : tab === "climbers" ? climbers() : plays()}</div>`;
+    rkEl.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; history.replaceState(null, "", "#" + tab); draw(); });
+    rkEl.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { list = b.dataset.l; draw(); });
+    const s = rkEl.querySelector(".rk-search:not(#owc-q)"); if (s) s.oninput = e => { q = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart; draw(); const n = rkEl.querySelector(".rk-search:not(#owc-q)"); n.focus(); n.setSelectionRange(pos, pos); };
+    const os = rkEl.querySelector("#owc-sort"); if (os) os.onchange = e => { sort = e.target.value; draw(); };
+    const oq = rkEl.querySelector("#owc-q"); if (oq) oq.oninput = e => { owcQ = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart; draw(); const n = rkEl.querySelector("#owc-q"); n.focus(); n.setSelectionRange(pos, pos); };
   };
   draw();
 })().catch(() => fail(rkEl));

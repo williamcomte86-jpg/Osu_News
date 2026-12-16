@@ -2,6 +2,11 @@
   "start": "2026-10-24",
   "end": "2026-12-13",
   "title": "osu! World Cup 2026",
+  "format": "Online",
+  "mode": "osu!",
+  "teams": "67",
+  "prize": "Profile badges",
+  "featured": true,
   "categories": [
     {
       "name": "Tournament",
