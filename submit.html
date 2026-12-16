@@ -1,19 +1,107 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/images/logo.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><title>Send us a news | Osu_News</title><meta name="description" content="Saw something in the osu! community? Send your news tip to the Osu_News team."><meta property="og:title" content="Send us a news | Osu_News"><meta property="og:description" content="Saw something in the osu! community? Send your news tip to the Osu_News team."><meta property="og:type" content="website"><meta property="og:image" content="https://osu-news.com/assets/images/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#faf6f9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1a0d20" media="(prefers-color-scheme: dark)"><script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script><link rel="canonical" href="https://osu-news.com/submit"><meta property="og:url" content="https://osu-news.com/submit"><link rel="alternate" type="application/rss+xml" title="Osu_News" href="https://osu-news.com/feed.xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/images/app/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Osu_News"></head>
 <body data-page="submit.html"><header></header>
-<main>
-<h1 style="font-size:clamp(2.4rem,6vw,4rem);margin:0 0 1rem">Send us a news</h1>
-<p class="lead" style="color:var(--soft);max-width:40rem">A new record, a tournament, a drama, a great map, a community project? Tell the team: if we use it, it can end up in the Monday episode.</p>
-<form id="submit-form" class="form-card">
-<label for="s_title">Title *</label><input id="s_title" name="title" required maxlength="140" placeholder="e.g. New pp record by …">
-<label for="s_cat">Category</label><select id="s_cat" name="category"><option>Competitive / tournament</option><option>Record / top play</option><option>Game update</option><option>Mapping</option><option>Community / art / events</option><option>Other</option></select>
-<label for="s_details">What happened? *</label><textarea id="s_details" name="details" required rows="6" placeholder="A few sentences: who, what, when."></textarea>
-<label for="s_link">Source link (tweet, osu! profile, video…)</label><input id="s_link" name="link" type="url" placeholder="https://">
-<label for="s_name">Your osu! / Discord name (optional)</label><input id="s_name" name="name" maxlength="60">
-<label for="s_contact">How can we reach you? (optional)</label><input id="s_contact" name="contact" maxlength="100" placeholder="Discord, email…">
-<div class="cta"><button class="btn" type="submit">Prepare the email</button></div>
-<p class="hint">This opens your email app with everything filled in: you just press send. It goes to <a data-submit-mail href="#"></a>.</p>
-<p class="note" id="submit-done" hidden>Your email app should be open. Nothing opened? Send your tip directly to <a data-submit-mail href="#"></a>, or post it on our Discord.</p>
+<main class="sb">
+<section class="lg-hero sb-hero">
+ <p class="ab-kicker">Send us a news</p>
+ <h1>You saw it first? Tell us.</h1>
+ <p class="lg-lead">A new record, a tournament, a game update, a great map, a community project? Send it to the team. If we use it, it can end up in the Monday episode, with your name in the credits.</p>
+ <ol class="sb-steps">
+  <li><b>1</b><span>Fill in the form</span></li>
+  <li><b>2</b><span>Your email app opens, press send</span></li>
+  <li><b>3</b><span>We check it and it can be in Monday's episode</span></li>
+ </ol>
+</section>
+
+<div class="sb-layout">
+<form id="submit-form" class="sb-form" novalidate>
+ <fieldset class="sb-block">
+  <legend><span>1</span>What is it about?</legend>
+  <div class="sb-cats" role="radiogroup" aria-label="Category">
+   <label><input type="radio" name="category" value="Competitive / tournament" checked><span>🏆 Tournament</span></label>
+   <label><input type="radio" name="category" value="Record / top play"><span>⭐ Record / top play</span></label>
+   <label><input type="radio" name="category" value="Game update"><span>🛠️ Game update</span></label>
+   <label><input type="radio" name="category" value="Mapping"><span>🗺️ Mapping</span></label>
+   <label><input type="radio" name="category" value="Community / art / events"><span>🎨 Community &amp; art</span></label>
+   <label><input type="radio" name="category" value="Other"><span>💬 Other</span></label>
+  </div>
+  <p class="sb-tip" id="sb-cat-tip"></p>
+ </fieldset>
+
+ <fieldset class="sb-block">
+  <legend><span>2</span>The news</legend>
+  <div class="sb-field"><label for="s_title">Title <em>required</em></label>
+   <input id="s_title" name="title" required minlength="8" maxlength="140" placeholder="e.g. New pp record by …" autocomplete="off">
+   <div class="sb-meta"><span class="sb-err" id="e_title"></span><span class="sb-count" data-for="s_title"></span></div></div>
+  <div class="sb-field"><label for="s_details">What happened? <em>required</em></label>
+   <textarea id="s_details" name="details" required minlength="30" maxlength="1500" rows="6" placeholder="A few sentences: who, what, when. Add numbers if you have them (pp, accuracy, placement…)."></textarea>
+   <div class="sb-meta"><span class="sb-err" id="e_details"></span><span class="sb-count" data-for="s_details"></span></div></div>
+  <div class="sb-row">
+   <div class="sb-field"><label for="s_when">When did it happen?</label><input id="s_when" name="when" type="date"></div>
+   <div class="sb-field"><label for="s_mode">Game mode</label><select id="s_mode" name="mode"><option value="">Not specific</option><option>osu!</option><option>osu!taiko</option><option>osu!catch</option><option>osu!mania</option></select></div>
+  </div>
+ </fieldset>
+
+ <fieldset class="sb-block">
+  <legend><span>3</span>Proof</legend>
+  <p class="sb-help">A source helps us check fast: an osu! profile or score, a video, a tweet, a forum post, a beatmap…</p>
+  <div id="sb-links">
+   <div class="sb-link"><input name="link" type="url" inputmode="url" placeholder="https://" aria-label="Source link 1"></div>
+  </div>
+  <button class="sb-add" type="button" id="sb-add-link">+ Add another link</button>
+  <span class="sb-err" id="e_link"></span>
+ </fieldset>
+
+ <fieldset class="sb-block">
+  <legend><span>4</span>About you <small>optional</small></legend>
+  <div class="sb-row">
+   <div class="sb-field"><label for="s_name">Your osu! / Discord name</label><input id="s_name" name="name" maxlength="60" autocomplete="nickname"></div>
+   <div class="sb-field"><label for="s_contact">How can we reach you?</label><input id="s_contact" name="contact" maxlength="100" placeholder="Discord, email…"></div>
+  </div>
+  <label class="sb-check"><input type="checkbox" name="credit" checked><span>Credit me in the episode if this news is used</span></label>
+  <label class="sb-check"><input type="checkbox" name="involved"><span>I am involved (my score, my map, my tournament, my art…)</span></label>
+ </fieldset>
+
+ <div class="sb-send">
+  <button class="btn" type="submit">Prepare the email</button>
+  <button class="sb-clear" type="button" id="sb-clear">Clear the form</button>
+  <p class="hint">This opens your email app with everything filled in: you just press send. It goes to <a data-submit-mail href="#"></a>. Your draft is kept in this browser until you send it.</p>
+ </div>
+
+ <div class="sb-done" id="submit-done" hidden tabindex="-1">
+  <h2>Almost done! 🎉</h2>
+  <p>Your email app should be open with your tip inside: <b>press send</b> and you are done. Thank you!</p>
+  <p>Nothing opened? Copy your tip and send it to <a data-submit-mail href="#"></a>, or post it on our Discord.</p>
+  <div class="cta"><button class="btn small" type="button" id="sb-copy">Copy my tip</button><a class="btn small ghost" data-link="discord">Open Discord</a><button class="btn small ghost" type="button" id="sb-new">Send another tip</button></div>
+ </div>
 </form>
-<p class="note" id="gform" hidden>Prefer a form without email? <a href="#" target="_blank" rel="noopener">Use our Google Form</a>.</p>
+
+<aside class="sb-side">
+ <div class="sb-card">
+  <h2>A great tip has</h2>
+  <ul class="sb-list">
+   <li><b>Who</b> the player, mapper, team or artist</li>
+   <li><b>What</b> happened, with the numbers</li>
+   <li><b>When</b> it happened</li>
+   <li><b>A link</b> so we can check it</li>
+  </ul>
+ </div>
+ <div class="sb-card">
+  <h2>What happens next</h2>
+  <ol class="sb-flow">
+   <li>The team reads every tip.</li>
+   <li>We check the source.</li>
+   <li>The best ones go into the Monday episode, a news or an article.</li>
+  </ol>
+  <p class="hint">We can't use every tip, but we read them all.</p>
+ </div>
+ <div class="sb-card">
+  <h2>Something else?</h2>
+  <a class="sb-other" data-link="mapsSubmit"><b>🗺️ A map for the map of the week</b><span>Add it to the community sheet</span></a>
+  <a class="sb-other" data-link="discord"><b>🎬 A replay or a clip</b><span>Share it on our Discord</span></a>
+  <a class="sb-other" href="about#join"><b>🙋 Join the team</b><span>We are looking for writers and researchers</span></a>
+ </div>
+ <p class="note" id="gform" hidden>Prefer a form without email? <a href="#" target="_blank" rel="noopener">Use our Google Form</a>.</p>
+</aside>
+</div>
 </main><footer></footer><script src="assets/js/site.js"></script></body></html>

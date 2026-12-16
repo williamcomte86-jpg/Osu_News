@@ -868,19 +868,75 @@ if (glEl) loadGlossary().then(list => {
   if (location.hash && !location.hash.startsWith("#gl-")) focusTerm(decodeURIComponent(location.hash.slice(1)));
 });
 
-/* ---------- "Send us a news" page: builds an email to the team (no account, no secret key) ---------- */
+/* ---------- "Send us a news" page: builds an email to the team (no account, no secret key) ----------
+   Link to a category from another page with submit?cat=mapping (tournament, record, update, mapping, community, other). */
 const subForm = document.getElementById("submit-form");
 if (subForm) {
   document.querySelectorAll("[data-submit-mail]").forEach(e => { e.textContent = CONFIG.emailSubmit; e.href = "mailto:" + CONFIG.emailSubmit; });
   const gf = document.getElementById("gform");
   if (gf && CONFIG.submitForm && okUrl(CONFIG.submitForm)) { gf.hidden = false; gf.querySelector("a").href = CONFIG.submitForm; }
+  const $ = s => subForm.querySelector(s), linksEl = $("#sb-links"), KEY = "submitDraft";
+  const TIPS = {
+    "Competitive / tournament": ["e.g. Team Japan wins the TWC 2026", "Name the tournament, the stage and the result. A link to the bracket or the VOD is perfect."],
+    "Record / top play": ["e.g. New pp record by …", "Give the pp, the accuracy, the mods and the map. Link the score or the replay."],
+    "Game update": ["e.g. New osu!(lazer) release brings …", "What changes for players? Link the changelog or the news post."],
+    "Mapping": ["e.g. Huge collab map gets ranked", "Name the map, the mappers and why it stands out. Link the beatmap page."],
+    "Community / art / events": ["e.g. A LAN event is coming to …", "Who is behind it, when and where (online or IRL)? Link the post or the website."],
+    "Other": ["e.g. Something cool happened…", "Tell us what happened and why the community would care."]
+  };
+  const CAT_KEYS = {tournament: "Competitive / tournament", record: "Record / top play", update: "Game update", mapping: "Mapping", community: "Community / art / events", other: "Other"};
+  const cat = () => (subForm.querySelector('[name="category"]:checked') || {}).value || "Other";
+  const showCat = () => { const t = TIPS[cat()]; $("#s_title").placeholder = t[0]; document.getElementById("sb-cat-tip").textContent = "💡 " + t[1]; };
+  const counts = () => subForm.querySelectorAll(".sb-count").forEach(c => { const f = document.getElementById(c.dataset.for); c.textContent = `${f.value.length} / ${f.maxLength}`; c.classList.toggle("warn", f.value.length > f.maxLength * .9); });
+  const addLink = (val = "") => { const n = linksEl.children.length; if (n >= 3) return; linksEl.insertAdjacentHTML("beforeend", `<div class="sb-link"><input name="link" type="url" inputmode="url" placeholder="https://" aria-label="Source link ${n + 1}"><button type="button" class="sb-del" aria-label="Remove this link">✕</button></div>`); linksEl.lastElementChild.querySelector("input").value = val; document.getElementById("sb-add-link").hidden = linksEl.children.length >= 3; };
+  linksEl.addEventListener("click", e => { const d = e.target.closest(".sb-del"); if (d) { d.parentElement.remove(); document.getElementById("sb-add-link").hidden = false; save(); } });
+  document.getElementById("sb-add-link").onclick = () => { addLink(); linksEl.lastElementChild.querySelector("input").focus(); };
+  /* draft kept in this browser only, until the tip is sent */
+  const data = () => ({category: cat(), title: $("#s_title").value, details: $("#s_details").value, when: $("#s_when").value, mode: $("#s_mode").value,
+    links: [...subForm.querySelectorAll('[name="link"]')].map(i => i.value.trim()).filter(Boolean), name: $("#s_name").value, contact: $("#s_contact").value,
+    credit: $('[name="credit"]').checked, involved: $('[name="involved"]').checked});
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data())); } catch (e) {} };
+  const fill = d => {
+    const r = subForm.querySelector(`[name="category"][value="${CSS.escape(d.category || "")}"]`); if (r) r.checked = true;
+    for (const k of ["title", "details", "when", "mode", "name", "contact"]) if (d[k] != null) $(`[name="${k}"]`).value = d[k];
+    if (d.credit != null) $('[name="credit"]').checked = d.credit; if (d.involved != null) $('[name="involved"]').checked = d.involved;
+    const ls = d.links || []; linksEl.querySelector("input").value = ls[0] || ""; ls.slice(1).forEach(l => addLink(l));
+  };
+  try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d) fill(d); } catch (e) {}
+  const qc = CAT_KEYS[new URLSearchParams(location.search).get("cat")]; if (qc) subForm.querySelector(`[name="category"][value="${qc}"]`).checked = true;
+  $("#s_when").max = new Date().toISOString().slice(0, 10);
+  subForm.addEventListener("input", () => { counts(); save(); });
+  subForm.addEventListener("change", () => { showCat(); save(); });
+  showCat(); counts();
+
+  const err = (id, msg) => { const el = document.getElementById("e_" + id); el.textContent = msg; const f = id === "link" ? null : document.getElementById("s_" + id); if (f) f.setAttribute("aria-invalid", msg ? "true" : "false"); return !msg; };
+  const check = () => {
+    const d = data(); let ok = true, first = null;
+    const t = d.title.trim(), x = d.details.trim();
+    if (!err("title", !t ? "Give your tip a title." : t.length < 8 ? "A bit longer, please (8 characters minimum)." : "")) { ok = false; first = first || "s_title"; }
+    if (!err("details", !x ? "Tell us what happened." : x.length < 30 ? `A few more words, please (${30 - x.length} more characters).` : "")) { ok = false; first = first || "s_details"; }
+    const bad = d.links.find(l => !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(l));
+    if (!err("link", bad ? "This link does not look right. It should start with https://" : "")) { ok = false; first = first || "sb-links"; }
+    if (first) { const f = document.getElementById(first); (f.querySelector ? f.querySelector("input") || f : f).focus(); }
+    return ok ? d : null;
+  };
+  const text = d => [`Category: ${d.category}${d.mode ? " · " + d.mode : ""}`, d.when ? `When: ${d.when}` : "", "", "What happened:", d.details.trim(), "",
+    `Sources:${d.links.length ? "\n" + d.links.map(l => "- " + l).join("\n") : " -"}`, "",
+    `From: ${d.name.trim() || "anonymous"}${d.contact.trim() ? " (" + d.contact.trim() + ")" : ""}`,
+    `Credit me if used: ${d.credit ? "yes" : "no"}${d.involved ? "\nI am involved in this news." : ""}`, "", "Sent from osu-news.com/submit"].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
+  let last = "";
   subForm.onsubmit = e => {
     e.preventDefault();
-    const v = k => subForm.querySelector(`[name="${k}"]`).value.trim();
-    const body = `What happened:\n${v("details")}\n\nSource / link: ${v("link") || "-"}\nCategory: ${v("category")}\nFrom: ${v("name") || "anonymous"}${v("contact") ? " (" + v("contact") + ")" : ""}\n\nSent from osu-news.com/submit`;
-    location.href = `mailto:${CONFIG.emailSubmit}?subject=${encodeURIComponent("[News tip] " + v("title"))}&body=${encodeURIComponent(body)}`;
-    document.getElementById("submit-done").hidden = false;
+    const d = check(); if (!d) return;
+    last = `${d.title.trim()}\n\n${text(d)}`;
+    location.href = `mailto:${CONFIG.emailSubmit}?subject=${encodeURIComponent("[News tip] " + d.title.trim())}&body=${encodeURIComponent(text(d))}`;
+    const done = document.getElementById("submit-done"); done.hidden = false; done.focus();
+    try { localStorage.removeItem(KEY); } catch (e) {}
   };
+  document.getElementById("sb-copy").onclick = e => { const b = e.currentTarget; (navigator.clipboard ? navigator.clipboard.writeText(last) : Promise.reject()).then(() => { b.textContent = "Copied!"; setTimeout(() => b.textContent = "Copy my tip", 1600); }).catch(() => { b.textContent = "Select and copy the text below"; b.insertAdjacentHTML("afterend", `<textarea class="sb-raw" rows="6" readonly>${esc(last)}</textarea>`); }); };
+  const reset = () => { subForm.reset(); [...linksEl.children].slice(1).forEach(x => x.remove()); document.getElementById("sb-add-link").hidden = false; ["title", "details", "link"].forEach(k => err(k, "")); try { localStorage.removeItem(KEY); } catch (e) {} showCat(); counts(); };
+  document.getElementById("sb-clear").onclick = () => { if (confirm("Clear the whole form?")) reset(); };
+  document.getElementById("sb-new").onclick = () => { reset(); document.getElementById("submit-done").hidden = true; $("#s_title").focus(); };
 }
 
 /* ---------- Weekly newsletter sign-up (Buttondown) ---------- */
