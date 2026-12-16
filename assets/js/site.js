@@ -487,14 +487,24 @@ if (mapsEl) jsonDir("maps").then(a => {
   const out = m => Date.now() >= Date.parse(`${m.date}T${String(CONFIG.releaseHourGMT ?? 16).padStart(2, "0")}:00:00Z`);
   const shown = a.filter(m => m.title && !m.pending && out(m));
   if (!shown.length) { mapsEl.innerHTML = empty("No map of the week yet. It is revealed with each Monday episode!"); return; }
-  const info = m => `<p>${esc(m.artist)} · mapped by <strong>${esc(m.mapper)}</strong></p>
-    <p class="mapmeta">${m.difficulty ? `<span>[${esc(m.difficulty)}]</span>` : ""}${m.stars ? `<span class="stars">★ ${Number(m.stars).toFixed(2)}</span>` : ""}${m.mode ? `<span>${esc(m.mode)}</span>` : ""}</p>
-    ${m.note ? `<p class="mapnote">${esc(m.note)}</p>` : ""}${okUrl(m.link) && m.link ? `<div class="actions"><a class="btn small" href="${esc(m.link)}" target="_blank" rel="noopener">View on osu!</a></div>` : ""}`;
-  // osu! banner of the map (or the custom image uploaded in the admin panel), shown whole
-  const cover = m => { const u = [m.custom, m.image].find(x => x && okUrl(x)); return u ? `<img class="cover" src="${esc(u)}" alt="" loading="lazy">` : ""; };
+  /* osu!-like colour for the star rating */
+  const srColor = s => s < 2 ? "#4fc0ff" : s < 2.7 ? "#4fffd5" : s < 4 ? "#7cff4f" : s < 5.3 ? "#f6f05c" : s < 6.5 ? "#ff8068" : s < 7.5 ? "#ff3c71" : s < 8.5 ? "#6563de" : "#18158e";
+  const stars = m => m.stars ? `<span class="mw-sr" style="--sr:${srColor(+m.stars)}">★ ${Number(m.stars).toFixed(2)}</span>` : "";
+  const imgOf = m => [m.custom, m.image].find(x => x && okUrl(x)) || "";
+  const bgOf = m => [m.custom, m.background, m.image].find(x => x && okUrl(x)) || "";
   const [top, ...rest] = shown;
-  mapsEl.innerHTML = `<article class="card mapday">${cover(top)}<div><time datetime="${esc(top.date)}">This week · episode of ${fmt(top.date)}</time><h2>${esc(top.title)}</h2>${info(top)}</div></article>
-    ${rest.length ? `<h2>Previous maps</h2><div class="grid maps-grid">${rest.map(m => `<article class="card">${cover(m)}<time datetime="${esc(m.date)}">Week of ${fmt(m.date)}</time><h3>${esc(m.title)}</h3>${info(m)}</article>`).join("")}</div>` : ""}`;
+  mapsEl.innerHTML = `<article class="mw-top">${bgOf(top) ? `<img class="mw-bg" src="${esc(bgOf(top))}" alt="" loading="lazy">` : ""}
+    <div class="mw-top-in">
+      ${imgOf(top) ? `<img class="mw-cover" src="${esc(imgOf(top))}" alt="" loading="lazy">` : ""}
+      <div class="mw-info"><p class="mw-k">🏆 This week · episode of ${fmt(top.date)}</p><h2>${esc(top.title)}</h2>
+        <p class="mw-by">${esc(top.artist || "")}${top.mapper ? ` · mapped by <b>${esc(top.mapper)}</b>` : ""}</p>
+        <p class="mw-meta">${top.difficulty ? `<span>[${esc(top.difficulty)}]</span>` : ""}${stars(top)}${top.mode ? `<span>${esc(top.mode)}</span>` : ""}</p>
+        ${top.note ? `<p class="mw-note">“${esc(top.note)}”</p>` : ""}
+        ${okUrl(top.link) && top.link ? `<div class="cta"><a class="btn" href="${esc(top.link)}" target="_blank" rel="noopener">Play it on osu!</a></div>` : ""}</div>
+    </div></article>
+    ${rest.length ? `<div class="hm-head mw-prev-h"><h2>Previous maps</h2><span class="ep-count">${rest.length} map${rest.length > 1 ? "s" : ""}</span></div>
+    <div class="mw-grid">${rest.map(m => `<a class="mw-card" href="${okUrl(m.link) && m.link ? esc(m.link) : "#"}" target="_blank" rel="noopener"><span class="mw-card-img">${imgOf(m) ? `<img src="${esc(imgOf(m))}" alt="" loading="lazy">` : ""}${stars(m)}</span>
+      <span class="mw-card-b"><small>Week of ${fmt(m.date)}</small><b>${esc(m.title)}</b><span>${esc(m.artist || "")}${m.mapper ? ` · ${esc(m.mapper)}` : ""}</span>${m.difficulty ? `<em>[${esc(m.difficulty)}]</em>` : ""}</span></a>`).join("")}</div>` : ""}`;
 }).catch(() => fail(mapsEl));
 
 
@@ -810,12 +820,16 @@ refreshInstall();
 /* ---------- Saved page ---------- */
 const savedEl = document.getElementById("saved-list");
 if (savedEl) {
+  const bar = document.getElementById("sv-bar"), cnt = document.getElementById("sv-count");
   const draw = () => {
     const l = getSaved();
-    savedEl.innerHTML = l.length ? l.map(x => `<div class="card saved-item"><a href="article?id=${encodeURIComponent(x.id)}"><time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p></a><button type="button" class="chip" data-unsave="${esc(x.id)}">Remove</button></div>`).join("")
-      : empty("Nothing saved yet. Open an article and tap <strong>♡ Save for later</strong>: it will be listed here, and readable without connection in the app.");
+    if (bar) { bar.hidden = !l.length; cnt.textContent = `${l.length} saved article${l.length > 1 ? "s" : ""}`; }
+    savedEl.innerHTML = l.length ? l.map(x => `<article class="sv-card"><a href="article?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img src="${esc(x.cover)}" alt="" loading="lazy">` : `<span class="sv-ph"></span>`}<span class="sv-b"><time datetime="${esc(x.date)}">${fmt(x.date)}</time><b>${esc(x.title)}</b><span>${esc(x.summary)}</span></span></a><button type="button" class="sv-del" data-unsave="${esc(x.id)}" aria-label="Remove ${esc(x.title)} from saved">♥ Remove</button></article>`).join("")
+      : `<div class="sv-empty"><div class="er-circle sv-heart" aria-hidden="true"><span class="er-x">♡</span></div><h2>Nothing saved yet</h2><p>Open an article and tap <strong>♡ Save for later</strong>: it will be listed here, and readable without connection in the app.</p><a class="btn" href="articles">Browse the articles</a></div>`;
   };
   savedEl.onclick = e => { const id = e.target.dataset.unsave; if (!id) return; const x = getSaved().find(y => y.id === id); setSaved(getSaved().filter(y => y.id !== id)); if (x) keepOffline(x, false); draw(); };
+  const clr = document.getElementById("sv-clear");
+  if (clr) clr.onclick = () => { if (!confirm("Remove all your saved articles?")) return; getSaved().forEach(x => keepOffline(x, false)); setSaved([]); draw(); };
   draw();
 }
 
@@ -1247,3 +1261,130 @@ if (lgToc && "IntersectionObserver" in window) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), {rootMargin: "-20% 0px -70% 0px"});
   document.querySelectorAll(".lg-sec").forEach(s => io.observe(s));
 }
+
+/* ---------- YouTube videos (data/videos/videos.json, from .github/scripts/videos_list.py) ----------
+   Light player: only the thumbnail loads; the real YouTube player loads when you press play. */
+const loadVideos = () => fetch("data/videos/videos.json?v=" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []);
+const ytThumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
+const epNum = t => { const m = /#\s?(\d+)/.exec(t || ""); return m ? +m[1] : null; };
+const cleanTitle = t => String(t || "").replace(/\s*#(osu|shorts)\b/gi, "").replace(/\s*\|\s*Osu[ _]News\s*#\d+\s*$/i, "").trim();
+const ytLite = (v, cls = "") => `<div class="yt-lite ${cls}" data-yt="${esc(v.id)}" data-title="${esc(v.title)}"><img src="${ytThumb(v.id)}" alt="" loading="lazy"><button type="button" class="yt-play" aria-label="Play: ${esc(v.title)}"><svg viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#ff0033"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></button></div>`;
+document.addEventListener("click", e => {
+  const b = e.target.closest(".yt-lite"); if (!b || b.querySelector("iframe")) return;
+  b.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.yt)}?autoplay=1&rel=0&hl=en" title="${esc(b.dataset.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+});
+const views = n => `${num(n || 0)} view${n === 1 ? "" : "s"}`;
+
+/* ---------- Home page (magazine layout) ---------- */
+if (document.querySelector(".hm")) {
+  /* the osu! circle counts down to the episode: the blue approach ring closes in on the circle as Monday gets closer */
+  const ring = document.getElementById("hm-ring"), dEl = document.getElementById("hm-days"), uEl = document.getElementById("hm-unit");
+  const paint = () => {
+    const now = new Date(), next = nextRelease(now), ms = next - now, f = Math.max(0, Math.min(1, ms / 6048e5));
+    const out = 6048e5 - ms < 3 * 36e5;
+    ring.style.transform = `scale(${out ? 1 : 1 + f * .85})`;
+    ring.style.opacity = out ? 0 : .35 + (1 - f) * .65;
+    if (out) { dEl.textContent = "LIVE"; uEl.textContent = "new episode"; }
+    else if (ms >= 864e5) { const d = Math.floor(ms / 864e5); dEl.textContent = d; uEl.textContent = d > 1 ? "days" : "day"; }
+    else if (ms >= 36e5) { const h = Math.floor(ms / 36e5); dEl.textContent = h; uEl.textContent = h > 1 ? "hours" : "hour"; }
+    else { dEl.textContent = Math.max(1, Math.ceil(ms / 6e4)); uEl.textContent = "min"; }
+  };
+  paint(); setInterval(paint, 30000);
+
+  /* latest episode + shorts */
+  const epEl = document.getElementById("hm-episode"), shEl = document.getElementById("hm-shorts");
+  loadVideos().then(vs => {
+    const eps = vs.filter(v => !v.short), shorts = vs.filter(v => v.short).slice(0, 2), v = eps[0];
+    if (!v) {
+      epEl.innerHTML = CONFIG.youtubeChannelId.startsWith("UC") ? `<div class="hm-head"><h2>Latest episode</h2><a href="episodes">All episodes →</a></div><div class="yt-lite"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UULF${CONFIG.youtubeChannelId.slice(2)}&hl=en" title="Latest Osu_News videos" loading="lazy" allowfullscreen></iframe></div>` : empty("The first episode is coming soon!");
+      return;
+    }
+    const n = epNum(v.title);
+    epEl.innerHTML = `<div class="hm-head"><h2>Latest episode</h2><a href="episodes">All episodes →</a></div>${ytLite(v, "big")}
+      <div class="hm-ep-meta">${n ? `<span class="hm-epn">EP ${String(n).padStart(3, "0")}</span>` : ""}<h3>${esc(cleanTitle(v.title))}</h3><p>${fmt(v.published)} · ${views(v.views)}</p></div>`;
+    if (shorts.length) {
+      shEl.hidden = false;
+      shEl.innerHTML = `<div class="hm-head"><h2>Shorts</h2><a href="${esc(CONFIG.youtube)}/shorts" target="_blank" rel="noopener">More →</a></div><div class="hm-shorts-row">${shorts.map(s => `<a class="hm-short" href="https://www.youtube.com/shorts/${encodeURIComponent(s.id)}" target="_blank" rel="noopener"><img src="${ytThumb(s.id)}" alt="" loading="lazy"><span>${esc(cleanTitle(s.title))}</span><small>${views(s.views)}</small></a>`).join("")}</div>`;
+    }
+  });
+
+  /* top story, latest news, articles */
+  const topEl = document.getElementById("hm-top"), listEl = document.getElementById("hm-news"), artsEl = document.getElementById("hm-arts");
+  const nLink = n => `news?id=${encodeURIComponent(n._id)}`;
+  loadNews().then(a => {
+    if (!a.length) { topEl.innerHTML = empty("No news yet."); return; }
+    const top = a.find(n => n.image && okUrl(n.image)) || a[0], rest = a.filter(n => n !== top).slice(0, 7);
+    topEl.innerHTML = `<a class="hm-top-link" href="${nLink(top)}">${top.image && okUrl(top.image) ? `<img src="${esc(top.image)}" alt="" loading="lazy">` : ""}<div class="hm-top-txt"><span class="hm-tag">Top story · ${newsAgo(top.date)}</span>${top._new ? NEW_BADGE : ""}<h2>${esc(top.title)}</h2><p>${esc(top.text)}</p></div></a>`;
+    listEl.innerHTML = rest.map(n => `<li><a href="${nLink(n)}"><span class="hm-ago">${newsAgo(n.date)}</span><span class="hm-t">${esc(n.title)}</span>${n._new ? NEW_BADGE : ""}</a></li>`).join("") || `<li class="note">More news soon.</li>`;
+  }).catch(() => fail(topEl));
+  loadArticles().then(a => {
+    artsEl.innerHTML = a.slice(0, 3).map(x => `<a class="hm-art" href="article?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img src="${esc(x.cover)}" alt="" loading="lazy">` : `<span class="hm-art-ph"></span>`}<span><b>${esc(x.title)}</b><small>${fmt(x.date)}</small></span></a>`).join("") || empty("No articles yet.");
+  }).catch(() => fail(artsEl));
+
+  /* map of the week (+ open community vote) */
+  const mapEl = document.getElementById("hm-map");
+  Promise.all([jsonDir("maps").catch(() => []), jsonDir("votes").catch(() => [])]).then(([maps, votes]) => {
+    const isOut = m => Date.now() >= Date.parse(`${m.date}T${p2(CONFIG.releaseHourGMT ?? 16)}:00:00Z`);
+    const m = maps.filter(x => x.title && !x.pending && isOut(x))[0];
+    const vote = votes.find(v => !v.pending && !v.closed && v.ends_at && +new Date(v.ends_at) > Date.now() && (v.candidates || []).length);
+    const img = m && [m.custom, m.image].find(x => x && okUrl(x));
+    mapEl.innerHTML = `<div class="hm-head"><h2>Map of the week</h2><a href="maps">All maps →</a></div>` + (m ? `<a class="hm-map-card" href="maps">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<span class="hm-map-txt"><b>${esc(m.title)}</b><small>${esc(m.artist || "")}${m.mapper ? ` · mapped by ${esc(m.mapper)}` : ""}</small><span class="hm-map-meta">${m.difficulty ? `<i>[${esc(m.difficulty)}]</i>` : ""}${m.stars ? `<i class="stars">★ ${Number(m.stars).toFixed(2)}</i>` : ""}</span></span></a>` : empty("Revealed with Monday's episode!"))
+      + (vote ? `<a class="hm-vote" href="maps">🗳️ Community vote open: pick the next map!</a>` : `<p class="hm-small"><a data-link="mapsSubmit" href="${esc(CONFIG.mapsSubmit)}" target="_blank" rel="noopener">Submit your map →</a></p>`);
+  });
+
+  /* newest Featured Artists */
+  const faBox = document.getElementById("hm-fa");
+  fetch("data/artists/artists.json?v=" + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !(d.artists || []).length) { faBox.hidden = true; return; }
+    const fresh = d.artists.filter(x => x.added || x.osu_new).sort((x, y) => (y.added || "").localeCompare(x.added || "") || y.id - x.id).slice(0, 3);
+    faBox.innerHTML = `<div class="hm-head"><h2>New Featured Artists</h2><a href="artists">All ${num(d.count)} →</a></div><div class="hm-fa-list">${fresh.map(x => `<a class="hm-fa-row" href="artists#a${x.id}"><img src="${esc(x.cover)}" alt="" loading="lazy"><span><b>${esc(x.name)}</b><small>${num(x.tracks || 0)} track${x.tracks === 1 ? "" : "s"}${(x.genres || []).length ? " · " + esc(x.genres.slice(0, 2).join(", ")) : ""}</small></span></a>`).join("")}</div>`;
+  }).catch(() => { faBox.hidden = true; });
+
+  /* scouts wall (top 3) */
+  const scEl = document.getElementById("hm-scouts-list"), API = CONFIG.tipsApi && /^https:\/\//.test(CONFIG.tipsApi) ? CONFIG.tipsApi.replace(/\/$/, "") : "";
+  if (API) fetch(API + "/wall").then(r => r.json()).then(j => {
+    const s = (j.scouts || []).slice(0, 3); if (!s.length) return;
+    scEl.innerHTML = `<p class="hm-small">Top scouts</p><ol class="hm-sc">${s.map(x => `<li><b>${esc(x.name)}</b><small>${esc(x.tier)} · ${x.count}</small></li>`).join("")}</ol>`;
+  }).catch(() => {});
+}
+
+/* ---------- Episodes page ---------- */
+const epFeat = document.getElementById("ep-feature");
+if (epFeat) {
+  const sub = document.getElementById("ep-sub"); if (sub && /youtube\.com\/@/.test(CONFIG.youtube)) sub.href = CONFIG.youtube + "?sub_confirmation=1";
+  const nx = nextRelease(), dd = Math.ceil((nx - Date.now()) / 864e5);
+  document.getElementById("ep-next").textContent = `Next episode: ${nx.toLocaleString("en-GB", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"})} (your time)${dd > 0 ? ` · in ${dd} day${dd > 1 ? "s" : ""}` : ""}`;
+  loadVideos().then(vs => {
+    const eps = vs.filter(v => !v.short), shorts = vs.filter(v => v.short);
+    if (!eps.length && !shorts.length) {
+      epFeat.innerHTML = CONFIG.youtubeChannelId.startsWith("UC") ? `<div class="yt-lite big"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UULF${CONFIG.youtubeChannelId.slice(2)}&hl=en" title="Latest Osu_News videos" loading="lazy" allowfullscreen></iframe></div>` : empty("The first episode is coming soon!");
+      return;
+    }
+    const feature = v => {
+      const n = epNum(v.title), url = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
+      epFeat.innerHTML = `${ytLite(v, "big")}<div class="ep-feat-info">${n ? `<span class="hm-epn">EP ${String(n).padStart(3, "0")}</span>` : `<span class="hm-epn">Latest</span>`}
+        <h2>${esc(cleanTitle(v.title))}</h2><p class="ep-meta">${fmt(v.published)} · ${views(v.views)}</p>
+        <div class="cta"><a class="btn small" href="${url}" target="_blank" rel="noopener">Watch on YouTube</a></div>
+        ${shareBar(url, cleanTitle(v.title))}</div>`;
+    };
+    feature(eps[0] || shorts[0]);
+    if (eps.length) {
+      document.getElementById("ep-all-wrap").hidden = false;
+      document.getElementById("ep-count").textContent = `${eps.length} episode${eps.length > 1 ? "s" : ""}`;
+      const grid = document.getElementById("ep-grid");
+      grid.innerHTML = eps.map((v, i) => { const n = epNum(v.title); return `<button type="button" class="ep-card${i === 0 ? " on" : ""}" data-i="${i}"><span class="ep-thumb"><img src="${ytThumb(v.id)}" alt="" loading="lazy">${n ? `<span class="ep-n">#${n}</span>` : ""}<span class="ep-playmini" aria-hidden="true">▶</span></span><span class="ep-card-t">${esc(cleanTitle(v.title))}</span><span class="ep-card-m">${fmt(v.published)} · ${views(v.views)}</span></button>`; }).join("");
+      grid.onclick = e => { const c = e.target.closest(".ep-card"); if (!c) return; grid.querySelectorAll(".ep-card").forEach(x => x.classList.toggle("on", x === c)); feature(eps[+c.dataset.i]); epFeat.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"}); };
+    }
+    if (shorts.length) {
+      document.getElementById("ep-shorts-wrap").hidden = false;
+      document.getElementById("ep-shorts").innerHTML = shorts.slice(0, 12).map(s => `<a class="hm-short" href="https://www.youtube.com/shorts/${encodeURIComponent(s.id)}" target="_blank" rel="noopener"><img src="${ytThumb(s.id)}" alt="" loading="lazy"><span>${esc(cleanTitle(s.title))}</span><small>${fmt(s.published)} · ${views(s.views)}</small></a>`).join("");
+    }
+  });
+}
+
+/* ---------- Socials page: brand icons and the notifications tile ---------- */
+document.querySelectorAll(".so-ic[data-ic]").forEach(s => s.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONS[s.dataset.ic] || ""}</svg>`);
+document.querySelectorAll("[data-notify-btn]").forEach(b => b.onclick = () => {
+  const p = [...document.querySelectorAll("[data-push]")].find(x => !x.hidden);
+  if (p) p.click(); else b.querySelector("span").textContent = "Notifications are not available in this browser. Try the installed app or another browser.";
+});

@@ -1,42 +1,66 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/images/logo.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><title>Osu_News | Weekly osu! news</title><meta name="description" content="Osu_News: everything happening in osu!, every week, on YouTube, TikTok and Instagram."><meta property="og:title" content="Osu_News | Weekly osu! news"><meta property="og:description" content="Osu_News: everything happening in osu!, every week, on YouTube, TikTok and Instagram."><meta property="og:type" content="website"><meta property="og:image" content="https://osu-news.com/assets/images/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#faf6f9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1a0d20" media="(prefers-color-scheme: dark)"><script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script><link rel="canonical" href="https://osu-news.com/"><meta property="og:url" content="https://osu-news.com/"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Osu_News", "url": "https://osu-news.com/", "inLanguage": "en"}, {"@type": "Organization", "name": "Osu_News", "url": "https://osu-news.com/", "logo": "https://osu-news.com/assets/images/og-image.png", "sameAs": ["https://www.youtube.com/@Osu_News", "https://www.tiktok.com/@osu_news", "https://www.instagram.com/osu__news/"]}]}</script><link rel="alternate" type="application/rss+xml" title="Osu_News" href="https://osu-news.com/feed.xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/images/app/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Osu_News"></head>
 <body data-page="index.html"><header></header>
-<main>
-<section class="hero">
- <div>
-  <h1>osu! news, every week.</h1>
-  <p>Game updates, tournaments, new records and the community: we sum up the osu! news in a few minutes, so you don't have to follow everything.</p>
-  <div class="cta"><a class="btn" href="videos">Watch the videos</a><a class="btn ghost" data-link="discord">Join the Discord</a></div>
+<main class="hm">
+<section class="hm-top">
+ <div class="hm-intro">
+  <p class="hm-kicker"><span class="hm-dot" aria-hidden="true"></span>Weekly osu! news · every Monday 16:00 GMT</p>
+  <h1>osu! news, <span>every week.</span></h1>
+  <p class="hm-lead">Game updates, tournaments, new records and the community: we sum up the osu! news in a few minutes, so you don't have to follow everything.</p>
+  <div class="cta"><a class="btn" href="episodes">Watch the latest episode</a><a class="btn ghost" data-link="discord">Join the Discord</a><a class="btn ghost" href="submit">Send us a news</a></div>
  </div>
- <div class="circle" aria-hidden="true"><div class="approach"></div><div class="hit">1</div></div>
+ <aside class="hm-clock" aria-label="Next episode">
+  <div class="hm-circle" id="hm-circle" aria-hidden="true">
+   <span class="hm-loop"></span><span class="hm-ring" id="hm-ring"></span>
+   <div class="hm-hit"><b id="hm-days">–</b><small id="hm-unit">days</small></div>
+  </div>
+  <div class="hm-clock-info">
+   <p class="hm-clock-k">Next episode in</p>
+   <div id="countdown" role="timer" aria-live="off"></div>
+   <p id="release-note" class="hm-note"></p>
+   <div class="cta" id="cal"></div>
+   <details class="hm-tz"><summary>Release time around the world</summary><div class="tz" id="tz"></div></details>
+  </div>
+ </aside>
 </section>
-<section class="release">
- <div class="count-card">
-  <p class="kicker">A new episode every week</p>
-  <div id="countdown" role="timer" aria-live="off"></div>
-  <p id="release-note"></p>
-  <div class="cta" id="cal"></div>
-  <p class="follow">Follow us on your favorite platform so you never miss one.</p>
+
+<section class="hm-row hm-row-ep">
+ <article class="hm-box hm-episode" id="hm-episode"><div class="hm-skel"></div></article>
+ <article class="hm-box hm-shorts" id="hm-shorts" hidden></article>
+</section>
+
+<section class="hm-row hm-row-news">
+ <article class="hm-box hm-topstory" id="hm-top"><div class="hm-skel"></div></article>
+ <article class="hm-box hm-list">
+  <div class="hm-head"><h2>Latest news</h2><a href="news">All news →</a></div>
+  <ol class="hm-news" id="hm-news"></ol>
+ </article>
+ <article class="hm-box hm-arts">
+  <div class="hm-head"><h2>Articles</h2><a href="articles">All articles →</a></div>
+  <div id="hm-arts"></div>
+ </article>
+</section>
+
+<section class="hm-row hm-row-3">
+ <article class="hm-box hm-map" id="hm-map"><div class="hm-skel"></div></article>
+ <article class="hm-box hm-fa" id="hm-fa"><div class="hm-skel"></div></article>
+ <article class="hm-box hm-scouts" id="hm-scouts">
+  <div class="hm-head"><h2>Send us a news</h2></div>
+  <p>Saw something big first? Tell us: if we use it, it can end up in Monday's episode, with your name in the credits.</p>
+  <div id="hm-scouts-list"></div>
+  <div class="cta"><a class="btn small" href="submit">Send a tip</a><a class="btn small ghost" href="submit#scouts">Scouts wall</a></div>
+ </article>
+</section>
+
+<section class="hm-follow">
+ <h2>Follow Osu_News</h2>
+ <div class="hm-follow-row">
+  <a class="hm-sn yt" data-link="youtube"><b>YouTube</b><span>Full episodes</span></a>
+  <a class="hm-sn tt" data-link="tiktok"><b>TikTok</b><span>News in short</span></a>
+  <a class="hm-sn ig" data-link="instagram"><b>Instagram</b><span>Reels &amp; stories</span></a>
+  <a class="hm-sn dc" data-link="discord"><b>Discord</b><span>Chat with us</span></a>
  </div>
- <div class="tz" id="tz"></div>
 </section>
-<h2>Find us everywhere</h2>
-<div class="grid">
- <a class="card yt" data-link="youtube"><h3>YouTube</h3><p>The full episode of the week.</p></a>
- <a class="card tt" data-link="tiktok"><h3>TikTok</h3><p>The news in short format.</p></a>
- <a class="card ig" data-link="instagram"><h3>Instagram</h3><p>Reels, stories and behind the scenes.</p></a>
- <a class="card dc" data-link="discord"><h3>Discord</h3><p>Chat with the community.</p></a>
-</div>
-<section id="next-events-wrap" hidden><h2>Next events</h2><div class="stack" id="next-events"></div><p><a class="btn ghost" href="events">Full calendar</a></p></section>
-<h2>Latest news</h2>
-<div class="stack" id="latest-news"></div>
-<p><a class="btn ghost" href="news">All news</a></p>
-<h2>What we cover</h2>
-<div class="grid">
- <div class="card"><h3>Updates</h3><p>New features in the game, lazer and the website.</p></div>
- <div class="card"><h3>Competitive</h3><p>Tournaments, results and players to watch.</p></div>
- <div class="card"><h3>Community</h3><p>Maps, skins, events and standout moments.</p></div>
-</div>
 
 <section class="newsletter" data-newsletter hidden></section>
 </main><footer></footer><script src="assets/js/site.js"></script></body></html>

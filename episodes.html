@@ -1,15 +1,22 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/images/logo.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/style.css"><title>Episodes | Osu_News</title><meta name="description" content="All Osu_News episodes, every Monday on YouTube."><meta property="og:title" content="Episodes | Osu_News"><meta property="og:description" content="All Osu_News episodes, every Monday on YouTube."><meta property="og:type" content="website"><meta property="og:image" content="https://osu-news.com/assets/images/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#faf6f9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1a0d20" media="(prefers-color-scheme: dark)"><script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script><link rel="canonical" href="https://osu-news.com/episodes"><meta property="og:url" content="https://osu-news.com/episodes"><link rel="alternate" type="application/rss+xml" title="Osu_News" href="https://osu-news.com/feed.xml"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/images/app/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Osu_News"></head>
 <body data-page="episodes.html"><header></header>
-<main>
-<h1 style="font-size:clamp(2.4rem,6vw,4rem);margin:0">Episodes</h1>
-<p class="prose" style="color:var(--soft)">One episode every Monday at 16:00 GMT. Newest first.</p>
-<h2>YouTube</h2>
-<div id="yt"></div>
-<p><a class="btn" data-link="youtube">Open the YouTube channel</a></p>
-<h2>TikTok and Instagram</h2>
-<div class="grid">
- <a class="card tt" data-link="tiktok"><h3>Watch on TikTok</h3><p>All the short videos.</p></a>
- <a class="card ig" data-link="instagram"><h3>Watch on Instagram</h3><p>Reels and stories.</p></a>
-</div>
+<main class="ep">
+<section class="lg-hero ep-hero">
+ <p class="ab-kicker">Episodes</p>
+ <h1>Every Osu_News episode</h1>
+ <p class="lg-lead">A new episode every Monday at 16:00 GMT, plus Shorts during the week. Press play to watch here, or open YouTube.</p>
+ <div class="cta"><a class="btn" id="ep-sub" data-link="youtube">Subscribe on YouTube</a><span class="ep-next" id="ep-next"></span></div>
+</section>
+<section class="ep-feature" id="ep-feature"><div class="hm-skel"></div></section>
+<section id="ep-all-wrap" hidden><div class="hm-head"><h2>All episodes</h2><span class="ep-count" id="ep-count"></span></div><div class="ep-grid" id="ep-grid"></div></section>
+<section id="ep-shorts-wrap" hidden><div class="hm-head"><h2>Shorts</h2><a data-link="youtube">More on YouTube →</a></div><div class="ep-shorts" id="ep-shorts"></div></section>
+<section class="ep-more">
+ <h2>Also on</h2>
+ <div class="hm-follow-row ep-also">
+  <a class="hm-sn tt" data-link="tiktok"><b>TikTok</b><span>@osu_news · the news in short format</span></a>
+  <a class="hm-sn ig" data-link="instagram"><b>Instagram</b><span>@osu__news · reels and stories</span></a>
+  <a class="hm-sn dc" data-link="discord"><b>Discord</b><span>Talk about the episode with us</span></a>
+ </div>
+</section>
 </main><footer></footer><script src="assets/js/site.js"></script></body></html>

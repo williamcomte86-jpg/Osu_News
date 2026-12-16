@@ -1,0 +1,37 @@
+name: YouTube videos list (episodes page)
+on:
+  schedule:
+    - cron: '13 6 * * *'              # every morning: new view counts
+    - cron: '12,42 16,17 * * 1'       # Mondays, right after the 16:00 GMT episode
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: videos-list
+  cancel-in-progress: false
+jobs:
+  videos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Read the YouTube feed
+        run: python3 .github/scripts/videos_list.py
+      - name: Save
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/videos
+          git diff --cached --quiet && exit 0
+          git commit -m "YouTube videos list update"
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then ok=1; break; fi
+            echo "push failed, retrying in 5 s"; sleep 5
+          done
+          if [ $ok = 0 ]; then echo "::error::Could not save to the repository."; exit 1; fi
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages rebuild request failed (the site will update on the next push)"
