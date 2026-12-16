@@ -1228,3 +1228,6 @@ body{background:radial-gradient(1100px 620px at 100% -8%,var(--glow),transparent
 .hm-tzbox .tz .flag{width:28px;height:auto;border-radius:3px;flex:none}
 .hm-tzbox .tz p{padding:.8rem 1.3rem}
 @media (max-width:560px){.hm-tzbox .tz tbody{grid-template-columns:1fr}}
+
+/* header: menu stays on one line on small laptops (1000-1300 px) */
+@media (min-width:1001px) and (max-width:1300px){header{gap:.6rem}nav{gap:.7rem}nav a{font-size:.86rem;white-space:nowrap}nav .btn.small{padding:.35rem .8rem}}
