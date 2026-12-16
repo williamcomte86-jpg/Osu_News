@@ -294,11 +294,53 @@ const tagSpan = t => { const r = rub(t); return `<span${r ? ` data-rub="${r}"` :
 const tags = a => a.length ? `<p class="tags">${a.map(tagSpan).join("")}</p>` : "";
 const artCard = x => `<a class="card" href="article?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img class="cover" src="${esc(x.cover)}" alt="" loading="lazy">` : ""}${x._new ? NEW_BADGE : ""}<time datetime="${esc(x.date)}">${fmt(x.date)}</time><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p>${tags(x.tags)}</a>`;
 
+/* ---------- News page: compact list grouped by day (like an esports news feed) and one page per news: news?id=<file name> ---------- */
+const newsDay = d => { const t = new Date(); t.setHours(12, 0, 0, 0); return Math.round((t - new Date(d + "T12:00:00")) / 864e5); };
+const newsAgo = d => { const n = newsDay(d); return n <= 0 ? "today" : n === 1 ? "yesterday" : n < 7 ? `${n} days ago` : n < 14 ? "a week ago" : n < 31 ? `${Math.floor(n / 7)} weeks ago` : fmt(d); };
+const newsGroup = d => { const n = newsDay(d); return n <= 0 ? "Today's news" : n === 1 ? "Yesterday's news" : new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC"}); };
+const newsThumb = (n, cls = "nw-thumb") => n.image && okUrl(n.image) ? `<span class="${cls}"><img src="${esc(n.image)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="${cls} nw-thumb-logo" aria-hidden="true"><span class="dot"></span></span>`;
+const newsKind = n => okUrl(n.link) && n.link ? (/^https?:\/\/(www\.)?osu-news\.com\/article/.test(n.link) ? "Article" : "Source") : n.event ? "Event" : "";
+const newsRow = (n, big) => `<a class="nw-row${big ? " nw-big" : ""}" href="news?id=${encodeURIComponent(n._id)}">${newsThumb(n, big ? "nw-thumb nw-thumb-big" : "nw-thumb")}
+  <span class="nw-main"><strong>${esc(n.title)}</strong>${big ? `<small class="nw-sum">${esc(n.text)}</small>` : ""}</span>
+  <span class="nw-meta">${n._new ? NEW_BADGE : ""}<time datetime="${esc(n.date)}">${newsAgo(n.date)}</time>${newsKind(n) ? `<small>${newsKind(n)}</small>` : ""}</span></a>`;
 const newsEl = document.getElementById("news-list");
 if (newsEl) loadNews().then(a => {
+  const id = new URLSearchParams(location.search).get("id") || decodeURIComponent(location.hash.slice(1));
+  const one = id && a.find(n => n._id === id);
+  const h1 = document.querySelector("main h1");
+  if (one) {
+    /* one news */
+    document.title = one.title + " | Osu_News";
+    if (h1) { h1.hidden = true; const sub = h1.nextElementSibling; if (sub && sub.querySelector('a[href="submit"]')) sub.hidden = true; }
+    const ext = !/^https?:\/\/(www\.)?osu-news\.com/.test(one.link || "");
+    const acts = (okUrl(one.link) && one.link ? `<a class="btn" href="${esc(one.link)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${newsKind(one) === "Article" ? "Read the article" : "Read the source"}</a>` : "") + (one.event ? `<a class="btn ghost" href="event?id=${encodeURIComponent(one.event)}">See the event page</a>` : "");
+    const others = a.filter(n => n !== one).slice(0, 6);
+    newsEl.innerHTML = `<p class="nw-back"><a href="news">← All news</a></p><article class="nw-one" id="${esc(one._id)}">
+      ${one.image && okUrl(one.image) ? `<img class="nw-cover" src="${esc(one.image)}" alt="" loading="lazy">` : ""}
+      <p class="nw-date"><time datetime="${esc(one.date)}">${fmt(one.date)}</time> · ${newsAgo(one.date)}</p><h1>${esc(one.title)}</h1><p class="nw-text">${esc(one.text)}</p>
+      ${acts ? `<div class="actions">${acts}</div>` : ""}${shareBar("https://osu-news.com/n/" + one._id, one.title)}</article>
+      ${others.length ? `<h2 class="nw-group">More news</h2><div class="nw-list">${others.map(n => newsRow(n)).join("")}</div>` : ""}`;
+    if (typeof gcView === "function") gcView("/news/" + one._id, one.title);
+    return;
+  }
   if (!a.length) { newsEl.innerHTML = empty("No news yet. Come back soon!"); return; }
-  let n = 6;
-  const draw = () => { newsEl.innerHTML = a.slice(0, n).map(newsCard).join("") + (a.length > n ? '<button class="btn ghost" id="more">Load more</button>' : ""); const b = document.getElementById("more"); if (b) b.onclick = () => { n += 6; draw(); }; };
+  /* list grouped by day; only the newest news with an image is shown bigger, like a headline */
+  let days = 30;
+  const draw = () => {
+    const shown = a.filter(n => newsDay(n.date) < days), rest = a.length - shown.length;
+    const list = shown.length ? shown : a.slice(0, 10);
+    let g = "", out = "", bigDone = false;
+    for (const n of list) {
+      const k = newsGroup(n.date);
+      if (k !== g) { if (g) out += "</div>"; g = k; out += `<h2 class="nw-group">${k}</h2><div class="nw-list">`; }
+      const big = !bigDone && n.image && okUrl(n.image); if (big) bigDone = true;
+      out += newsRow(n, big);
+    }
+    if (g) out += "</div>";
+    const left = a.length - list.length;
+    newsEl.innerHTML = out + (left > 0 ? `<button class="btn ghost nw-more" type="button">Older news (${left})</button>` : "");
+    const b = newsEl.querySelector(".nw-more"); if (b) b.onclick = () => { days += 30; draw(); };
+  };
   draw();
 }).catch(() => fail(newsEl));
 
@@ -715,7 +757,7 @@ if (CONFIG.goatcounter && document.body.dataset.page !== "admin.html") {
   const g = document.createElement("script");
   g.async = true; g.src = "https://gc.zgo.at/count.js"; g.dataset.goatcounter = `https://${CONFIG.goatcounter}.goatcounter.com/count`;
   // Article and event pages are counted once loaded, with their own path and title (see gcView)
-  if (document.getElementById("article") || document.getElementById("event")) g.dataset.goatcounterSettings = JSON.stringify({no_onload: true});
+  if (document.getElementById("article") || document.getElementById("event") || (document.getElementById("news-list") && new URLSearchParams(location.search).get("id"))) g.dataset.goatcounterSettings = JSON.stringify({no_onload: true});
   document.head.append(g);
 }
 /* Counts a detail page as "/article/<id>" or "/event/<id>" with its real title, so each one appears separately in the statistics */
