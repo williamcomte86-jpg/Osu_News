@@ -10,9 +10,21 @@
       "description": "Draw any of the osu! (or community) mascots in a winter theme or setting."
     }
   ],
-  "description": "The last official osu! fanart contest of the year: draw an osu! (or community) mascot in a winter theme. Open from 20 November to 11 December 2026.",
-  "details": "## The theme\n\n**Draw any of the osu! (or community) mascots in a winter theme or setting!** All you need is a pen of any kind.\n\nThe full theme and rules are in the official osu! news post.\n\n## How to take part\n\n1. Read the theme and rules in the official news post.\n2. Submit your drawing on the official contest page.\n3. You can resubmit your entry as many times as you want until the timer runs out.\n4. Share your art on social media with the tag `#osufanart`.\n\n## Rewards\n\n- A selection of the top-voted finalists will be featured on the **main menu** and receive **3 months of osu!supporter**.\n- The **top 3** will receive bespoke **profile badges** made from their own creations.\n- The **top 4** will be featured as a limited-time selection of **default profile banners**.\n\n## Winners\n\nThe four winners will be announced here after the contest.\n\n## Previous edition\n\nSee the entries of the [Winter 2025 contest](https://osu.ppy.sh/community/contests/269).",
+  "description": "The last official osu! fanart contest of 2026: 161 winter entries and 70,731 votes. LeeNarie wins with pippi and Mocha in the snow, ahead of XETTE and Dreamxiety.",
+  "details": "## The theme\n\n**Draw any of the osu! (or community) mascots in a winter theme or setting!** All you need is a pen of any kind.\n\nThe full theme and rules are in the official osu! news post.\n\n## How to take part\n\n1. Read the theme and rules in the official news post.\n2. Submit your drawing on the official contest page.\n3. You can resubmit your entry as many times as you want until the timer runs out.\n4. Share your art on social media with the tag `#osufanart`.\n\n## Rewards\n\n- A selection of the top-voted finalists will be featured on the **main menu** and receive **3 months of osu!supporter**.\n- The **top 3** will receive bespoke **profile badges** made from their own creations.\n- The **top 4** will be featured as a limited-time selection of **default profile banners**.\n\n## Winners\n\n**161 entries**, **5,809 voters** and **70,731 votes** in three days.\n\n1. **LeeNarie** (2,366 votes): pippi and Mocha enjoying the first snow.\n2. **XETTE** (2,198 votes): pippi and her friends at a nostalgic winter festival.\n3. **Dreamxiety** (2,091 votes): a Christmas café date for pippi and Mocha.\n4. **misojuns** (1,919 votes): pippi with a reindeer Don plush, their first entry ever.\n\nThe 15 finalists and peppy's 7 picks are on the osu! main menu (turn on seasonal backgrounds). The top 4 are limited-time default profile banners until the next art contest.\n\nRead our [full results article](article?id=winter-2026-fanart-results).\n\n## Previous edition\n\nSee the entries of the [Winter 2025 contest](https://osu.ppy.sh/community/contests/269).",
   "links": [
+    {
+      "label": "Official results (osu! news)",
+      "url": "https://osu.ppy.sh/home/news/2026-12-15-winter-2026-fanart-results"
+    },
+    {
+      "label": "All entries, votes and placements (contest page)",
+      "url": "https://osu.ppy.sh/community/contests/297"
+    },
+    {
+      "label": "Download all 161 entries (zip)",
+      "url": "https://assets.ppy.sh/contests/297/Winter2026FanartSubmissions.zip"
+    },
     {
       "label": "Official news post (theme and rules)",
       "url": "https://osu.ppy.sh/home/news/2026-11-20-winter-2026-fanart-contest"
@@ -30,5 +42,171 @@
       "url": "https://osu.ppy.sh/home/news/2026-10-20-halloween-2026-fanart-contest-results"
     }
   ],
-  "image": "assets/images/events/winter_2026_fanart/winter_2026_banner.jpg"
+  "image": "assets/images/events/winter_2026_fanart/winter_2026_banner.jpg",
+  "prize": "Profile badges + osu!supporter",
+  "teams": "161",
+  "results": [
+    {
+      "place": "1",
+      "name": "LeeNarie",
+      "link": "https://osu.ppy.sh/users/LeeNarie",
+      "image": "https://assets.ppy.sh/contests/297/winners/LeeNarie.jpg",
+      "note": "2,366 votes · pippi and Mocha enjoying the first snow, watched by curious birds"
+    },
+    {
+      "place": "2",
+      "name": "XETTE",
+      "link": "https://osu.ppy.sh/users/XETTE",
+      "image": "https://assets.ppy.sh/contests/297/winners/XETTE.png",
+      "note": "2,198 votes · pippi and her friends at a nostalgic winter festival"
+    },
+    {
+      "place": "3",
+      "name": "Dreamxiety",
+      "link": "https://osu.ppy.sh/users/Dreamxiety",
+      "image": "https://assets.ppy.sh/contests/297/winners/Dreamxiety.png",
+      "note": "2,091 votes · a Christmas café date for pippi and Mocha, full of cakes and cookies"
+    },
+    {
+      "place": "4",
+      "name": "misojuns",
+      "link": "https://osu.ppy.sh/users/misojuns",
+      "image": "https://assets.ppy.sh/contests/297/winners/misojuns.png",
+      "note": "1,919 votes · pippi holding a reindeer Don plush by the Christmas tree"
+    }
+  ],
+  "gallery": [
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/LeeNarie.jpg",
+      "title": "#1 · 2,366 votes",
+      "author": "LeeNarie",
+      "link": "https://osu.ppy.sh/users/LeeNarie"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/XETTE.png",
+      "title": "#2 · 2,198 votes",
+      "author": "XETTE",
+      "link": "https://osu.ppy.sh/users/XETTE"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/Dreamxiety.png",
+      "title": "#3 · 2,091 votes",
+      "author": "Dreamxiety",
+      "link": "https://osu.ppy.sh/users/Dreamxiety"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/misojuns.png",
+      "title": "#4 · 1,919 votes",
+      "author": "misojuns",
+      "link": "https://osu.ppy.sh/users/misojuns"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/Triantafyllia.jpg",
+      "title": "#5 · 1,888 votes",
+      "author": "Triantafyllia",
+      "link": "https://osu.ppy.sh/users/Triantafyllia"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/333gera.png",
+      "title": "#6 · 1,781 votes",
+      "author": "333gera",
+      "link": "https://osu.ppy.sh/users/333gera"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/Arehandotsu.png",
+      "title": "#7 · 1,697 votes",
+      "author": "Arehandotsu",
+      "link": "https://osu.ppy.sh/users/Arehandotsu"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/ZeroKungz.png",
+      "title": "#8 · 1,491 votes",
+      "author": "ZeroKungz",
+      "link": "https://osu.ppy.sh/users/ZeroKungz"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/Ka1mon_.JPG",
+      "title": "#9 · 1,439 votes",
+      "author": "Ka1mon_",
+      "link": "https://osu.ppy.sh/users/Ka1mon_"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/Airoaaa.png",
+      "title": "#10 · 1,375 votes",
+      "author": "Airoaaa",
+      "link": "https://osu.ppy.sh/users/Airoaaa"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/Alptraum.jpeg",
+      "title": "#11 · 1,305 votes",
+      "author": "Alptraum",
+      "link": "https://osu.ppy.sh/users/Alptraum"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/YeuTreEm.png",
+      "title": "#12 · 1,254 votes",
+      "author": "YeuTreEm",
+      "link": "https://osu.ppy.sh/users/YeuTreEm"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/xZega.png",
+      "title": "#13 · 1,185 votes",
+      "author": "xZega",
+      "link": "https://osu.ppy.sh/users/xZega"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/hazanna.png",
+      "title": "#14 · 1,169 votes",
+      "author": "hazanna",
+      "link": "https://osu.ppy.sh/users/hazanna"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/Melu-chan.PNG",
+      "title": "#15 · 1,162 votes",
+      "author": "Melu-chan",
+      "link": "https://osu.ppy.sh/users/Melu-chan"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/Curcuma.png",
+      "title": "peppy's pick",
+      "author": "Curcuma",
+      "link": "https://osu.ppy.sh/users/Curcuma"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/Tenexxt.png",
+      "title": "peppy's pick",
+      "author": "Tenexxt",
+      "link": "https://osu.ppy.sh/users/Tenexxt"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/BlankTap.png",
+      "title": "peppy's pick",
+      "author": "BlankTap",
+      "link": "https://osu.ppy.sh/users/BlankTap"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/Khize.jpg",
+      "title": "peppy's pick",
+      "author": "Khize",
+      "link": "https://osu.ppy.sh/users/Khize"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/tayuni.png",
+      "title": "peppy's pick",
+      "author": "tayuni",
+      "link": "https://osu.ppy.sh/users/tayuni"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/okaXdoka.png",
+      "title": "peppy's pick",
+      "author": "okaXdoka",
+      "link": "https://osu.ppy.sh/users/okaXdoka"
+    },
+    {
+      "image": "https://assets.ppy.sh/contests/297/winners/nikulix.jpg",
+      "title": "peppy's pick",
+      "author": "nikulix",
+      "link": "https://osu.ppy.sh/users/nikulix"
+    }
+  ]
 }
