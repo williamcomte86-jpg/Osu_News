@@ -1,232 +1,1006 @@
 [
-  {
-    "term": "pp",
-    "aliases": [
-      "performance points"
-    ],
-    "def": "Performance points: the score that ranks players. Each play gives pp depending on the map difficulty, accuracy and mods; your best plays add up to your total."
-  },
-  {
-    "term": "HR",
-    "aliases": [
-      "Hard Rock"
-    ],
-    "def": "Hard Rock mod: smaller circles, faster approach, stricter timing and the map is flipped. Gives a score bonus."
-  },
-  {
-    "term": "DT",
-    "aliases": [
-      "Double Time"
-    ],
-    "def": "Double Time mod: the song plays 1.5 times faster. One of the most valued mods for pp."
-  },
-  {
-    "term": "NC",
-    "aliases": [
-      "Nightcore"
-    ],
-    "def": "Nightcore mod: same as Double Time, with higher pitch and an added drum beat."
-  },
-  {
-    "term": "HD",
-    "aliases": [
-      "Hidden"
-    ],
-    "def": "Hidden mod: circles fade out before you have to hit them, so you play from memory of the rhythm."
-  },
-  {
-    "term": "FL",
-    "aliases": [
-      "Flashlight"
-    ],
-    "def": "Flashlight mod: you only see a small area around your cursor."
-  },
-  {
-    "term": "EZ",
-    "aliases": [
-      "Easy"
-    ],
-    "def": "Easy mod: bigger circles, slower approach and more lenient timing. Lowers the score."
-  },
-  {
-    "term": "HT",
-    "aliases": [
-      "Half Time"
-    ],
-    "def": "Half Time mod: the song plays at 0.75 speed."
-  },
-  {
-    "term": "NM",
-    "aliases": [
-      "No Mod",
-      "NoMod"
-    ],
-    "def": "No Mod: playing a map without any mod. In tournaments, the NM pool is the set of maps played without mods."
-  },
-  {
-    "term": "FM",
-    "aliases": [
-      "Free Mod",
-      "FreeMod"
-    ],
-    "def": "Free Mod: in tournaments, each player chooses their own mods (usually HD and/or HR) for these maps."
-  },
-  {
-    "term": "TB",
-    "aliases": [
-      "tiebreaker"
-    ],
-    "def": "Tiebreaker: the final map played when a tournament match is tied, usually the hardest and longest of the pool."
-  },
-  {
-    "term": "mappool",
-    "aliases": [
-      "map pool"
-    ],
-    "def": "The list of maps that can be played in a tournament round, sorted by mod (NM, HD, HR, DT, FM, TB)."
-  },
-  {
-    "term": "FC",
-    "aliases": [
-      "full combo"
-    ],
-    "def": "Full Combo: finishing a map without breaking your combo (no miss and no dropped slider end)."
-  },
-  {
-    "term": "SS",
-    "def": "A perfect play: 100% accuracy, every note hit perfectly."
-  },
-  {
-    "term": "choke",
-    "def": "Missing near the end of a map and losing a full combo, often on a play that would have given a lot of pp."
-  },
-  {
-    "term": "acc",
-    "aliases": [
-      "accuracy"
-    ],
-    "def": "Accuracy: how precisely you hit the notes, in percent. 100% means every hit was perfect (300)."
-  },
-  {
-    "term": "star rating",
-    "aliases": [
-      "SR"
-    ],
-    "def": "A number that shows how hard a map is. Around 5 stars is hard; top players play maps over 8 stars."
-  },
-  {
-    "term": "beatmap",
-    "def": "A level in osu!: a song with its circles, sliders and spinners, made by a mapper."
-  },
-  {
-    "term": "mapper",
-    "def": "A player who creates beatmaps."
-  },
-  {
-    "term": "ranked",
-    "def": "A ranked map passed the official review and gives pp and leaderboard scores."
-  },
-  {
-    "term": "loved",
-    "def": "A map voted by the community into the Loved category: it has leaderboards but gives no pp."
-  },
-  {
-    "term": "BN",
-    "aliases": [
-      "Beatmap Nominator",
-      "Beatmap Nominators"
-    ],
-    "def": "Beatmap Nominators: the community members who check maps and nominate them to become ranked."
-  },
-  {
-    "term": "NAT",
-    "aliases": [
-      "Nomination Assessment Team"
-    ],
-    "def": "Nomination Assessment Team: the group that supervises the Beatmap Nominators and the ranking process."
-  },
-  {
-    "term": "OWC",
-    "aliases": [
-      "osu! World Cup"
-    ],
-    "def": "osu! World Cup: the yearly official tournament where countries compete in teams."
-  },
-  {
-    "term": "seed",
-    "aliases": [
-      "seeding"
-    ],
-    "def": "A team's ranking before a tournament bracket, based on qualifiers or rank. Seed 1 is the favourite."
-  },
-  {
-    "term": "qualifiers",
-    "aliases": [
-      "qualifier"
-    ],
-    "def": "The first stage of many tournaments: every player plays the same maps and the best scores qualify for the bracket."
-  },
-  {
-    "term": "bracket",
-    "def": "The tree of matches of a tournament, from the first round to the grand final."
-  },
-  {
-    "term": "double elimination",
-    "def": "A bracket format where a player or team is only out after losing two matches (upper and lower bracket)."
-  },
-  {
-    "term": "lazer",
-    "aliases": [
-      "osu!lazer"
-    ],
-    "def": "osu!(lazer): the new version of the osu! client, open source, which replaces the old client (osu!stable)."
-  },
-  {
-    "term": "osu!stable",
-    "def": "osu!(stable): the classic osu! client used for years before lazer."
-  },
-  {
-    "term": "aim",
-    "def": "The skill of moving the cursor precisely and quickly between notes, especially on big jumps."
-  },
-  {
-    "term": "stream",
-    "aliases": [
-      "streams"
-    ],
-    "def": "A long series of notes hit quickly one after the other at a steady rhythm."
-  },
-  {
-    "term": "jump",
-    "aliases": [
-      "jumps"
-    ],
-    "def": "Notes placed far apart, so you have to move the cursor fast between them."
-  },
-  {
-    "term": "farm map",
-    "def": "A map known to give a lot of pp for its difficulty, often played to climb the rankings."
-  },
-  {
-    "term": "pickem",
-    "aliases": [
-      "pick'em",
-      "pick'ems"
-    ],
-    "def": "A prediction game: fans guess the winners of tournament matches and earn points when they are right."
-  },
-  {
-    "term": "ppy",
-    "aliases": [
-      "peppy"
-    ],
-    "def": "peppy (ppy): the creator of osu!."
-  },
-  {
-    "term": "supporter",
-    "aliases": [
-      "osu!supporter"
-    ],
-    "def": "osu!supporter: a paid tag that helps the game and unlocks extra features like more friend leaderboards."
-  }
+ {
+  "term": "pp",
+  "aliases": [
+   "performance points"
+  ],
+  "def": "Performance points: the score that ranks players. Each play gives pp depending on the map difficulty, accuracy and mods; your best plays add up to your total.",
+  "cat": "scores",
+  "related": [
+   "top play",
+   "star rating",
+   "farm map"
+  ]
+ },
+ {
+  "term": "HR",
+  "aliases": [
+   "Hard Rock"
+  ],
+  "def": "Hard Rock mod: smaller circles, faster approach, stricter timing and the map is flipped. Gives a score bonus.",
+  "cat": "mods",
+  "related": [
+   "DT",
+   "CS",
+   "AR"
+  ]
+ },
+ {
+  "term": "DT",
+  "aliases": [
+   "Double Time"
+  ],
+  "def": "Double Time mod: the song plays 1.5 times faster. One of the most valued mods for pp.",
+  "cat": "mods",
+  "related": [
+   "NC",
+   "HT",
+   "AR"
+  ]
+ },
+ {
+  "term": "NC",
+  "aliases": [
+   "Nightcore"
+  ],
+  "def": "Nightcore mod: same as Double Time, with higher pitch and an added drum beat.",
+  "cat": "mods",
+  "related": [
+   "DT"
+  ]
+ },
+ {
+  "term": "HD",
+  "aliases": [
+   "Hidden"
+  ],
+  "def": "Hidden mod: circles fade out before you have to hit them, so you play from memory of the rhythm.",
+  "cat": "mods",
+  "related": [
+   "FL",
+   "reading",
+   "HR"
+  ]
+ },
+ {
+  "term": "FL",
+  "aliases": [
+   "Flashlight"
+  ],
+  "def": "Flashlight mod: you only see a small area around your cursor.",
+  "cat": "mods",
+  "related": [
+   "HD",
+   "reading"
+  ]
+ },
+ {
+  "term": "EZ",
+  "aliases": [
+   "Easy"
+  ],
+  "def": "Easy mod: bigger circles, slower approach and more lenient timing. Lowers the score.",
+  "cat": "mods",
+  "related": [
+   "HT",
+   "NF"
+  ]
+ },
+ {
+  "term": "HT",
+  "aliases": [
+   "Half Time"
+  ],
+  "def": "Half Time mod: the song plays at 0.75 speed.",
+  "cat": "mods",
+  "related": [
+   "DT",
+   "EZ"
+  ]
+ },
+ {
+  "term": "NM",
+  "aliases": [
+   "No Mod",
+   "NoMod"
+  ],
+  "def": "No Mod: playing a map without any mod. In tournaments, the NM pool is the set of maps played without mods.",
+  "cat": "mods",
+  "related": [
+   "FM",
+   "mappool"
+  ]
+ },
+ {
+  "term": "FM",
+  "aliases": [
+   "Free Mod",
+   "FreeMod"
+  ],
+  "def": "Free Mod: in tournaments, each player chooses their own mods (usually HD and/or HR) for these maps.",
+  "cat": "tournaments",
+  "related": [
+   "HD",
+   "HR",
+   "mappool"
+  ]
+ },
+ {
+  "term": "TB",
+  "aliases": [
+   "tiebreaker"
+  ],
+  "def": "Tiebreaker: the final map played when a tournament match is tied, usually the hardest and longest of the pool.",
+  "cat": "tournaments",
+  "related": [
+   "mappool",
+   "FM"
+  ]
+ },
+ {
+  "term": "mappool",
+  "aliases": [
+   "map pool"
+  ],
+  "def": "The list of maps that can be played in a tournament round, sorted by mod (NM, HD, HR, DT, FM, TB).",
+  "cat": "tournaments",
+  "related": [
+   "NM",
+   "FM",
+   "TB"
+  ]
+ },
+ {
+  "term": "FC",
+  "aliases": [
+   "full combo"
+  ],
+  "def": "Full Combo: finishing a map without breaking your combo (no miss and no dropped slider end).",
+  "cat": "scores",
+  "related": [
+   "combo",
+   "choke",
+   "SS"
+  ]
+ },
+ {
+  "term": "SS",
+  "def": "A perfect play: 100% accuracy, every note hit perfectly.",
+  "cat": "scores",
+  "related": [
+   "acc",
+   "PF",
+   "FC"
+  ],
+  "aliases": []
+ },
+ {
+  "term": "choke",
+  "def": "Missing near the end of a map and losing a full combo, often on a play that would have given a lot of pp.",
+  "cat": "gameplay",
+  "aliases": [],
+  "related": [
+   "FC",
+   "combo"
+  ]
+ },
+ {
+  "term": "acc",
+  "aliases": [
+   "accuracy"
+  ],
+  "def": "Accuracy: how precisely you hit the notes, in percent. 100% means every hit was perfect (300).",
+  "cat": "gameplay",
+  "related": [
+   "SS",
+   "UR",
+   "OD"
+  ]
+ },
+ {
+  "term": "star rating",
+  "aliases": [
+   "SR"
+  ],
+  "def": "A number that shows how hard a map is. Around 5 stars is hard; top players play maps over 8 stars.",
+  "cat": "scores",
+  "related": [
+   "pp",
+   "diff"
+  ]
+ },
+ {
+  "term": "beatmap",
+  "def": "A level in osu!: a song with its circles, sliders and spinners, made by a mapper.",
+  "cat": "mapping",
+  "related": [
+   "beatmapset",
+   "diff",
+   "mapper"
+  ],
+  "aliases": []
+ },
+ {
+  "term": "mapper",
+  "def": "A player who creates beatmaps.",
+  "cat": "mapping",
+  "aliases": [],
+  "related": [
+   "beatmap",
+   "GD",
+   "modding"
+  ]
+ },
+ {
+  "term": "ranked",
+  "def": "A ranked map passed the official review and gives pp and leaderboard scores.",
+  "cat": "mapping",
+  "related": [
+   "qualified",
+   "loved",
+   "BN"
+  ],
+  "aliases": []
+ },
+ {
+  "term": "loved",
+  "def": "A map voted by the community into the Loved category: it has leaderboards but gives no pp.",
+  "cat": "mapping",
+  "aliases": [],
+  "related": [
+   "ranked",
+   "graveyard"
+  ]
+ },
+ {
+  "term": "BN",
+  "aliases": [
+   "Beatmap Nominator",
+   "Beatmap Nominators"
+  ],
+  "def": "Beatmap Nominators: the community members who check maps and nominate them to become ranked.",
+  "cat": "mapping",
+  "related": [
+   "NAT",
+   "qualified",
+   "modding"
+  ]
+ },
+ {
+  "term": "NAT",
+  "aliases": [
+   "Nomination Assessment Team"
+  ],
+  "def": "Nomination Assessment Team: the group that supervises the Beatmap Nominators and the ranking process.",
+  "cat": "mapping",
+  "related": [
+   "BN",
+   "ranked"
+  ]
+ },
+ {
+  "term": "OWC",
+  "aliases": [
+   "osu! World Cup"
+  ],
+  "def": "osu! World Cup: the yearly official tournament where countries compete in teams.",
+  "cat": "tournaments",
+  "related": [
+   "MWC",
+   "TWC",
+   "CWC"
+  ]
+ },
+ {
+  "term": "seed",
+  "aliases": [
+   "seeding"
+  ],
+  "def": "A team's ranking before a tournament bracket, based on qualifiers or rank. Seed 1 is the favourite.",
+  "cat": "tournaments",
+  "related": [
+   "qualifiers",
+   "bracket"
+  ]
+ },
+ {
+  "term": "qualifiers",
+  "aliases": [
+   "qualifier"
+  ],
+  "def": "The first stage of many tournaments: every player plays the same maps and the best scores qualify for the bracket.",
+  "cat": "tournaments",
+  "related": [
+   "seed",
+   "mappool"
+  ]
+ },
+ {
+  "term": "bracket",
+  "def": "The tree of matches of a tournament, from the first round to the grand final.",
+  "cat": "tournaments",
+  "aliases": [],
+  "related": [
+   "double elimination",
+   "seed"
+  ]
+ },
+ {
+  "term": "double elimination",
+  "def": "A bracket format where a player or team is only out after losing two matches (upper and lower bracket).",
+  "cat": "tournaments",
+  "aliases": [],
+  "related": [
+   "bracket"
+  ]
+ },
+ {
+  "term": "lazer",
+  "aliases": [
+   "osu!lazer"
+  ],
+  "def": "osu!(lazer): the new version of the osu! client, open source, which replaces the old client (osu!stable).",
+  "cat": "community",
+  "related": [
+   "osu!stable",
+   "Ranked Play",
+   "Daily Challenge"
+  ]
+ },
+ {
+  "term": "osu!stable",
+  "def": "osu!(stable): the classic osu! client used for years before lazer.",
+  "cat": "community",
+  "aliases": [],
+  "related": [
+   "lazer"
+  ]
+ },
+ {
+  "term": "aim",
+  "def": "The skill of moving the cursor precisely and quickly between notes, especially on big jumps.",
+  "cat": "gameplay",
+  "aliases": [],
+  "related": [
+   "jump",
+   "AR"
+  ]
+ },
+ {
+  "term": "stream",
+  "aliases": [
+   "streams"
+  ],
+  "def": "A long series of notes hit quickly one after the other at a steady rhythm.",
+  "cat": "gameplay",
+  "related": [
+   "burst",
+   "deathstream",
+   "alt"
+  ]
+ },
+ {
+  "term": "jump",
+  "aliases": [
+   "jumps"
+  ],
+  "def": "Notes placed far apart, so you have to move the cursor fast between them.",
+  "cat": "gameplay",
+  "related": [
+   "aim",
+   "AR"
+  ]
+ },
+ {
+  "term": "farm map",
+  "def": "A map known to give a lot of pp for its difficulty, often played to climb the rankings.",
+  "cat": "scores",
+  "aliases": [],
+  "related": [
+   "pp",
+   "top play"
+  ]
+ },
+ {
+  "term": "pickem",
+  "aliases": [
+   "pick'em",
+   "pick'ems"
+  ],
+  "def": "A prediction game: fans guess the winners of tournament matches and earn points when they are right.",
+  "cat": "tournaments",
+  "related": [
+   "bracket",
+   "OWC"
+  ]
+ },
+ {
+  "term": "ppy",
+  "aliases": [
+   "peppy"
+  ],
+  "def": "peppy (ppy): the creator of osu!.",
+  "cat": "community",
+  "related": [
+   "lazer",
+   "supporter"
+  ]
+ },
+ {
+  "term": "supporter",
+  "aliases": [
+   "osu!supporter"
+  ],
+  "def": "osu!supporter: a paid tag that helps the game and unlocks extra features like more friend leaderboards.",
+  "cat": "community",
+  "related": [
+   "ppy",
+   "medal"
+  ]
+ },
+ {
+  "term": "SD",
+  "aliases": [
+   "Sudden Death"
+  ],
+  "def": "Sudden Death mod: the first miss makes you fail the map.",
+  "cat": "mods",
+  "related": [
+   "PF",
+   "FC"
+  ]
+ },
+ {
+  "term": "PF",
+  "aliases": [
+   "Perfect"
+  ],
+  "def": "Perfect mod: you fail as soon as a hit is not a perfect 300. Only an SS can pass.",
+  "cat": "mods",
+  "related": [
+   "SD",
+   "SS"
+  ]
+ },
+ {
+  "term": "NF",
+  "aliases": [
+   "No Fail",
+   "NoFail"
+  ],
+  "def": "No Fail mod: you cannot fail, even with an empty health bar. Halves the score.",
+  "cat": "mods",
+  "related": [
+   "EZ"
+  ]
+ },
+ {
+  "term": "RX",
+  "aliases": [
+   "Relax"
+  ],
+  "def": "Relax mod: the game taps for you and you only aim. Not ranked: it gives no pp on the official leaderboards.",
+  "cat": "mods",
+  "related": [
+   "AP"
+  ]
+ },
+ {
+  "term": "AP",
+  "aliases": [
+   "Autopilot"
+  ],
+  "def": "Autopilot mod: the cursor moves by itself and you only tap. Not ranked.",
+  "cat": "mods",
+  "related": [
+   "RX"
+  ]
+ },
+ {
+  "term": "hit circle",
+  "aliases": [
+   "hit circles"
+  ],
+  "def": "The basic note of osu!standard: click it in rhythm when the approach circle closes on it.",
+  "cat": "gameplay",
+  "related": [
+   "slider",
+   "AR",
+   "CS"
+  ]
+ },
+ {
+  "term": "slider",
+  "aliases": [
+   "sliders"
+  ],
+  "def": "A note you hold and follow along a path, sometimes going back and forth.",
+  "cat": "gameplay",
+  "related": [
+   "sliderbreak",
+   "hit circle",
+   "spinner"
+  ]
+ },
+ {
+  "term": "spinner",
+  "aliases": [
+   "spinners"
+  ],
+  "def": "A big wheel you spin with your cursor until the time runs out.",
+  "cat": "gameplay",
+  "related": [
+   "slider",
+   "hit circle"
+  ]
+ },
+ {
+  "term": "combo",
+  "aliases": [],
+  "def": "The number of notes hit in a row without a miss. A full combo (FC) means no break at all.",
+  "cat": "gameplay",
+  "noauto": true,
+  "related": [
+   "FC",
+   "sliderbreak",
+   "choke"
+  ]
+ },
+ {
+  "term": "sliderbreak",
+  "aliases": [
+   "slider break"
+  ],
+  "def": "Breaking your combo on a slider by missing its start or one of its ticks.",
+  "cat": "gameplay",
+  "related": [
+   "slider",
+   "combo",
+   "FC"
+  ]
+ },
+ {
+  "term": "AR",
+  "aliases": [
+   "approach rate"
+  ],
+  "def": "Approach rate: how early notes appear before you have to hit them. High AR means very little time to react.",
+  "cat": "gameplay",
+  "related": [
+   "reading",
+   "HD",
+   "DT"
+  ]
+ },
+ {
+  "term": "OD",
+  "aliases": [
+   "overall difficulty"
+  ],
+  "def": "Overall difficulty: how strict the timing window is. High OD makes 300s harder to get.",
+  "cat": "gameplay",
+  "related": [
+   "acc",
+   "UR",
+   "HR"
+  ]
+ },
+ {
+  "term": "CS",
+  "aliases": [
+   "circle size"
+  ],
+  "def": "Circle size: how big the notes are. High CS means small circles.",
+  "cat": "gameplay",
+  "related": [
+   "HR",
+   "EZ",
+   "AR"
+  ]
+ },
+ {
+  "term": "UR",
+  "aliases": [
+   "unstable rate"
+  ],
+  "def": "Unstable rate: how consistent your hit timing is. The lower, the more precise.",
+  "cat": "gameplay",
+  "related": [
+   "acc",
+   "OD"
+  ]
+ },
+ {
+  "term": "burst",
+  "aliases": [
+   "bursts"
+  ],
+  "def": "A short, fast series of a few notes, shorter than a stream.",
+  "cat": "gameplay",
+  "noauto": true,
+  "related": [
+   "stream",
+   "deathstream"
+  ]
+ },
+ {
+  "term": "deathstream",
+  "aliases": [
+   "deathstreams"
+  ],
+  "def": "A very long and fast stream that tests stamina.",
+  "cat": "gameplay",
+  "related": [
+   "stream",
+   "alt"
+  ]
+ },
+ {
+  "term": "alt",
+  "aliases": [],
+  "def": "Alternating: hitting notes with both keys in turn, the usual way to play streams.",
+  "cat": "gameplay",
+  "noauto": true,
+  "related": [
+   "stream",
+   "singletap"
+  ]
+ },
+ {
+  "term": "singletap",
+  "aliases": [
+   "single tap",
+   "singletapping"
+  ],
+  "def": "Hitting notes with one key only. Hard at high speed, but used on some patterns.",
+  "cat": "gameplay",
+  "related": [
+   "alt",
+   "stream"
+  ]
+ },
+ {
+  "term": "reading",
+  "aliases": [],
+  "def": "The skill of understanding a pattern fast enough to play it, especially with high AR or Hidden.",
+  "cat": "gameplay",
+  "noauto": true,
+  "related": [
+   "AR",
+   "HD"
+  ]
+ },
+ {
+  "term": "tech",
+  "aliases": [
+   "technical map"
+  ],
+  "def": "A technical map: unusual rhythms, sliders and patterns that require precise control rather than raw speed.",
+  "cat": "mapping",
+  "noauto": true,
+  "related": [
+   "reading",
+   "slider"
+  ]
+ },
+ {
+  "term": "top play",
+  "aliases": [
+   "top plays"
+  ],
+  "def": "One of a player's best scores, the ones that count the most in their pp total.",
+  "cat": "scores",
+  "noauto": true,
+  "related": [
+   "pp",
+   "farm map"
+  ]
+ },
+ {
+  "term": "ScoreV2",
+  "aliases": [
+   "Score V2",
+   "score v2"
+  ],
+  "def": "The scoring system used in most tournaments. It rewards accuracy more than the classic score.",
+  "cat": "tournaments",
+  "related": [
+   "acc",
+   "mappool"
+  ]
+ },
+ {
+  "term": "beatmapset",
+  "aliases": [
+   "mapset"
+  ],
+  "def": "A song and all its difficulties, from Easy to Expert, uploaded together.",
+  "cat": "mapping",
+  "related": [
+   "diff",
+   "GD",
+   "beatmap"
+  ]
+ },
+ {
+  "term": "diff",
+  "aliases": [],
+  "def": "One level of a beatmapset, for example Hard, Insane or Extra.",
+  "cat": "mapping",
+  "noauto": true,
+  "related": [
+   "beatmapset",
+   "star rating",
+   "GD"
+  ]
+ },
+ {
+  "term": "GD",
+  "aliases": [
+   "guest difficulty"
+  ],
+  "def": "Guest difficulty: a difficulty made by another mapper for someone else's beatmapset.",
+  "cat": "mapping",
+  "related": [
+   "diff",
+   "mapper"
+  ]
+ },
+ {
+  "term": "hitsound",
+  "aliases": [
+   "hitsounds",
+   "hitsounding"
+  ],
+  "def": "The sounds played when you hit notes, placed by the mapper to follow the music.",
+  "cat": "mapping",
+  "related": [
+   "mapper",
+   "storyboard"
+  ]
+ },
+ {
+  "term": "storyboard",
+  "aliases": [
+   "storyboards",
+   "SB"
+  ],
+  "def": "An animated background that plays with the music, made with images and effects.",
+  "cat": "mapping",
+  "related": [
+   "kiai",
+   "hitsound"
+  ]
+ },
+ {
+  "term": "kiai",
+  "aliases": [
+   "kiai time"
+  ],
+  "def": "The highlight parts of a map, usually the chorus, where the playfield flashes to the beat.",
+  "cat": "mapping",
+  "related": [
+   "storyboard"
+  ]
+ },
+ {
+  "term": "modding",
+  "aliases": [],
+  "def": "Giving feedback on a map to improve it before it gets ranked.",
+  "cat": "mapping",
+  "related": [
+   "BN",
+   "qualified"
+  ]
+ },
+ {
+  "term": "qualified",
+  "aliases": [],
+  "def": "The last step before ranked: after two nominations, a map stays qualified for at least a week before it is ranked.",
+  "cat": "mapping",
+  "noauto": true,
+  "related": [
+   "ranked",
+   "BN",
+   "graveyard"
+  ]
+ },
+ {
+  "term": "graveyard",
+  "aliases": [
+   "graveyarded"
+  ],
+  "def": "Where unranked maps go when they are not updated for a while. They can still be played and revived.",
+  "cat": "mapping",
+  "related": [
+   "ranked",
+   "qualified"
+  ]
+ },
+ {
+  "term": "FA",
+  "aliases": [
+   "Featured Artist",
+   "Featured Artists"
+  ],
+  "def": "Featured Artist: a musician who licensed their songs to osu!. Their tracks are free to map and to rank.",
+  "cat": "mapping",
+  "related": [
+   "Mappers' Guild",
+   "beatmapset"
+  ]
+ },
+ {
+  "term": "Mappers' Guild",
+  "aliases": [
+   "Mappers Guild"
+  ],
+  "def": "An official osu! program that rewards mapping Featured Artist songs, with ranks and profile badges.",
+  "cat": "mapping",
+  "related": [
+   "FA",
+   "mapper"
+  ]
+ },
+ {
+  "term": "ban",
+  "aliases": [
+   "bans",
+   "pick and ban"
+  ],
+  "def": "In a tournament match, each side removes maps it does not want to play before the picks.",
+  "cat": "tournaments",
+  "noauto": true,
+  "related": [
+   "mappool",
+   "TB",
+   "warmup"
+  ]
+ },
+ {
+  "term": "warmup",
+  "aliases": [
+   "warmups",
+   "warm-up"
+  ],
+  "def": "A map played before a match starts, just to warm up. It does not count.",
+  "cat": "tournaments",
+  "noauto": true,
+  "related": [
+   "ref",
+   "ban"
+  ]
+ },
+ {
+  "term": "ref",
+  "aliases": [
+   "referee"
+  ],
+  "def": "The referee who opens the match lobby, sets the maps and keeps the score.",
+  "cat": "tournaments",
+  "noauto": true,
+  "related": [
+   "warmup",
+   "ban"
+  ]
+ },
+ {
+  "term": "badge",
+  "aliases": [
+   "badges"
+  ],
+  "def": "A profile badge given to the winners of an approved tournament.",
+  "cat": "tournaments",
+  "noauto": true,
+  "related": [
+   "OWC",
+   "bracket"
+  ]
+ },
+ {
+  "term": "MWC",
+  "aliases": [
+   "osu!mania World Cup"
+  ],
+  "def": "osu!mania World Cup: the official team tournament for osu!mania, with a 4K and a 7K edition.",
+  "cat": "tournaments",
+  "related": [
+   "OWC",
+   "osu!mania"
+  ]
+ },
+ {
+  "term": "TWC",
+  "aliases": [
+   "osu!taiko World Cup"
+  ],
+  "def": "osu!taiko World Cup: the official team tournament for osu!taiko.",
+  "cat": "tournaments",
+  "related": [
+   "OWC",
+   "osu!taiko"
+  ]
+ },
+ {
+  "term": "CWC",
+  "aliases": [
+   "osu!catch World Cup"
+  ],
+  "def": "osu!catch World Cup: the official team tournament for osu!catch.",
+  "cat": "tournaments",
+  "related": [
+   "OWC",
+   "osu!catch"
+  ]
+ },
+ {
+  "term": "osu!mania",
+  "aliases": [
+   "mania"
+  ],
+  "def": "The key mode of osu!: notes fall in columns, like a piano or Guitar Hero, from 1 to 10 keys.",
+  "cat": "community",
+  "related": [
+   "MWC",
+   "osu!taiko",
+   "osu!catch"
+  ]
+ },
+ {
+  "term": "osu!taiko",
+  "aliases": [
+   "taiko"
+  ],
+  "def": "The drum mode of osu!: hit red (don) and blue (kat) notes in rhythm.",
+  "cat": "community",
+  "related": [
+   "TWC",
+   "osu!mania"
+  ]
+ },
+ {
+  "term": "osu!catch",
+  "aliases": [
+   "ctb"
+  ],
+  "def": "The fruit mode of osu!: move a character left and right to catch falling fruits.",
+  "cat": "community",
+  "related": [
+   "CWC",
+   "osu!mania"
+  ]
+ },
+ {
+  "term": "Ranked Play",
+  "aliases": [],
+  "def": "The 1v1 ranked matchmaking mode of osu!(lazer), released in April 2026.",
+  "cat": "community",
+  "related": [
+   "lazer",
+   "pp"
+  ]
+ },
+ {
+  "term": "Daily Challenge",
+  "aliases": [],
+  "def": "A new map every day on osu!(lazer), with its own leaderboard and a streak to keep.",
+  "cat": "community",
+  "related": [
+   "lazer",
+   "medal"
+  ]
+ },
+ {
+  "term": "medal",
+  "aliases": [
+   "medals"
+  ],
+  "def": "An achievement on your osu! profile, unlocked by playing, passing special maps or reaching milestones.",
+  "cat": "community",
+  "noauto": true,
+  "related": [
+   "supporter",
+   "Daily Challenge"
+  ]
+ }
 ]

@@ -247,7 +247,7 @@ function showTip(el) {
 const hideTip = () => { if (tip) tip.hidden = true; };
 async function glossify(rootEl) {
   if (!rootEl) return;
-  const terms = (await loadGlossary()).flatMap(g => [g.term, ...(g.aliases || [])].filter(Boolean).map(t => ({t, g})));
+  const terms = (await loadGlossary()).filter(g => !g.noauto).flatMap(g => [g.term, ...(g.aliases || [])].filter(Boolean).map(t => ({t, g})));
   if (!terms.length) return;
   terms.sort((a, b) => b.t.length - a.t.length);
   const done = new Set();
@@ -818,18 +818,54 @@ if (savedEl) {
   draw();
 }
 
-/* ---------- Glossary page ---------- */
+/* ---------- Glossary page ----------
+   data/glossary.json: [{"term", "aliases": [], "def", "cat": "mods|gameplay|scores|mapping|tournaments|community", "related": [terms] (optional), "noauto": true (optional: not underlined in articles)}] */
 const glEl = document.getElementById("glossary-list");
 if (glEl) loadGlossary().then(list => {
+  const CATS = [["", "All"], ["mods", "Mods"], ["gameplay", "Gameplay"], ["scores", "Scores & pp"], ["mapping", "Mapping"], ["tournaments", "Tournaments"], ["community", "Game & community"]];
+  const catName = c => (CATS.find(x => x[0] === c) || [, "Other"])[1];
   list = [...list].sort((a, b) => a.term.localeCompare(b.term, "en", {sensitivity: "base"}));
-  const q = document.getElementById("gq");
+  const byTerm = Object.fromEntries(list.map(g => [g.term, g]));
+  const letter = t => { const c = t.replace(/^osu!/i, "").charAt(0).toUpperCase(); return /[A-Z]/.test(c) ? c : "#"; };
+  const related = g => {
+    if (g.related && g.related.length) return g.related.filter(t => byTerm[t]);
+    const inDef = list.filter(o => o !== g && o.term.length > 1 && new RegExp(`(^|[^\\w!])${o.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\w]|$)`, o.term === o.term.toUpperCase() ? "" : "i").test(g.def)).map(o => o.term);
+    return inDef.slice(0, 3);
+  };
+  const q = document.getElementById("gq"), catsEl = document.getElementById("gl-cats"), azEl = document.getElementById("gl-az"), countEl = document.getElementById("gl-count");
+  let cat = "";
+  const card = g => `<article class="gl-card" id="${esc(g.term)}" data-c="${esc(g.cat || "")}">
+    <div class="gl-top"><h3>${esc(g.term)}</h3><span class="gl-cat c-${esc(g.cat || "other")}">${esc(catName(g.cat))}</span></div>
+    ${g.aliases && g.aliases.length ? `<p class="gl-alias">${g.aliases.map(esc).join(" · ")}</p>` : ""}
+    <p class="gl-def">${esc(g.def)}</p>
+    <div class="gl-foot">${related(g).length ? `<span class="gl-rel"><small>See also</small>${related(g).map(t => `<a href="#${encodeURIComponent(t)}" data-go="${esc(t)}">${esc(t)}</a>`).join("")}</span>` : "<span></span>"}
+      <button class="gl-copy" type="button" data-copy="${esc(g.term)}" aria-label="Copy a link to ${esc(g.term)}">Copy link</button></div></article>`;
   const draw = () => {
     const v = (q.value || "").trim().toLowerCase();
-    const r = list.filter(g => `${g.term} ${(g.aliases || []).join(" ")} ${g.def}`.toLowerCase().includes(v));
-    glEl.innerHTML = r.length ? r.map(g => `<div class="gl-item" id="${esc(g.term)}"><dt>${esc(g.term)}${g.aliases && g.aliases.length ? ` <span>(${g.aliases.map(esc).join(", ")})</span>` : ""}</dt><dd>${esc(g.def)}</dd></div>`).join("") : empty("No term matches your search.");
+    const r = list.filter(g => (!cat || g.cat === cat) && (!v || `${g.term} ${(g.aliases || []).join(" ")} ${g.def}`.toLowerCase().includes(v)));
+    // exact matches on the term or an alias first when searching
+    if (v) r.sort((a, b) => ([a.term, ...(a.aliases || [])].some(t => t.toLowerCase() === v) ? 0 : 1) - ([b.term, ...(b.aliases || [])].some(t => t.toLowerCase() === v) ? 0 : 1));
+    countEl.textContent = r.length === list.length ? `${list.length} terms` : `${r.length} of ${list.length}`;
+    catsEl.innerHTML = CATS.map(([k, l]) => `<button class="ev-tab" role="tab" type="button" data-cat="${k}" aria-selected="${k === cat}">${esc(l)}<span>${k ? list.filter(g => g.cat === k).length : list.length}</span></button>`).join("");
+    const groups = {}; if (v) groups["Results"] = r; else r.forEach(g => (groups[letter(g.term)] = groups[letter(g.term)] || []).push(g));
+    const letters = Object.keys(groups);
+    azEl.innerHTML = v ? "" : ["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(L => letters.includes(L) ? `<a href="#gl-${L === "#" ? "num" : L}">${L}</a>` : `<span aria-hidden="true">${L}</span>`).join("");
+    glEl.innerHTML = r.length ? letters.map(L => `<section class="gl-group" id="gl-${L === "#" ? "num" : L}"><h2 class="gl-letter">${L}</h2><div class="gl-grid">${groups[L].map(card).join("")}</div></section>`).join("") : empty("No term matches your search. Try another word, or ask us to add it!");
+    catsEl.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { cat = b.dataset.cat; draw(); });
   };
+  const focusTerm = t => { const el = document.getElementById(t); if (!el) return; document.querySelectorAll(".gl-card.hl").forEach(x => x.classList.remove("hl")); el.classList.add("hl"); el.scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); };
+  glEl.addEventListener("click", e => {
+    const go = e.target.closest("[data-go]");
+    if (go) { e.preventDefault(); if (!document.getElementById(go.dataset.go)) { q.value = ""; cat = ""; draw(); } history.replaceState(null, "", "#" + encodeURIComponent(go.dataset.go)); focusTerm(go.dataset.go); return; }
+    const cp = e.target.closest("[data-copy]");
+    if (cp) {
+      const u = `${location.origin}${location.pathname}#${encodeURIComponent(cp.dataset.copy)}`;
+      const ok = () => { cp.textContent = "Link copied!"; cp.classList.add("done"); setTimeout(() => { cp.textContent = "Copy link"; cp.classList.remove("done"); }, 1600); };
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(ok).catch(() => { history.replaceState(null, "", "#" + encodeURIComponent(cp.dataset.copy)); ok(); });
+    }
+  });
   q.oninput = draw; draw();
-  if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { t.classList.add("hl"); t.scrollIntoView({block: "center"}); } }
+  if (location.hash && !location.hash.startsWith("#gl-")) focusTerm(decodeURIComponent(location.hash.slice(1)));
 });
 
 /* ---------- "Send us a news" page: builds an email to the team (no account, no secret key) ---------- */
@@ -1044,3 +1080,11 @@ if (abStats) (async () => {
     requestAnimationFrame(step);
     const lab = b.nextElementSibling; if (v === 1 && lab && lab.dataset.one) lab.textContent = lab.dataset.one; });
 })();
+
+/* ---------- Legal page: highlight the section you are reading in the table of contents ---------- */
+const lgToc = document.querySelector(".lg-toc");
+if (lgToc && "IntersectionObserver" in window) {
+  const links = [...lgToc.querySelectorAll("a")];
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), {rootMargin: "-20% 0px -70% 0px"});
+  document.querySelectorAll(".lg-sec").forEach(s => io.observe(s));
+}
