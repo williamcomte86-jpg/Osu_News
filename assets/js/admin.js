@@ -309,7 +309,7 @@
       pane.innerHTML = `<p class="hint">Every tip is also posted in your private Discord channel with all its details (contact, sources, screenshot). Here you only change its status: the sender sees it with their tracking code, and "Used" tips with credit go on the scouts wall.</p>
         <div class="row">${[["open", "To do"], ["used", "Used"], ["not_used", "Not used"], ["all", "All"]].map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join("")}<button class="chip" id="tk_out">Forget the key</button></div>
         ${shown.length ? shown.map(t => `<div class="item tk-item" data-code="${esc(t.code)}"><div><strong>${esc(t.title)}</strong><br><small>${esc(t.code)} · ${esc(t.created.slice(0, 10))} · ${esc(t.category)}${t.credit ? ` · credit: ${esc(t.name)}` : " · no credit"}</small></div>
-          <div class="tk-ctl"><select aria-label="Status">${Object.entries(LBL).map(([k, l]) => `<option value="${k}"${k === t.status ? " selected" : ""}>${l}</option>`).join("")}</select><input type="date" aria-label="Episode date" value="${esc(t.episode || monday)}" ${t.status === "used" ? "" : "hidden"}><button class="chip tk-save">Save</button></div></div>`).join("") : '<p class="note">Nothing here.</p>'}
+          <div class="tk-ctl"><select aria-label="Status">${Object.entries(LBL).map(([k, l]) => `<option value="${k}"${k === t.status ? " selected" : ""}>${l}</option>`).join("")}</select><input type="date" aria-label="Episode date" value="${esc(t.episode || monday)}" ${t.status === "used" ? "" : "hidden"}><button class="chip tk-save">Save</button><button class="chip tk-del" title="Delete this tip for good">Delete</button></div></div>`).join("") : '<p class="note">Nothing here.</p>'}
         <p class="status" role="status"></p>`;
       pane.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; load(); });
       pane.querySelector("#tk_out").onclick = () => { try { sessionStorage.removeItem("tipsKey"); } catch (e) {} key = ""; ask(); };
@@ -320,6 +320,12 @@
           const st = pane.querySelector(".status");
           try { const r = await call("/admin/status", {code: row.dataset.code, status: sel.value, episode: sel.value === "used" ? date.value : ""}); st.className = "status ok"; st.textContent = `${row.dataset.code}: ${LBL[sel.value]}${r.reached ? ` · ${r.tip.name} is now ${r.reached}! A reminder to give the Discord role was posted in your channel.` : ""}`; }
           catch (e) { st.className = "status err"; st.textContent = e.message; }
+        };
+        row.querySelector(".tk-del").onclick = async () => {
+          if (!confirm(`Delete ${row.dataset.code} for good? Its tracking code stops working and, if it was used, the name leaves the scouts wall. The Discord message stays: delete it in Discord.`)) return;
+          const st = pane.querySelector(".status");
+          try { await call("/admin/delete", {code: row.dataset.code}); row.remove(); st.className = "status ok"; st.textContent = `${row.dataset.code} deleted.`; }
+          catch (e) { st.className = "status err"; st.textContent = e.message.includes("Not found") ? "Paste the new version of the worker code in Cloudflare first (Edit code > Deploy)." : e.message; }
         };
       });
     };
