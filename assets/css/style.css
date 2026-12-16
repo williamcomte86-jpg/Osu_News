@@ -963,6 +963,7 @@ body{background:radial-gradient(1100px 620px at 100% -8%,var(--glow),transparent
 @media (max-width:560px){.sb-row{grid-template-columns:1fr}.sb-block{padding:1rem}.sb-steps li{font-size:.82rem}.sb-send .btn{width:100%;text-align:center}}
 
 /* Send us a news: direct sending, screenshot, tracking and scouts */
+.sb-form [hidden],.sb [hidden]{display:none!important}
 .sb-hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 .sb-shot{margin-top:1rem}
 .sb-drop{display:grid;justify-items:center;gap:.2rem;text-align:center;padding:1.1rem;border:2px dashed var(--line-strong);border-radius:16px;cursor:pointer;transition:border-color .15s,background .15s}
