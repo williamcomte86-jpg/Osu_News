@@ -326,6 +326,7 @@ if (oneEl) loadArticles().then(a => {
   const i = a.findIndex(x => x.id === new URLSearchParams(location.search).get("id")), x = a[i];
   if (!x) { oneEl.innerHTML = empty("Article not found. <a href='articles'>See all articles</a>"); return; }
   document.title = x.title + " | Osu_News";
+  gcView("/article/" + x.id, x.title);
   const html = md(x.body), mins = Math.max(1, Math.round(x.body.split(/\s+/).length / 200));
   const heads = [...html.matchAll(/<h2 id="(s\d+)">(.*?)<\/h2>/g)];
   const toc = heads.length >= 3 ? `<nav class="toc" aria-label="Contents"><strong>In this article</strong><ol>${heads.map(h => `<li><a href="#${h[1]}">${h[2]}</a></li>`).join("")}</ol></nav>` : "";
@@ -596,6 +597,7 @@ if (evPage) Promise.all([loadEvents(), loadNews().catch(() => [])]).then(([evs, 
   const e = evs.find(x => x._id === new URLSearchParams(location.search).get("id"));
   if (!e) { evPage.innerHTML = empty("Event not found. <a href='events'>See all events</a>"); return; }
   document.title = e.title + " | Osu_News";
+  gcView("/event/" + e._id, e.title);
   const cats = (e.categories || []).map(c => typeof c === "string" ? {name: c} : c);
   const links = (e.links || []).filter(l => l.url && okUrl(l.url));
   const rel = news.filter(n => n.event === e._id);
@@ -641,7 +643,16 @@ function bracketControls(wrap) {
 if (CONFIG.goatcounter && document.body.dataset.page !== "admin.html") {
   const g = document.createElement("script");
   g.async = true; g.src = "https://gc.zgo.at/count.js"; g.dataset.goatcounter = `https://${CONFIG.goatcounter}.goatcounter.com/count`;
+  // Article and event pages are counted once loaded, with their own path and title (see gcView)
+  if (document.getElementById("article") || document.getElementById("event")) g.dataset.goatcounterSettings = JSON.stringify({no_onload: true});
   document.head.append(g);
+}
+/* Counts a detail page as "/article/<id>" or "/event/<id>" with its real title, so each one appears separately in the statistics */
+function gcView(path, title) {
+  if (!CONFIG.goatcounter || document.body.dataset.page === "admin.html") return;
+  let tries = 0;
+  const go = () => { if (window.goatcounter && goatcounter.count) goatcounter.count({path, title}); else if (++tries < 40) setTimeout(go, 250); };
+  go();
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("a");
