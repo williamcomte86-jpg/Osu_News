@@ -1029,3 +1029,18 @@ if (faEl) (async () => {
     if (t) { t.classList.add("fa-hit"); setTimeout(() => t.scrollIntoView({behavior: "smooth", block: "center"}), 150); }
   }
 })().catch(() => fail(faEl));
+
+/* ---------- About page: numbers from the site's own data ---------- */
+const abStats = document.getElementById("about-stats");
+if (abStats) (async () => {
+  const get = u => fetch(u + "?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  const [news, arts, evs, maps] = await Promise.all(["news", "articles", "events", "maps"].map(f => get(`data/${f}/index.json`)));
+  const len = a => Array.isArray(a) ? a.length : null;
+  const since = Date.parse((CONFIG.statsSince || "2026-11-28") + "T00:00:00Z");
+  const vals = {weeks: Math.max(1, Math.ceil((Date.now() - since) / 6048e5)), news: len(news), articles: len(arts), events: len(evs), maps: len(maps)};
+  abStats.querySelectorAll("[data-stat]").forEach(b => { const v = vals[b.dataset.stat]; if (v == null) { b.parentElement.remove(); return; }
+    const end = v, t0 = performance.now(), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = t => { const k = reduce ? 1 : Math.min(1, (t - t0) / 900); b.textContent = num(Math.round(end * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    const lab = b.nextElementSibling; if (v === 1 && lab && lab.dataset.one) lab.textContent = lab.dataset.one; });
+})();
