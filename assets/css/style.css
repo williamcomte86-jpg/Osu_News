@@ -549,8 +549,8 @@ footer a:hover{color:var(--accent-text);text-decoration:underline}
 body{background:radial-gradient(1100px 620px at 100% -8%,var(--glow),transparent 62%) no-repeat,var(--bg)}
 /* focus ring in brand pink (still high contrast in both themes) */
 :focus-visible{outline:3px solid var(--accent-text);outline-offset:3px}
-/* osu! approach circle: pink like the video intro */
-.circle .approach{border-color:var(--approach)}
+/* osu! approach circle: blue, like before the 11 December rework (the pink version used var(--approach)) */
+.circle .approach{border-color:var(--blue)}
 /* plum "feature" blocks in both themes (no more light block in dark mode) */
 .week,.count-card,.gloss-tip,#article pre{background:linear-gradient(160deg,var(--feature),color-mix(in srgb,var(--feature-2) 70%,var(--feature)));color:var(--on-feature)}
 .week a:not(.btn),.count-card a:not(.btn){color:#ff9cc9}
