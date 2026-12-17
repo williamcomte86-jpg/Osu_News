@@ -1231,3 +1231,19 @@ body{background:radial-gradient(1100px 620px at 100% -8%,var(--glow),transparent
 
 /* header: menu stays on one line on small laptops (1000-1300 px) */
 @media (min-width:1001px) and (max-width:1300px){header{gap:.6rem}nav{gap:.7rem}nav a{font-size:.86rem;white-space:nowrap}nav .btn.small{padding:.35rem .8rem}}
+
+/* light mode fixes: elements made for a dark background stay readable on light surfaces */
+.hm-intro .btn.ghost,.ab-hero .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);box-shadow:none}
+.hm-intro .btn.ghost:hover,.ab-hero .btn.ghost:hover{background:rgba(255,255,255,.1);color:#fff;border-color:#fff}
+.hm-clock .tile{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.hm-clock .tile span{color:var(--soft);opacity:1}
+.hm-clock #release-note,.hm-clock .hm-note{color:var(--soft)}
+.hm-clock .out{color:var(--accent-text)}
+.so-card.tt .so-go,.so-card.ig .so-go{color:#14081a}
+.so-card.tt .so-txt small{color:#0f8aa3}.so-card.ig .so-txt small{color:#8a3fc7}
+:root[data-theme="dark"] .so-card.tt .so-txt small{color:#5fdcf2}:root[data-theme="dark"] .so-card.ig .so-txt small{color:#d9a6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .so-card.tt .so-txt small{color:#5fdcf2}:root:not([data-theme="light"]) .so-card.ig .so-txt small{color:#d9a6ff}}
+.er-code{color:#c8183f}:root[data-theme="dark"] .er-code{color:#ff8aa1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .er-code{color:#ff8aa1}}
+.er-off+.er-code{color:#1f7fb0}
+.gl-cat.c-gameplay{color:#145f86}.gl-cat.c-scores{color:#6e4f00}.gl-cat.c-mapping{color:#0f6a47}
