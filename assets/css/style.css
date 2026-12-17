@@ -1247,3 +1247,37 @@ body{background:radial-gradient(1100px 620px at 100% -8%,var(--glow),transparent
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .er-code{color:#ff8aa1}}
 .er-off+.er-code{color:#1f7fb0}
 .gl-cat.c-gameplay{color:#145f86}.gl-cat.c-scores{color:#6e4f00}.gl-cat.c-mapping{color:#0f6a47}
+
+/* ========== Light mode (Dec 2026 rework): soft pastel osu! look, same brand colours ========== */
+:root[data-theme="light"]{--bg:#f8f2f8;--surface:#ffffff;--surface-2:#f5edf6;--surface-3:#ebdfee;--ink:#1d1424;--soft:#53455e;--muted:#6c5f77;--line:#ecdfee;--line-strong:#d8c6dc;--accent-soft:#ffe1ee;--accent-text:#bf1d67;--glow:rgb(255 102 170 / .14);--header-bg:rgb(255 255 255 / .82)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f8f2f8;--surface:#ffffff;--surface-2:#f5edf6;--surface-3:#ebdfee;--ink:#1d1424;--soft:#53455e;--muted:#6c5f77;--line:#ecdfee;--line-strong:#d8c6dc;--accent-soft:#ffe1ee;--accent-text:#bf1d67;--glow:rgb(255 102 170 / .14);--header-bg:rgb(255 255 255 / .82)}}
+:root[data-theme="light"] body{background:radial-gradient(900px 520px at 100% -6%,rgb(255 102 170 / .16),transparent 62%) no-repeat,radial-gradient(800px 480px at -5% 0%,rgb(102 204 255 / .14),transparent 60%) no-repeat,var(--bg)}
+:root[data-theme="light"] .hm-intro,:root[data-theme="light"] .ab-hero{background:radial-gradient(90% 120% at 100% 0%,#ffd6e8 0%,transparent 60%),radial-gradient(80% 120% at 0% 100%,#d9efff 0%,transparent 55%),linear-gradient(135deg,#fff0f7,#f4ecff);color:var(--ink);border:1px solid #f3d3e4;box-shadow:0 18px 40px -22px rgb(192 31 105 / .35)}
+:root[data-theme="light"] .hm-intro h1,:root[data-theme="light"] .ab-hero h1{color:var(--ink)}
+:root[data-theme="light"] .hm-intro h1 span,:root[data-theme="light"] .ab-hero h1 span{color:var(--accent-text)}
+:root[data-theme="light"] .hm-kicker,:root[data-theme="light"] .ab-kicker{color:var(--accent-text)}
+:root[data-theme="light"] .hm-lead,:root[data-theme="light"] .ab-lead{color:var(--soft)}
+:root[data-theme="light"] .hm-intro .btn.ghost,:root[data-theme="light"] .ab-hero .btn.ghost{background:rgb(255 255 255 / .7);color:var(--ink);border:1px solid var(--line-strong)}
+:root[data-theme="light"] .hm-intro .btn.ghost:hover,:root[data-theme="light"] .ab-hero .btn.ghost:hover{background:#fff;color:var(--accent-text);border-color:var(--accent)}
+:root[data-theme="light"] .ab-ring{border-color:#3aa7e8}
+:root[data-theme="light"] .gl-hero,:root[data-theme="light"] .lg-hero{background:radial-gradient(70% 120% at 100% 0%,#ffe1ee 0%,transparent 60%),linear-gradient(135deg,#ffffff,#f7f0fa);border-color:#f0dfeb}
+:root[data-theme="light"] .hm-box,:root[data-theme="light"] .hm-clock,:root[data-theme="light"] .sb-block,:root[data-theme="light"] .sb-card,:root[data-theme="light"] .lg-sec,:root[data-theme="light"] .gl-card,:root[data-theme="light"] .ep-feature,:root[data-theme="light"] .ep-card,:root[data-theme="light"] .mw-card,:root[data-theme="light"] .so-card,:root[data-theme="light"] .so-m,:root[data-theme="light"] .sv-card,:root[data-theme="light"] .fa-card,:root[data-theme="light"] .hm-sn,:root[data-theme="light"] .ab-member,:root[data-theme="light"] .ab-day,:root[data-theme="light"] .ab-stats>div,:root[data-theme="light"] .card,:root[data-theme="light"] .stat{box-shadow:0 1px 2px rgb(60 20 70 / .05),0 6px 18px -10px rgb(60 20 70 / .18)}
+:root[data-theme="light"] .hm-tzbox .tz tr.me{background:linear-gradient(90deg,#ff66aa,#ff8cc2);color:#2b0a1c}
+:root[data-theme="light"] .fa-spot-bg::after{background:linear-gradient(100deg,rgba(40,14,48,.92) 30%,rgba(40,14,48,.6) 65%,rgba(40,14,48,.2))}
+:root[data-theme="light"] ::selection{background:#ffc2dc;color:#1d1424}
+@media (prefers-color-scheme:light){
+:root:not([data-theme="dark"]) body{background:radial-gradient(900px 520px at 100% -6%,rgb(255 102 170 / .16),transparent 62%) no-repeat,radial-gradient(800px 480px at -5% 0%,rgb(102 204 255 / .14),transparent 60%) no-repeat,var(--bg)}
+:root:not([data-theme="dark"]) .hm-intro,:root:not([data-theme="dark"]) .ab-hero{background:radial-gradient(90% 120% at 100% 0%,#ffd6e8 0%,transparent 60%),radial-gradient(80% 120% at 0% 100%,#d9efff 0%,transparent 55%),linear-gradient(135deg,#fff0f7,#f4ecff);color:var(--ink);border:1px solid #f3d3e4;box-shadow:0 18px 40px -22px rgb(192 31 105 / .35)}
+:root:not([data-theme="dark"]) .hm-intro h1,:root:not([data-theme="dark"]) .ab-hero h1{color:var(--ink)}
+:root:not([data-theme="dark"]) .hm-intro h1 span,:root:not([data-theme="dark"]) .ab-hero h1 span{color:var(--accent-text)}
+:root:not([data-theme="dark"]) .hm-kicker,:root:not([data-theme="dark"]) .ab-kicker{color:var(--accent-text)}
+:root:not([data-theme="dark"]) .hm-lead,:root:not([data-theme="dark"]) .ab-lead{color:var(--soft)}
+:root:not([data-theme="dark"]) .hm-intro .btn.ghost,:root:not([data-theme="dark"]) .ab-hero .btn.ghost{background:rgb(255 255 255 / .7);color:var(--ink);border:1px solid var(--line-strong)}
+:root:not([data-theme="dark"]) .hm-intro .btn.ghost:hover,:root:not([data-theme="dark"]) .ab-hero .btn.ghost:hover{background:#fff;color:var(--accent-text);border-color:var(--accent)}
+:root:not([data-theme="dark"]) .ab-ring{border-color:#3aa7e8}
+:root:not([data-theme="dark"]) .gl-hero,:root:not([data-theme="dark"]) .lg-hero{background:radial-gradient(70% 120% at 100% 0%,#ffe1ee 0%,transparent 60%),linear-gradient(135deg,#ffffff,#f7f0fa);border-color:#f0dfeb}
+:root:not([data-theme="dark"]) .hm-box,:root:not([data-theme="dark"]) .hm-clock,:root:not([data-theme="dark"]) .sb-block,:root:not([data-theme="dark"]) .sb-card,:root:not([data-theme="dark"]) .lg-sec,:root:not([data-theme="dark"]) .gl-card,:root:not([data-theme="dark"]) .ep-feature,:root:not([data-theme="dark"]) .ep-card,:root:not([data-theme="dark"]) .mw-card,:root:not([data-theme="dark"]) .so-card,:root:not([data-theme="dark"]) .so-m,:root:not([data-theme="dark"]) .sv-card,:root:not([data-theme="dark"]) .fa-card,:root:not([data-theme="dark"]) .hm-sn,:root:not([data-theme="dark"]) .ab-member,:root:not([data-theme="dark"]) .ab-day,:root:not([data-theme="dark"]) .ab-stats>div,:root:not([data-theme="dark"]) .card,:root:not([data-theme="dark"]) .stat{box-shadow:0 1px 2px rgb(60 20 70 / .05),0 6px 18px -10px rgb(60 20 70 / .18)}
+:root:not([data-theme="dark"]) .hm-tzbox .tz tr.me{background:linear-gradient(90deg,#ff66aa,#ff8cc2);color:#2b0a1c}
+:root:not([data-theme="dark"]) .fa-spot-bg::after{background:linear-gradient(100deg,rgba(40,14,48,.92) 30%,rgba(40,14,48,.6) 65%,rgba(40,14,48,.2))}
+:root:not([data-theme="dark"]) ::selection{background:#ffc2dc;color:#1d1424}
+}
