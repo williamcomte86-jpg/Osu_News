@@ -117,7 +117,8 @@ for p in g200[:50]:
         plays.append({"name": p["name"], "cc": p["cc"], "uid": p["id"], "pp": round(float(s["pp"]), 1), "acc": round(float(s.get("accuracy") or 0) * 100, 2),
                       "mods": mods, "miss": st.get("count_miss", st.get("miss", 0)) or 0, "fc": bool(s.get("perfect") or s.get("legacy_perfect") or s.get("is_perfect_combo")),
                       "title": bs.get("title", ""), "artist": bs.get("artist", ""), "version": bm.get("version", ""),
-                      "url": bm.get("url") or f"https://osu.ppy.sh/b/{bm.get('id', '')}", "date": when})
+                      "url": bm.get("url") or f"https://osu.ppy.sh/b/{bm.get('id', '')}", "date": when,
+                      "sid": bs.get("id") or bm.get("beatmapset_id"), "stars": round(float(bm.get("difficulty_rating") or 0), 2)})
 plays.sort(key=lambda x: x["pp"], reverse=True)
 plays = plays[:10]
 
