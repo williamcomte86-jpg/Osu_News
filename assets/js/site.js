@@ -221,7 +221,7 @@ async function keepOffline(x, keep) {
 }
 function saveButton(btn, x) {
   if (!btn) return;
-  const draw = () => { const on = isSaved(x.id); btn.textContent = on ? "♥ Saved (read it offline)" : "♡ Save for later"; btn.setAttribute("aria-pressed", on); };
+  const draw = () => { const on = isSaved(x.id); btn.textContent = on ? "Saved (read it offline)" : "Save for later"; btn.setAttribute("aria-pressed", on); };
   btn.onclick = () => {
     const on = isSaved(x.id), l = getSaved().filter(y => y.id !== x.id);
     if (!on) l.unshift({id: x.id, title: x.title, date: x.date, summary: x.summary || "", cover: x.cover || "", saved: Date.now()});
@@ -324,7 +324,7 @@ if (newsEl) loadNews().then(a => {
     if (typeof gcView === "function") gcView("/news/" + one._id, one.title);
     return;
   }
-  if (!a.length) { newsEl.innerHTML = empty("No news yet. Come back soon!"); return; }
+  if (!a.length) { newsEl.innerHTML = empty("No news yet"); return; }
   /* list grouped by day; only the newest news with an image is shown bigger, like a headline */
   let days = 30;
   const draw = () => {
@@ -389,7 +389,7 @@ const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cu
 function paintTheme() {
   const d = isDark(), btn = document.querySelector(".theme");
   if (btn) { btn.innerHTML = d ? SUN : MOON; btn.setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode"); btn.title = btn.getAttribute("aria-label"); }
-  const sheetBtn = document.querySelector(".sheet-theme"); if (sheetBtn) sheetBtn.textContent = d ? "☀ Light mode" : "☾ Dark mode";
+  const sheetBtn = document.querySelector(".sheet-theme"); if (sheetBtn) sheetBtn.textContent = d ? "Light mode" : "Dark mode";
   const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", bg)); // browser bar / phone status bar
 }
@@ -431,7 +431,7 @@ if (cd) {
   const note = document.getElementById("release-note");
   const tick = () => {
     const now = new Date(), next = nextRelease(now), ms = next - now;
-    if (7 * 864e5 - ms < 3 * 36e5) cd.innerHTML = '<p class="out">New episode is out now!</p>';
+    if (7 * 864e5 - ms < 3 * 36e5) cd.innerHTML = '<p class="out">New episode is out now</p>';
     else {
       const s = Math.floor(ms / 1000);
       cd.innerHTML = [[Math.floor(s / 86400), "days"], [Math.floor(s % 86400 / 3600), "hours"], [Math.floor(s % 3600 / 60), "min"], [s % 60, "sec"]]
@@ -460,7 +460,7 @@ if (tzEl) {
 const shareBar = (url, title) => `<p class="share"><span>Share:</span><button type="button" class="chip" data-copy="${esc(url)}">Copy link</button><a class="chip" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}">X</a>${navigator.share ? `<button type="button" class="chip" data-share="${esc(url)}" data-title="${esc(title)}">More…</button>` : ""}</p>`;
 document.addEventListener("click", e => {
   const c = e.target.closest("[data-copy]"), sh = e.target.closest("[data-share]");
-  if (c) navigator.clipboard.writeText(c.dataset.copy).then(() => { c.textContent = "Copied!"; setTimeout(() => c.textContent = "Copy link", 1500); }).catch(() => {});
+  if (c) navigator.clipboard.writeText(c.dataset.copy).then(() => { c.textContent = "Copied"; setTimeout(() => c.textContent = "Copy link", 1500); }).catch(() => {});
   if (sh) navigator.share({title: sh.dataset.title, url: sh.dataset.share}).catch(() => {});
 });
 
@@ -486,7 +486,7 @@ if (mapsEl) jsonDir("maps").then(a => {
   // a map is revealed with its episode: Monday (its date) at the weekly release hour (GMT)
   const out = m => Date.now() >= Date.parse(`${m.date}T${String(CONFIG.releaseHourGMT ?? 16).padStart(2, "0")}:00:00Z`);
   const shown = a.filter(m => m.title && !m.pending && out(m));
-  if (!shown.length) { mapsEl.innerHTML = empty("No map of the week yet. It is revealed with each Monday episode!"); return; }
+  if (!shown.length) { mapsEl.innerHTML = empty("No map of the week yet. It is revealed with each Monday episode."); return; }
   /* osu!-like colour for the star rating */
   const srColor = s => s < 2 ? "#4fc0ff" : s < 2.7 ? "#4fffd5" : s < 4 ? "#7cff4f" : s < 5.3 ? "#f6f05c" : s < 6.5 ? "#ff8068" : s < 7.5 ? "#ff3c71" : s < 8.5 ? "#6563de" : "#18158e";
   const stars = m => m.stars ? `<span class="mw-sr" style="--sr:${srColor(+m.stars)}">★ ${Number(m.stars).toFixed(2)}</span>` : "";
@@ -496,7 +496,7 @@ if (mapsEl) jsonDir("maps").then(a => {
   mapsEl.innerHTML = `<article class="mw-top">${bgOf(top) ? `<img class="mw-bg" src="${esc(bgOf(top))}" alt="" loading="lazy">` : ""}
     <div class="mw-top-in">
       ${imgOf(top) ? `<img class="mw-cover" src="${esc(imgOf(top))}" alt="" loading="lazy">` : ""}
-      <div class="mw-info"><p class="mw-k">🏆 This week · episode of ${fmt(top.date)}</p><h2>${esc(top.title)}</h2>
+      <div class="mw-info"><p class="mw-k">This week · episode of ${fmt(top.date)}</p><h2>${esc(top.title)}</h2>
         <p class="mw-by">${esc(top.artist || "")}${top.mapper ? ` · mapped by <b>${esc(top.mapper)}</b>` : ""}</p>
         <p class="mw-meta">${top.difficulty ? `<span>[${esc(top.difficulty)}]</span>` : ""}${stars(top)}${top.mode ? `<span>${esc(top.mode)}</span>` : ""}</p>
         ${top.note ? `<p class="mw-note">“${esc(top.note)}”</p>` : ""}
@@ -642,7 +642,7 @@ const evBadges = e => {
 };
 const evTile = e => `<a class="ev-tile" href="event?id=${encodeURIComponent(e._id)}">${evLogo(e)}<span class="ev-tile-main"><strong>${esc(e.title)}</strong><small>${evDates(e)}${e.mode ? ` · ${esc(e.mode)}` : ""}</small></span><span class="ev-tile-badges">${evBadges(e)}</span></a>`;
 const evRow = (e, past) => {
-  const where = e.location ? `${flagImg(e.locationCC)}${esc(e.location)}` : evFormat(e) === "Online" || !evFormat(e) ? `<span class="ev-globe" aria-hidden="true">🌐</span>Online` : "";
+  const where = e.location ? `${flagImg(e.locationCC)}${esc(e.location)}` : evFormat(e) === "Online" || !evFormat(e) ? `<span class="ev-globe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg></span>Online` : "";
   const win = past ? evWinner(e) : "";
   const third = past ? (win ? `<span class="ev-stat ev-s1"><b>${flagImg(ccOfName(win))}${esc(win)}</b><small>Winner</small></span>` : `<span class="ev-stat ev-s1"><b>—</b><small>Winner</small></span>`)
     : `<span class="ev-stat ev-s1"><b>${esc(e.teams || "—")}</b><small>${/^\d+\+?$/.test(String(e.teams || "")) ? "Teams" : "Participants"}</small></span>`;
@@ -671,7 +671,7 @@ if (evEl) loadEvents().then(a => {
     const list = tabs[tab];
     evEl.innerHTML = `<section class="ev-block"><div class="ev-head"><h2>Ongoing events</h2><div class="ev-tabs" role="tablist">${[["featured", "Featured"], ["today", "Today"], ["all", "All"]].map(([k, l]) => `<button class="ev-tab" role="tab" type="button" data-t="${k}" aria-selected="${k === tab}">${l}<span>${tabs[k].length}</span></button>`).join("")}</div></div>
       ${list.length ? `<div class="ev-tiles">${list.map(evTile).join("")}</div>` : `<p class="ev-empty">${tab === "today" ? "No event with matches today." : tab === "featured" ? "No featured event right now." : "No event in progress right now."}</p>`}</section>
-      <section class="ev-block"><div class="ev-head"><h2>Upcoming events</h2></div>${later.length ? `<div class="ev-list">${byMonth(later)}</div>` : '<p class="ev-empty">No upcoming event yet. Come back soon!</p>'}</section>
+      <section class="ev-block"><div class="ev-head"><h2>Upcoming events</h2></div>${later.length ? `<div class="ev-list">${byMonth(later)}</div>` : '<p class="ev-empty">No upcoming event yet</p>'}</section>
       ${past.length ? `<section class="ev-block"><div class="ev-head"><h2>Past events</h2><span class="ev-count">${past.length}</span></div><div class="ev-list">${byMonth(past.slice(0, pastShown), true)}</div>${past.length > pastShown ? `<button class="chip ev-more" type="button">Show more past events</button>` : ""}</section>` : ""}`;
     evEl.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
     const more = evEl.querySelector(".ev-more"); if (more) more.onclick = () => { pastShown += PAST_STEP; draw(); };
@@ -804,10 +804,10 @@ if (voteEl) jsonDir("votes").then(a => {
   const left = ends ? Math.max(0, Math.ceil((+ends - Date.now()) / 36e5)) : 0;
   const url = CONFIG.discordServerId && v.discord.channel_id ? `https://discord.com/channels/${CONFIG.discordServerId}/${v.discord.channel_id}/${v.discord.message_id}` : CONFIG.discord;
   const status = open ? `Open · ${left > 48 ? Math.ceil(left / 24) + " days" : left + " h"} left` : v.closed ? "Closed" : "Counting the votes…";
-  voteEl.innerHTML = `<section class="vote card"><div class="vote-head"><div><p class="kick">Community vote · episode of ${fmt(v.week)}</p><h2>${open ? "Vote for the next map of the week!" : v.winner != null ? "The community has chosen!" : "Community vote"}</h2><p class="hint">${status}${total ? ` · ${total} vote${total > 1 ? "s" : ""}` : ""} · counts updated every 2 hours</p></div>${open ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Vote on Discord</a>` : ""}</div>
+  voteEl.innerHTML = `<section class="vote card"><div class="vote-head"><div><p class="kick">Community vote · episode of ${fmt(v.week)}</p><h2>${open ? "Vote for the next map of the week" : v.winner != null ? "The community has chosen!" : "Community vote"}</h2><p class="hint">${status}${total ? ` · ${total} vote${total > 1 ? "s" : ""}` : ""} · counts updated every 2 hours</p></div>${open ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Vote on Discord</a>` : ""}</div>
     <div class="grid vote-grid">${v.candidates.map((c, i) => {
       const pct = total ? Math.round((c.votes || 0) * 100 / total) : 0, win = i === v.winner;
-      return `<article class="card cand${win ? " win" : ""}">${c.image && okUrl(c.image) ? `<img class="cover" src="${esc(c.image)}" alt="" loading="lazy">` : ""}${win ? `<p class="badge">🏆 Winner</p>` : ""}<h3><a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.title)}</a></h3><p>${esc(c.artist)} · mapped by <strong>${esc(c.mapper)}</strong></p><p class="mapmeta"><span>[${esc(c.difficulty)}]</span><span class="stars">★ ${Number(c.stars || 0).toFixed(2)}</span></p>
+      return `<article class="card cand${win ? " win" : ""}">${c.image && okUrl(c.image) ? `<img class="cover" src="${esc(c.image)}" alt="" loading="lazy">` : ""}${win ? `<p class="badge">Winner</p>` : ""}<h3><a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.title)}</a></h3><p>${esc(c.artist)} · mapped by <strong>${esc(c.mapper)}</strong></p><p class="mapmeta"><span>[${esc(c.difficulty)}]</span><span class="stars">★ ${Number(c.stars || 0).toFixed(2)}</span></p>
         <div class="bar" role="img" aria-label="${pct}% of the votes"><span style="width:${pct}%"></span></div><p class="hint">${c.votes || 0} vote${(c.votes || 0) > 1 ? "s" : ""} · ${pct}%</p></article>`;
     }).join("")}</div></section>`;
 }).catch(() => {});
@@ -825,7 +825,7 @@ if (savedEl) {
     const l = getSaved();
     if (bar) { bar.hidden = !l.length; cnt.textContent = `${l.length} saved article${l.length > 1 ? "s" : ""}`; }
     savedEl.innerHTML = l.length ? l.map(x => `<article class="sv-card"><a href="article?id=${encodeURIComponent(x.id)}">${x.cover && okUrl(x.cover) ? `<img src="${esc(x.cover)}" alt="" loading="lazy">` : `<span class="sv-ph"></span>`}<span class="sv-b"><time datetime="${esc(x.date)}">${fmt(x.date)}</time><b>${esc(x.title)}</b><span>${esc(x.summary)}</span></span></a><button type="button" class="sv-del" data-unsave="${esc(x.id)}" aria-label="Remove ${esc(x.title)} from saved">♥ Remove</button></article>`).join("")
-      : `<div class="sv-empty"><div class="er-circle sv-heart" aria-hidden="true"><span class="er-x">♡</span></div><h2>Nothing saved yet</h2><p>Open an article and tap <strong>♡ Save for later</strong>: it will be listed here, and readable without connection in the app.</p><a class="btn" href="articles">Browse the articles</a></div>`;
+      : `<div class="sv-empty"><div class="er-circle sv-heart" aria-hidden="true"><span class="er-x">♡</span></div><h2>Nothing saved yet</h2><p>Open an article and tap <strong>Save for later</strong>: it will be listed here, and readable without connection in the app.</p><a class="btn" href="articles">Browse the articles</a></div>`;
   };
   savedEl.onclick = e => { const id = e.target.dataset.unsave; if (!id) return; const x = getSaved().find(y => y.id === id); setSaved(getSaved().filter(y => y.id !== id)); if (x) keepOffline(x, false); draw(); };
   const clr = document.getElementById("sv-clear");
@@ -865,7 +865,7 @@ if (glEl) loadGlossary().then(list => {
     const groups = {}; if (v) groups["Results"] = r; else r.forEach(g => (groups[letter(g.term)] = groups[letter(g.term)] || []).push(g));
     const letters = Object.keys(groups);
     azEl.innerHTML = v ? "" : ["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(L => letters.includes(L) ? `<a href="#gl-${L === "#" ? "num" : L}">${L}</a>` : `<span aria-hidden="true">${L}</span>`).join("");
-    glEl.innerHTML = r.length ? letters.map(L => `<section class="gl-group" id="gl-${L === "#" ? "num" : L}"><h2 class="gl-letter">${L}</h2><div class="gl-grid">${groups[L].map(card).join("")}</div></section>`).join("") : empty("No term matches your search. Try another word, or ask us to add it!");
+    glEl.innerHTML = r.length ? letters.map(L => `<section class="gl-group" id="gl-${L === "#" ? "num" : L}"><h2 class="gl-letter">${L}</h2><div class="gl-grid">${groups[L].map(card).join("")}</div></section>`).join("") : empty("No term matches your search. Try another word, or ask us to add it.");
     catsEl.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { cat = b.dataset.cat; draw(); });
   };
   const focusTerm = t => { const el = document.getElementById(t); if (!el) return; document.querySelectorAll(".gl-card.hl").forEach(x => x.classList.remove("hl")); el.classList.add("hl"); el.scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); };
@@ -875,7 +875,7 @@ if (glEl) loadGlossary().then(list => {
     const cp = e.target.closest("[data-copy]");
     if (cp) {
       const u = `${location.origin}${location.pathname}#${encodeURIComponent(cp.dataset.copy)}`;
-      const ok = () => { cp.textContent = "Link copied!"; cp.classList.add("done"); setTimeout(() => { cp.textContent = "Copy link"; cp.classList.remove("done"); }, 1600); };
+      const ok = () => { cp.textContent = "Link copied"; cp.classList.add("done"); setTimeout(() => { cp.textContent = "Copy link"; cp.classList.remove("done"); }, 1600); };
       (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(ok).catch(() => { history.replaceState(null, "", "#" + encodeURIComponent(cp.dataset.copy)); ok(); });
     }
   });
@@ -905,7 +905,7 @@ if (subForm) {
   };
   const CAT_KEYS = {tournament: "Competitive / tournament", record: "Record / top play", update: "Game update", mapping: "Mapping", community: "Community / art / events", other: "Other"};
   const cat = () => (subForm.querySelector('[name="category"]:checked') || {}).value || "Other";
-  const showCat = () => { const t = TIPS[cat()]; $("#s_title").placeholder = t[0]; byId("sb-cat-tip").textContent = "💡 " + t[1]; };
+  const showCat = () => { const t = TIPS[cat()]; $("#s_title").placeholder = t[0]; byId("sb-cat-tip").textContent = t[1]; };
   const counts = () => subForm.querySelectorAll(".sb-count").forEach(c => { const f = byId(c.dataset.for); c.textContent = `${f.value.length} / ${f.maxLength}`; c.classList.toggle("warn", f.value.length > f.maxLength * .9); });
   const addLink = (val = "") => { const n = linksEl.children.length; if (n >= 3) return; linksEl.insertAdjacentHTML("beforeend", `<div class="sb-link"><input name="link" type="url" inputmode="url" placeholder="https://" aria-label="Source link ${n + 1}"><button type="button" class="sb-del" aria-label="Remove this link">✕</button></div>`); linksEl.lastElementChild.querySelector("input").value = val; byId("sb-add-link").hidden = linksEl.children.length >= 3; };
   linksEl.addEventListener("click", e => { const d = e.target.closest(".sb-del"); if (d) { d.parentElement.remove(); byId("sb-add-link").hidden = false; save(); } });
@@ -1007,7 +1007,7 @@ if (subForm) {
     } finally { go.disabled = false; go.textContent = "Send my tip"; }
   };
   subForm.onsubmit = e => { e.preventDefault(); const d = check(); if (!d) return; if (API) direct(d); else byMail(d); };
-  const copy = (btn, txt, label) => (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { btn.textContent = "Copied!"; setTimeout(() => btn.textContent = label, 1600); });
+  const copy = (btn, txt, label) => (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = label, 1600); });
   byId("sb-copy").onclick = e => { const b = e.currentTarget; copy(b, last, "Copy my tip").catch(() => { b.textContent = "Select and copy the text below"; b.insertAdjacentHTML("afterend", `<textarea class="sb-raw" rows="6" readonly>${esc(last)}</textarea>`); }); };
   byId("sb-copy-code").onclick = e => copy(e.currentTarget, byId("sent-code").textContent, "Copy").catch(() => {});
   const reset = () => { subForm.reset(); [...linksEl.children].slice(1).forEach(x => x.remove()); byId("sb-add-link").hidden = false; ["title", "details", "link"].forEach(k => err(k, "")); byId("e_send").textContent = ""; setShot(null); try { localStorage.removeItem(KEY); } catch (e) {} showCat(); counts(); };
@@ -1020,8 +1020,8 @@ if (subForm) {
   const statusCard = t => {
     const idx = t.status === "not_used" ? 2 : STEPS.findIndex(s => s[0] === t.status);
     const steps = STEPS.map(([k, l], i) => `<li class="${i < idx ? "done" : i === idx ? "cur" : ""}${t.status === "not_used" && i === 2 ? " no" : ""}">${t.status === "not_used" && i === 2 ? "Not used this time" : l}</li>`).join("");
-    const msg = t.status === "used" ? (t.episode ? `🎉 Your tip is in the episode of <b>${fmt(t.episode)}</b>. Thank you!` : "🎉 Your tip was used. Thank you!")
-      : t.status === "not_used" ? "We could not use this one, but thank you! Keep them coming." : t.status === "checking" ? "The team is checking your tip right now." : "The team got your tip and will look at it soon.";
+    const msg = t.status === "used" ? (t.episode ? `Your tip is in the episode of <b>${fmt(t.episode)}</b>. Thank you.` : "Your tip was used. Thank you.")
+      : t.status === "not_used" ? "We could not use this one, but thank you. Keep them coming." : t.status === "checking" ? "The team is checking your tip right now." : "The team got your tip and will look at it soon.";
     return `<div class="sb-status"><div class="sb-status-top"><b>${esc(t.code)}</b><span>${esc(t.title)}</span></div><ol class="sb-steps-bar">${steps}</ol><p>${msg}</p></div>`;
   };
   const track = async code => {
@@ -1045,7 +1045,7 @@ if (subForm) {
       const j = await fetch(API + "/wall").then(r => r.json()); const el = byId("scouts-list"); byId("scouts").hidden = false;
       const cls = t => t === "Elite scout" ? "t3" : t === "Super scout" ? "t2" : "t1";
       el.innerHTML = (j.scouts || []).length ? `<div class="sb-scouts">${j.scouts.map((s, i) => `<div class="sb-scout ${cls(s.tier)}"><span class="sb-rank">${i + 1}</span><span class="sb-scout-main"><b>${esc(s.name)}</b><small>${esc(s.tier)} · ${s.count} tip${s.count > 1 ? "s" : ""} used</small></span></div>`).join("")}</div>`
-        : `<p class="sb-empty">No scout yet. Your tip could be the first one on this wall!</p>`;
+        : `<p class="sb-empty">No scout yet. Your tip could be the first one on this wall.</p>`;
     } catch (e) {}
   };
   if (API) {
@@ -1072,7 +1072,7 @@ if (CONFIG.onesignalAppId && page !== "admin.html" && location.protocol === "htt
   const pushBtns = () => document.querySelectorAll("[data-push]");
   OneSignalDeferred.push(async OneSignal => {
     await OneSignal.init({appId: CONFIG.onesignalAppId, ...(CONFIG.onesignalSafariId ? {safari_web_id: CONFIG.onesignalSafariId} : {}), serviceWorkerPath: "push/onesignal/OneSignalSDKWorker.js", serviceWorkerParam: {scope: "/push/onesignal/"}, allowLocalhostAsSecureOrigin: true});
-    const draw = () => { const on = OneSignal.User.PushSubscription.optedIn; pushBtns().forEach(b => { b.hidden = false; b.textContent = on ? "🔔 Notifications on (turn off)" : "🔔 Get notifications"; }); };
+    const draw = () => { const on = OneSignal.User.PushSubscription.optedIn; pushBtns().forEach(b => { b.hidden = false; b.textContent = on ? "Notifications on (turn off)" : "Get notifications"; }); };
     pushBtns().forEach(b => b.onclick = async () => {
       if (isIOS && !isStandalone()) { setSheet(false); iosHelp.querySelector("h2").textContent = "Install the app first"; iosHelp.showModal(); return; }
       if (OneSignal.User.PushSubscription.optedIn) await OneSignal.User.PushSubscription.optOut();
@@ -1117,7 +1117,7 @@ if (rkEl) (async () => {
       <span class="rk-pod-n">#${p.r}</span>${avatar(p.id, null, 72)}<h3>${flagImg(p.cc)}${prof(p.id, p.name)}</h3>
       <p class="rk-pod-pp">${num(Math.round(p.pp))}<small>pp</small></p><p class="rk-pod-meta">${p.acc ? p.acc.toFixed(2) + "% acc" : ""}${list !== "global" && p.g ? ` · #${num(p.g)} global` : ""}</p>${arrow(p.d, p.new)}</div>`).join("")}</div>`;
     const body = rows.filter(p => q || p.r > 3).map(p => `<div class="rk-line"><span class="rk-n">#${p.r}</span>${arrow(p.d, p.new)}<span class="rk-who">${avatar(p.id, null, 30)}${flagImg(p.cc)}${prof(p.id, p.name)}${list !== "global" && p.g ? `<small>#${num(p.g)} global</small>` : ""}</span><span class="rk-acc">${p.acc ? p.acc.toFixed(2) + "%" : ""}</span><span class="rk-pp">${num(Math.round(p.pp))}pp</span></div>`).join("");
-    return `<div class="rk-bar"><div class="rk-chips" role="tablist" aria-label="Ranking">${Object.keys(d.lists).map(k => `<button class="chip rk-c" type="button" data-l="${esc(k)}" aria-pressed="${k === list}">${k === "global" ? '<span aria-hidden="true">🌍</span>' : flagImg(k)}${esc(label(k))}</button>`).join("")}</div>
+    return `<div class="rk-bar"><div class="rk-chips" role="tablist" aria-label="Ranking">${Object.keys(d.lists).map(k => `<button class="chip rk-c" type="button" data-l="${esc(k)}" aria-pressed="${k === list}">${k === "global" ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>' : flagImg(k)}${esc(label(k))}</button>`).join("")}</div>
       <input class="rk-search" type="search" placeholder="Find a player" aria-label="Find a player" value="${esc(q)}"></div>
       ${podium}<div class="rk-head"><span>Rank</span><span>Change</span><span>Player</span><span>Accuracy</span><span>Performance</span></div><div class="rk-lines">${body || empty("No player matches your search.")}</div>`;
   };
@@ -1138,7 +1138,7 @@ if (rkEl) (async () => {
     const by = {place: (a, b) => (a.place || 99) - (b.place || 99) || (a.avg || 1e9) - (b.avg || 1e9), avg: (a, b) => (a.avg || 1e9) - (b.avg || 1e9), best: (a, b) => (a.best || 1e9) - (b.best || 1e9), az: (a, b) => a.name.localeCompare(b.name)};
     teams.sort(by[sort]);
     const champ = owc.teams.find(t => res[t.cc] === "1");
-    const medal = p => p === 1 ? '<span class="owc-medal gold">🏆 Champion</span>' : p === 2 ? '<span class="owc-medal silver">2nd place</span>' : p === 3 ? '<span class="owc-medal bronze">3rd place</span>' : "";
+    const medal = p => p === 1 ? '<span class="owc-medal gold">Champion</span>' : p === 2 ? '<span class="owc-medal silver">2nd place</span>' : p === 3 ? '<span class="owc-medal bronze">3rd place</span>' : "";
     const card = t => `<article class="owc-team${t.place && t.place <= 3 ? " top" + t.place : ""}"><div class="owc-head">${flagImg(t.cc, "flg big")}<div><h3>${esc(t.name)}</h3><p>${t.avg ? `Team average <b>#${num(t.avg)}</b>` : `${t.players.length} players`}</p></div>${medal(t.place)}</div>
       <ol>${t.players.map(p => `<li>${avatar(p.id, p.avatar, 30)}<span class="owc-name"><span class="owc-n">${prof(p.id, p.name || p.listed)}${p.cap ? '<span class="owc-cap" title="Captain">C</span>' : ""}</span><small>${p.rank ? `${num(Math.round(p.pp || 0))}pp${p.crank ? ` · #${num(p.crank)} ${esc(t.cc)}` : ""}` : "rank not available yet"}</small></span>${p.rank ? `<span class="owc-r"><b>#${num(p.rank)}</b>${arrow(p.prev ? p.prev - p.rank : null)}</span>` : '<span class="owc-r"><b class="muted">—</b></span>'}</li>`).join("")}</ol></article>`;
     return `<div class="owc-hero">${champ ? `<div class="owc-champ">${flagImg(champ.cc, "flg big")}<div><small>osu! World Cup ${owcYear} champion</small><strong>${esc(regionName(champ.cc))}</strong></div></div>` : ""}
@@ -1299,7 +1299,7 @@ if (document.querySelector(".hm")) {
   loadVideos().then(vs => {
     const eps = vs.filter(v => !v.short), shorts = vs.filter(v => v.short).slice(0, 2), v = eps[0];
     if (!v) {
-      epEl.innerHTML = CONFIG.youtubeChannelId.startsWith("UC") ? `<div class="hm-head"><h2>Latest episode</h2><a href="episodes">All episodes →</a></div><div class="yt-lite"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UULF${CONFIG.youtubeChannelId.slice(2)}&hl=en" title="Latest Osu_News videos" loading="lazy" allowfullscreen></iframe></div>` : empty("The first episode is coming soon!");
+      epEl.innerHTML = CONFIG.youtubeChannelId.startsWith("UC") ? `<div class="hm-head"><h2>Latest episode</h2><a href="episodes">All episodes →</a></div><div class="yt-lite"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UULF${CONFIG.youtubeChannelId.slice(2)}&hl=en" title="Latest Osu_News videos" loading="lazy" allowfullscreen></iframe></div>` : empty("The first episode is coming soon");
       return;
     }
     const n = epNum(v.title);
@@ -1331,8 +1331,8 @@ if (document.querySelector(".hm")) {
     const m = maps.filter(x => x.title && !x.pending && isOut(x))[0];
     const vote = votes.find(v => !v.pending && !v.closed && v.ends_at && +new Date(v.ends_at) > Date.now() && (v.candidates || []).length);
     const img = m && [m.custom, m.image].find(x => x && okUrl(x));
-    mapEl.innerHTML = `<div class="hm-head"><h2>Map of the week</h2><a href="maps">All maps →</a></div>` + (m ? `<a class="hm-map-card" href="maps">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<span class="hm-map-txt"><b>${esc(m.title)}</b><small>${esc(m.artist || "")}${m.mapper ? ` · mapped by ${esc(m.mapper)}` : ""}</small><span class="hm-map-meta">${m.difficulty ? `<i>[${esc(m.difficulty)}]</i>` : ""}${m.stars ? `<i class="stars">★ ${Number(m.stars).toFixed(2)}</i>` : ""}</span></span></a>` : empty("Revealed with Monday's episode!"))
-      + (vote ? `<a class="hm-vote" href="maps">🗳️ Community vote open: pick the next map!</a>` : `<p class="hm-small"><a data-link="mapsSubmit" href="${esc(CONFIG.mapsSubmit)}" target="_blank" rel="noopener">Submit your map →</a></p>`);
+    mapEl.innerHTML = `<div class="hm-head"><h2>Map of the week</h2><a href="maps">All maps →</a></div>` + (m ? `<a class="hm-map-card" href="maps">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<span class="hm-map-txt"><b>${esc(m.title)}</b><small>${esc(m.artist || "")}${m.mapper ? ` · mapped by ${esc(m.mapper)}` : ""}</small><span class="hm-map-meta">${m.difficulty ? `<i>[${esc(m.difficulty)}]</i>` : ""}${m.stars ? `<i class="stars">★ ${Number(m.stars).toFixed(2)}</i>` : ""}</span></span></a>` : empty("Revealed with Monday's episode"))
+      + (vote ? `<a class="hm-vote" href="maps">Community vote open: pick the next map</a>` : `<p class="hm-small"><a data-link="mapsSubmit" href="${esc(CONFIG.mapsSubmit)}" target="_blank" rel="noopener">Submit your map →</a></p>`);
   });
 
   /* newest Featured Artists */
@@ -1360,7 +1360,7 @@ if (epFeat) {
   loadVideos().then(vs => {
     const eps = vs.filter(v => !v.short), shorts = vs.filter(v => v.short);
     if (!eps.length && !shorts.length) {
-      epFeat.innerHTML = CONFIG.youtubeChannelId.startsWith("UC") ? `<div class="yt-lite big"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UULF${CONFIG.youtubeChannelId.slice(2)}&hl=en" title="Latest Osu_News videos" loading="lazy" allowfullscreen></iframe></div>` : empty("The first episode is coming soon!");
+      epFeat.innerHTML = CONFIG.youtubeChannelId.startsWith("UC") ? `<div class="yt-lite big"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UULF${CONFIG.youtubeChannelId.slice(2)}&hl=en" title="Latest Osu_News videos" loading="lazy" allowfullscreen></iframe></div>` : empty("The first episode is coming soon");
       return;
     }
     const feature = v => {
