@@ -1545,3 +1545,16 @@ if (pkNums) {
     if (s.updated) $id("pk-upd").textContent = `Updated on ${fmt(s.updated)}. We started in December 2026.`;
   });
 }
+
+/* ---------- Episodes page: most watched Shorts of the week, all platforms (data/videos/top-shorts.json, written by the stats dashboard) ---------- */
+const epTop = document.getElementById("ep-top");
+if (epTop) fetch("data/videos/top-shorts.json?v=" + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
+  const items = ((d && d.items) || []).filter(i => i && okUrl(i.url));
+  if (!items.length || Date.now() - new Date(d.updated + "T12:00:00Z") > 10 * 864e5) return;
+  const cls = {YouTube: "yt", TikTok: "tt", Instagram: "ig"};
+  epTop.innerHTML = items.map((i, n) => `<li><a class="ep-top-i" href="${esc(i.url)}" target="_blank" rel="noopener">
+    <span class="ep-top-th ${cls[i.platform] || ""}">${i.thumb && /^https:\/\/i\.ytimg\.com\//.test(i.thumb) ? `<img src="${esc(i.thumb)}" alt="" loading="lazy" decoding="async">` : ""}<b class="mono">${n + 1}</b></span>
+    <span class="ep-top-t"><strong>${esc(i.title)}</strong><small><span class="ep-top-p ${cls[i.platform] || ""}">${esc(i.platform)}</span><span class="mono">${num(i.views)} views</span></small></span></a></li>`).join("");
+  $id("ep-top-upd").textContent = "Updated " + new Date(d.updated + "T12:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
+  $id("ep-top-wrap").hidden = false;
+}).catch(() => {});
