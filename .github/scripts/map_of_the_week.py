@@ -58,6 +58,7 @@ def fill(data):
         "mapper": ", ".join(owners) if owners else s.get("creator", ""),
         "difficulty": b.get("version", ""), "stars": round(float(b.get("difficulty_rating", 0)), 2),
         "mode": MODES.get(b.get("mode"), b.get("mode", "")),
+        "bpm": round(float(b.get("bpm") or s.get("bpm") or 0)) or None, "length": b.get("total_length") or None, "storyboard": bool(s.get("storyboard")), 
         "image": covers.get("cover@2x") or covers.get("cover") or f"https://assets.ppy.sh/beatmaps/{s['id']}/covers/cover.jpg",
         "link": f"https://osu.ppy.sh/beatmapsets/{s['id']}#{b.get('mode', 'osu')}/{b['id']}",
     })
