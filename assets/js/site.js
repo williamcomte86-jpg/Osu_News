@@ -482,23 +482,46 @@ if (calEl) {
 
 /* ---------- Maps of the week, episodes, partners ---------- */
 const jsonDir = d => loadFolder(d, t => JSON.parse(t));
+/* ---------- Anti-spoiler: the next map of the week stays hidden until its episode is out (Monday, release hour GMT) ---------- */
+const mapRelease = m => Date.parse(`${m.date}T${String(CONFIG.releaseHourGMT ?? 16).padStart(2, "0")}:00:00Z`);
+const upcomingMap = maps => maps.filter(m => !m.error && mapRelease(m) > Date.now() && mapRelease(m) - Date.now() < 8 * 864e5)
+  .sort((a, b) => mapRelease(a) - mapRelease(b))[0];
+const leftTxt = ms => { const s = Math.max(0, Math.floor(ms / 1e3)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60;
+  return (d ? `${d}d ` : "") + `${String(h).padStart(2, "0")}h ${String(mi).padStart(2, "0")}m ${String(se).padStart(2, "0")}s`; };
+/* never puts the hidden map's title or image in the page: only its release time */
+const spoilerCard = (m, small) => `<div class="mw-spoiler${small ? " small" : ""}" role="note" aria-label="Map of the week, hidden until the episode is out">
+  <span class="mw-sp-circle" aria-hidden="true"><i></i></span>
+  <div class="mw-sp-txt"><p class="mw-sp-k">Spoiler protection</p><b>The next map of the week is hidden</b>
+  <small>Revealed with the episode on ${new Date(mapRelease(m)).toLocaleString("en-GB", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC"})} GMT</small>
+  <span class="mw-sp-left mono" data-release="${mapRelease(m)}">${leftTxt(mapRelease(m) - Date.now())}</span></div></div>`;
+/* ticks every countdown on the page, and reloads the block once the episode is out */
+const tickSpoilers = onReveal => {
+  const t = setInterval(() => {
+    const els = document.querySelectorAll(".mw-sp-left[data-release]");
+    if (!els.length) return clearInterval(t);
+    els.forEach(el => { const ms = +el.dataset.release - Date.now(); el.textContent = leftTxt(ms); if (ms <= 0) { clearInterval(t); onReveal(); } });
+  }, 1000);
+};
 const link = (u, label) => okUrl(u) && u ? `<p><a href="${esc(u)}" target="_blank" rel="noopener">${label}</a></p>` : "";
 const mapsEl = document.getElementById("maps-list");
 if (mapsEl) jsonDir("maps").then(a => {
   // a map is revealed with its episode: Monday (its date) at the weekly release hour (GMT)
   const out = m => Date.now() >= Date.parse(`${m.date}T${String(CONFIG.releaseHourGMT ?? 16).padStart(2, "0")}:00:00Z`);
   const shown = a.filter(m => m.title && !m.pending && out(m));
-  if (!shown.length) { mapsEl.innerHTML = empty("No map of the week yet. It is revealed with each Monday episode."); return; }
+  const next = upcomingMap(a);
+  const teaser = next ? spoilerCard(next) : "";
+  if (next) tickSpoilers(() => location.reload());
+  if (!shown.length) { mapsEl.innerHTML = teaser || empty("No map of the week yet. It is revealed with each Monday episode."); return; }
   /* osu!-like colour for the star rating */
   const srColor = s => s < 2 ? "#4fc0ff" : s < 2.7 ? "#4fffd5" : s < 4 ? "#7cff4f" : s < 5.3 ? "#f6f05c" : s < 6.5 ? "#ff8068" : s < 7.5 ? "#ff3c71" : s < 8.5 ? "#6563de" : "#18158e";
   const stars = m => m.stars ? `<span class="mw-sr" style="--sr:${srColor(+m.stars)}">★ ${Number(m.stars).toFixed(2)}</span>` : "";
   const imgOf = m => [m.custom, m.image].find(x => x && okUrl(x)) || "";
   const bgOf = m => [m.custom, m.image, m.background].find(x => x && okUrl(x)) || "";
   const [top, ...rest] = shown;
-  mapsEl.innerHTML = `<article class="mw-top">${bgOf(top) ? `<img class="mw-bg" src="${esc(bgOf(top))}" alt="" loading="lazy">` : ""}
+  mapsEl.innerHTML = teaser + `<article class="mw-top">${bgOf(top) ? `<img class="mw-bg" src="${esc(bgOf(top))}" alt="" loading="lazy">` : ""}
     <div class="mw-top-in">
       ${imgOf(top) ? `<img class="mw-cover" src="${esc(imgOf(top))}" alt="" loading="lazy">` : ""}
-      <div class="mw-info"><p class="mw-k">This week · episode of ${fmt(top.date)}</p><h2>${esc(top.title)}</h2>
+      <div class="mw-info"><p class="mw-k">${next ? "Last week" : "This week"} · episode of ${fmt(top.date)}</p><h2>${esc(top.title)}</h2>
         <p class="mw-by">${esc(top.artist || "")}${top.mapper ? ` · mapped by <b>${esc(top.mapper)}</b>` : ""}</p>
         <p class="mw-meta">${top.difficulty ? `<span>[${esc(top.difficulty)}]</span>` : ""}${stars(top)}${top.mode ? `<span>${esc(top.mode)}</span>` : ""}</p>
         ${top.note ? `<p class="mw-note">“${esc(top.note)}”</p>` : ""}
@@ -1333,7 +1356,9 @@ if (document.querySelector(".hm")) {
     const m = maps.filter(x => x.title && !x.pending && isOut(x))[0];
     const vote = votes.find(v => !v.pending && !v.closed && v.ends_at && +new Date(v.ends_at) > Date.now() && (v.candidates || []).length);
     const img = m && [m.custom, m.image].find(x => x && okUrl(x));
-    mapEl.innerHTML = `<div class="hm-head"><h2>Map of the week</h2><a href="maps">All maps →</a></div>` + (m ? `<a class="hm-map-card" href="maps">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<span class="hm-map-txt"><b>${esc(m.title)}</b><small>${esc(m.artist || "")}${m.mapper ? ` · mapped by ${esc(m.mapper)}` : ""}</small><span class="hm-map-meta">${m.difficulty ? `<i>[${esc(m.difficulty)}]</i>` : ""}${m.stars ? `<i class="stars">★ ${Number(m.stars).toFixed(2)}</i>` : ""}</span></span></a>` : empty("Revealed with Monday's episode"))
+    const next = upcomingMap(maps);
+    if (next) tickSpoilers(() => location.reload());
+    mapEl.innerHTML = `<div class="hm-head"><h2>Map of the week</h2><a href="maps">All maps →</a></div>` + (next ? spoilerCard(next, true) : m ? `<a class="hm-map-card" href="maps">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<span class="hm-map-txt"><b>${esc(m.title)}</b><small>${esc(m.artist || "")}${m.mapper ? ` · mapped by ${esc(m.mapper)}` : ""}</small><span class="hm-map-meta">${m.difficulty ? `<i>[${esc(m.difficulty)}]</i>` : ""}${m.stars ? `<i class="stars">★ ${Number(m.stars).toFixed(2)}</i>` : ""}</span></span></a>` : empty("Revealed with Monday's episode"))
       + (vote ? `<a class="hm-vote" href="maps">Community vote open: pick the next map</a>` : `<p class="hm-small"><a data-link="mapsSubmit" href="${esc(CONFIG.mapsSubmit)}" target="_blank" rel="noopener">Submit your map →</a></p>`);
   });
 
