@@ -700,6 +700,22 @@ const evBadges = e => {
   if (evHasMatchToday(e)) out.push('<span class="ev-badge ev-live">Matches today</span>');
   return out.join("");
 };
+/* Where to watch: stream buttons. Twitch and YouTube get their own small mark; anything else gets a play mark. */
+const WATCH_ICO = {
+  twitch: '<path d="M5 3 3 7v12h5v3h3l3-3h4l4-4V3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 8v5M16 8v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  youtube: '<rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>',
+  play: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/>'
+};
+const watchKind = u => /twitch\.tv/i.test(u) ? "twitch" : /youtu\.?be/i.test(u) ? "youtube" : "play";
+const watchBtn = (l, cls = "btn ghost small") => `<a class="${cls} watch-btn watch-${watchKind(l.url)}" href="${esc(l.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${WATCH_ICO[watchKind(l.url)]}</svg>${esc(l.label || l.url)}</a>`;
+const evStreams = e => (Array.isArray(e.streams) ? e.streams : []).filter(l => l && l.url && okUrl(l.url));
+/* Official osu! channels, shown in the "Where to watch" block of the events page */
+const WATCH_CHANNELS = [
+  {label: "osulive", url: "https://www.twitch.tv/osulive", note: "Twitch · official World Cup streams"},
+  {label: "osulive_2", url: "https://www.twitch.tv/osulive_2", note: "Twitch · second stream when two matches run at once"},
+  {label: "osu!", url: "https://www.youtube.com/@osugame", note: "YouTube · official videos"},
+  {label: "osu!archive", url: "https://www.youtube.com/@osugamearchive", note: "YouTube · full World Cup matches (VODs)"}
+];
 const evTile = e => `<a class="ev-tile" href="event?id=${encodeURIComponent(e._id)}">${evLogo(e)}<span class="ev-tile-main"><strong>${esc(e.title)}</strong><small>${evDates(e)}${e.mode ? ` · ${esc(e.mode)}` : ""}</small></span><span class="ev-tile-badges">${evBadges(e)}</span></a>`;
 const evRow = (e, past) => {
   const where = e.location ? `${flagImg(e.locationCC)}${esc(e.location)}` : evFormat(e) === "Online" || !evFormat(e) ? `<span class="ev-globe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg></span>Online` : "";
@@ -731,6 +747,7 @@ if (evEl) loadEvents().then(a => {
     const list = tabs[tab];
     evEl.innerHTML = `<section class="ev-block"><div class="ev-head"><h2>Ongoing events</h2><div class="ev-tabs" role="tablist">${[["featured", "Featured"], ["today", "Today"], ["all", "All"]].map(([k, l]) => `<button class="ev-tab" role="tab" type="button" data-t="${k}" aria-selected="${k === tab}">${l}<span>${tabs[k].length}</span></button>`).join("")}</div></div>
       ${list.length ? `<div class="ev-tiles">${list.map(evTile).join("")}</div>` : `<p class="ev-empty">${tab === "today" ? "No event with matches today." : tab === "featured" ? "No featured event right now." : "No event in progress right now."}</p>`}</section>
+      <section class="ev-block ev-wtw"><div class="ev-head"><h2>Where to watch</h2></div><div class="wtw-list">${WATCH_CHANNELS.map(c => `<a class="wtw" href="${esc(c.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${WATCH_ICO[watchKind(c.url)]}</svg><span><b>${esc(c.label)}</b><small>${esc(c.note)}</small></span></a>`).join("")}</div><p class="ev-wtw-note">Each tournament page also lists its own streams.</p></section>
       <section class="ev-block"><div class="ev-head"><h2>Upcoming events</h2></div>${later.length ? `<div class="ev-list">${byMonth(later)}</div>` : '<p class="ev-empty">No upcoming event yet</p>'}</section>
       ${past.length ? `<section class="ev-block"><div class="ev-head"><h2>Past events</h2><span class="ev-count">${past.length}</span></div><div class="ev-list">${byMonth(past.slice(0, pastShown), true)}</div>${past.length > pastShown ? `<button class="chip ev-more" type="button">Show more past events</button>` : ""}</section>` : ""}`;
     evEl.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
@@ -790,6 +807,7 @@ if (evPage) Promise.all([loadEvents(), loadNews().catch(() => [])]).then(([evs, 
   evPage.innerHTML = `<p class="crumbs"><a href="./">Home</a> › <a href="events">Events</a></p>
     ${evCats(e).length ? `<p class="tags">${evCats(e).map(tagSpan).join("")}</p>` : ""}<h1>${esc(e.title)}</h1>
     <p class="evmeta"><strong>${esc(evWhen(e))}</strong> · ${evStatus(e)}</p>
+    ${evStreams(e).length ? `<div class="ev-watch"><span>${Date.now() > +evEnd(e) ? "Watch the matches again" : evHasMatchToday(e) ? "Matches today, watch live" : "Watch the matches"}</span><div class="cta">${evStreams(e).map(l => watchBtn(l)).join("")}</div></div>` : ""}
     ${e.image && okUrl(e.image) ? `<img class="cover natural" src="${esc(e.image)}" alt="">` : ""}
     ${e.description ? `<p class="lead">${esc(e.description)}</p>` : ""}
     <div class="cta"><a class="btn small" download="${esc(e.title)}.ics" href="${evIcs(e)}">Add to calendar</a>${e.bracket && okUrl(e.bracket) ? `<a class="btn small" href="${esc(e.bracket)}" target="_blank" rel="noopener">Open the bracket</a>` : ""}</div>

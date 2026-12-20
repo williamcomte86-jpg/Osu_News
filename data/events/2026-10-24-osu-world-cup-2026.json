@@ -55,6 +55,16 @@
       "url": "https://www.youtube.com/watch?v=JX045Cr1Qak"
     }
   ],
+  "streams": [
+    {
+      "label": "osu!archive (YouTube VODs)",
+      "url": "https://www.youtube.com/@osugamearchive"
+    },
+    {
+      "label": "osulive (Twitch)",
+      "url": "https://www.twitch.tv/osulive"
+    }
+  ],
   "image": "assets/images/events/OWC_2026/photo_base.jpg",
   "matches": [
     {

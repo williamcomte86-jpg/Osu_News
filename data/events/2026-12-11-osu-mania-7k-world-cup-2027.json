@@ -26,10 +26,16 @@
     {
       "label": "Forum discussion",
       "url": "https://osu.ppy.sh/community/forums/topics/2270641"
+    }
+  ],
+  "streams": [
+    {
+      "label": "osulive (Twitch)",
+      "url": "https://www.twitch.tv/osulive"
     },
     {
-      "label": "Live on Twitch (osulive)",
-      "url": "https://www.twitch.tv/osulive"
+      "label": "osulive_2 (Twitch)",
+      "url": "https://www.twitch.tv/osulive_2"
     }
   ],
   "image": "assets/images/events/MWC_7K_2027/mwc_7k_2027_banner.jpg"
