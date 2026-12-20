@@ -39,7 +39,7 @@ document.querySelector("footer").innerHTML = `
   <p><a href="${CONFIG.youtube}" target="_blank" rel="noopener">YouTube</a>
   <a href="${CONFIG.tiktok}" target="_blank" rel="noopener">TikTok</a>
   <a href="${CONFIG.instagram}" target="_blank" rel="noopener">Instagram</a>
-  <a href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a> <a href="partners">Partners</a> <a href="glossary">Glossary</a> <a href="saved">Saved</a> <a href="submit">Send a news</a> <a href="legal">Legal &amp; privacy</a> <a href="feed.xml">RSS</a></p>
+  <a href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a> <a href="partners">Partners</a> <a href="start">New to osu!</a> <a href="records">Hall of fame</a> <a href="2026">2026 in osu!</a> <a href="glossary">Glossary</a> <a href="saved">Saved</a> <a href="submit">Send a news</a> <a href="legal">Legal &amp; privacy</a> <a href="feed.xml">RSS</a></p>
   <p><button type="button" class="btn ghost small" data-install hidden>Install the app</button> <button type="button" class="btn ghost small" data-push hidden>Get notifications</button></p>`;
 const b = document.querySelector(".burger");
 b.onclick = () => { const o = document.body.classList.toggle("open"); b.setAttribute("aria-expanded", o); };
@@ -1418,3 +1418,77 @@ document.querySelectorAll("[data-notify-btn]").forEach(b => b.onclick = () => {
   const p = [...document.querySelectorAll("[data-push]")].find(x => !x.hidden);
   if (p) p.click(); else b.querySelector("span").textContent = "Notifications are not available in this browser. Try the installed app or another browser.";
 });
+
+const $id = id => document.getElementById(id);
+/* ---------- Shared: a top play row (Hall of fame, 2026 in review) ---------- */
+const playRow = (p, rank) => {
+  const mods = (p.mods || []).length ? (Array.isArray(p.mods) ? p.mods : (p.mods.match(/[A-Z]{2}/g) || [])) : [];
+  const map = p.map || `${p.artist ? p.artist + " - " : ""}${p.title || ""}${p.version ? ` [${p.version}]` : ""}`;
+  const link = p.score || p.url;
+  const res = p.fc ? "FC" : p.miss ? `${p.miss} miss${p.miss > 1 ? "es" : ""}` : "";
+  return `<article class="rc-row">${rank ? `<span class="rc-n mono">${rank}</span>` : ""}
+    <span class="rc-who">${flagImg(p.cc)}<a href="https://osu.ppy.sh/users/${encodeURIComponent(p.uid || "")}" target="_blank" rel="noopener">${esc(p.name)}</a></span>
+    <span class="rc-map">${okUrl(link) && link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(map)}</a>` : esc(map)}
+      <small>${mods.map(m => `<i>+${esc(m)}</i>`).join("")}${p.acc ? `<em class="mono">${Number(p.acc).toFixed(2)}%</em>` : ""}${res ? `<em>${res}</em>` : ""}${p.date ? `<em>${fmt(p.date)}</em>` : ""}</small></span>
+    <b class="rc-pp mono">${num(Math.round(p.pp))}<small>pp</small></b></article>`;
+};
+
+/* ---------- 2026 year in review: hidden until episode 3 (28 December, 16:00 GMT) ---------- */
+const yrGate = document.getElementById("yr-gate");
+if (yrGate) {
+  const tpl = document.getElementById("yr-content");
+  const REVEAL = +yrGate.querySelector("[data-release]").dataset.release;
+  const fill = () => {
+    fetch("data/records/2026-top-plays.json?v=" + Date.now()).then(r => r.json()).then(d => {
+      $id("yr-plays").innerHTML = d.plays.map((p, i) => playRow(p, i + 1)).join("");
+    }).catch(() => fail($id("yr-plays")));
+    Promise.all([fetch("data/videos/videos.json?v=" + Date.now()).then(r => r.json()).catch(() => []),
+      fetch("data/news/index.json?v=" + Date.now()).then(r => r.json()).catch(() => []),
+      fetch("data/articles/index.json?v=" + Date.now()).then(r => r.json()).catch(() => [])]).then(([v, n, a]) => {
+      const eps = v.filter(x => !x.short).length, shorts = v.filter(x => x.short).length;
+      $id("yr-us").innerHTML = [[eps, eps === 1 ? "episode" : "episodes"], [shorts, "Shorts"], [n.length, "news"], [a.length, "articles"]]
+        .map(([x, l]) => `<div><b class="mono">${num(x)}</b><span>${l}</span></div>`).join("");
+    });
+    const sh = $id("yr-share");
+    if (sh) sh.onclick = () => navigator.clipboard.writeText(location.origin + "/2026").then(() => { sh.textContent = "Link copied"; setTimeout(() => sh.textContent = "Copy the link", 2000); });
+  };
+  const open = () => { yrGate.replaceWith(tpl.content.cloneNode(true)); fill(); };
+  if (Date.now() >= REVEAL || new URLSearchParams(location.search).has("preview")) open();
+  else { yrGate.querySelector("[data-release]").textContent = leftTxt(REVEAL - Date.now()); tickSpoilers(open); }
+}
+
+/* ---------- Hall of fame: every weekly rankings file (data/rankings/*.json) ---------- */
+const rcWeeks = document.getElementById("rc-weeks");
+if (rcWeeks) {
+  fetch("data/rankings/index.json?v=" + Date.now()).then(r => r.json()).then(names => Promise.all(names.filter(n => /^\d{4}-\d\d-\d\d\.json$/.test(n))
+    .map(n => fetch("data/rankings/" + n + "?v=" + Date.now()).then(r => r.json()).catch(() => null)))).then(weeks => {
+    weeks = weeks.filter(w => w && (w.plays || []).length).sort((a, b) => b.date.localeCompare(a.date));
+    if (!weeks.length) { rcWeeks.innerHTML = empty("The first week is saved on Sunday."); return; }
+    rcWeeks.innerHTML = weeks.map(w => `<div class="rc-week"><p class="rc-wk">Week of ${fmt(w.date)}</p>${playRow(w.plays[0])}</div>`).join("");
+    const seen = new Set(), all = [];
+    weeks.forEach(w => w.plays.forEach(p => { const k = p.uid + "|" + p.url + "|" + p.pp; if (!seen.has(k)) { seen.add(k); all.push(p); } }));
+    $id("rc-top").innerHTML = all.sort((a, b) => b.pp - a.pp).slice(0, 10).map((p, i) => playRow(p, i + 1)).join("");
+    const cnt = {};
+    weeks.forEach(w => w.plays.slice(0, 10).forEach(p => { const c = cnt[p.uid] || (cnt[p.uid] = {n: 0, p}); c.n++; }));
+    $id("rc-players").innerHTML = Object.values(cnt).sort((a, b) => b.n - a.n || b.p.pp - a.p.pp).slice(0, 12)
+      .map(({n, p}) => `<a class="rc-pl" href="https://osu.ppy.sh/users/${encodeURIComponent(p.uid)}" target="_blank" rel="noopener">${flagImg(p.cc)}<b>${esc(p.name)}</b><span class="mono">${n}×</span></a>`).join("");
+  }).catch(() => fail(rcWeeks));
+  fetch("data/records/2026-top-plays.json?v=" + Date.now()).then(r => r.json()).then(d => {
+    $id("rc-y-note").textContent = `${d.in_top_500} of the 500 biggest osu! plays of all time were set in 2026. The top ${d.plays.length}, as of ${fmt(d.snapshot)}:`;
+    $id("rc-year").innerHTML = d.plays.map((p, i) => playRow(p, i + 1)).join("");
+  }).catch(() => {});
+}
+
+/* ---------- Press kit: numbers from data/stats.json (imported from the dashboard in the admin panel) ---------- */
+const pkNums = document.getElementById("pk-nums");
+if (pkNums) {
+  Promise.all([fetch("data/stats.json?v=" + Date.now()).then(r => r.json()).catch(() => ({})),
+    fetch("data/videos/videos.json?v=" + Date.now()).then(r => r.json()).catch(() => [])]).then(([s, v]) => {
+    const eps = v.filter(x => !x.short).length || s.episodes || 0;
+    const items = [[eps, eps === 1 ? "episode" : "episodes"], [s.total_video_views, "views on our videos"], [s.youtube_subscribers, "YouTube subscribers"],
+      [s.discord_members, "Discord members"], [(s.instagram_followers || 0) + (s.tiktok_followers || 0), "Instagram and TikTok followers"], [s.site_visitors_week, "site visitors last week"]]
+      .filter(([x]) => Number(x) > 0);
+    pkNums.innerHTML = items.map(([x, l]) => `<div><b class="mono">${num(x)}</b><span>${l}</span></div>`).join("") || empty("Numbers coming soon.");
+    if (s.updated) $id("pk-upd").textContent = `Updated on ${fmt(s.updated)}. We started in December 2026.`;
+  });
+}

@@ -58,7 +58,38 @@
   const field = ([n, t, l, req, opt]) => `<label for="f_${n}">${esc(l)}${req ? " *" : ""}</label>` + (t === "textarea" ? `<textarea id="f_${n}" ${req ? "required" : ""} ${n === "body" ? 'style="min-height:18rem"' : ""}></textarea>` : t === "eventsel" ? `<select id="f_${n}"><option value="">None</option></select>` : t === "select" ? `<select id="f_${n}">${opt.map(o => `<option>${esc(o)}</option>`).join("")}</select>` : `<input id="f_${n}" type="${t}" ${req ? "required" : ""}>`);
   const say = (m, ok) => { const s = app.querySelector(".status"); if (s) { s.className = "status " + (ok ? "ok" : "err"); s.textContent = m; } };
 
-  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["results", "Event results & schedule"], ["glossary", "Glossary"], ["tips", "News tips"], ["drafts", "Drafts"], ["manage", "Manage / delete"], ["stats", "Statistics"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
+  /* Press kit numbers: import a dashboard backup (08_Dashboard, "Sauvegarder (.json)") and save data/stats.json.
+     Only public numbers are kept: followers, subscribers, views, members. Nothing else from the file is sent. */
+  const presskitPane = pane => {
+    pane.innerHTML = `<p>Import the dashboard backup (<b>osu-news-dashboard_….json</b>, made with « Sauvegarder (.json) » in 08_Dashboard). The press kit page shows the latest week.</p>
+      <label for="pk_file">Dashboard backup (.json)</label><input id="pk_file" type="file" accept=".json,application/json">
+      <div id="pk_prev"></div><button class="btn" type="button" id="pk_save" hidden>Save to the site</button>`;
+    let out = null;
+    pane.querySelector("#pk_file").onchange = async e => {
+      out = null; pane.querySelector("#pk_save").hidden = true;
+      const f = e.target.files[0]; if (!f) return;
+      let d; try { d = JSON.parse(await f.text()); } catch (er) { say("This file is not valid JSON.", false); return; }
+      const weeks = (d.weekly || []).filter(w => w && w.date).sort((a, b) => a.date.localeCompare(b.date));
+      if (!weeks.length) { say("No weekly numbers in this file: is it a dashboard backup?", false); return; }
+      const w = weeks[weeks.length - 1], n = x => Number.isFinite(+x) ? +x : 0;
+      const posts = (d.posts || []).filter(x => x && Number.isFinite(+x.views));
+      out = {updated: w.date, source: "dashboard", youtube_subscribers: n(w.yt_subs), youtube_views: n(w.yt_views), instagram_followers: n(w.ig_followers), instagram_views: n(w.ig_views),
+        tiktok_followers: n(w.tt_followers), tiktok_views: n(w.tt_views), discord_members: n(w.discord_members), site_visitors_week: n(w.site_visitors),
+        total_video_views: posts.reduce((s, x) => s + n(x.views), 0), episodes: posts.filter(x => /pisode/i.test(x.kind || "") && x.platform === "YouTube").length,
+        shorts: posts.filter(x => /short/i.test(x.kind || "") && x.platform === "YouTube").length};
+      pane.querySelector("#pk_prev").innerHTML = `<p class="hint">Week of ${esc(w.date)}. Check the numbers, then save.</p>` + Object.entries(out).filter(([k]) => !["updated", "source"].includes(k))
+        .map(([k, v]) => `<div class="item"><span>${esc(k.replace(/_/g, " "))}</span><strong>${esc(String(v))}</strong></div>`).join("");
+      pane.querySelector("#pk_save").hidden = false; say("", true);
+    };
+    pane.querySelector("#pk_save").onclick = async () => {
+      if (!out) return;
+      try { say("Saving…", true); const cur = await getFile("data/stats.json");
+        await putFile("data/stats.json", JSON.stringify(out, null, 1) + "\n", "Update press kit numbers", cur && cur.sha);
+        say("Saved. The press kit page shows the new numbers in about a minute.", true); }
+      catch (er) { say("Could not save: " + er.message, false); }
+    };
+  };
+  const tabs = (cur, user) => `<p>Signed in as <strong>${esc(user)}</strong> · <button class="chip" id="out">Sign out</button></p><div class="row">${[...Object.entries(FORMS).map(([k, f]) => [k, f.label]), ["results", "Event results & schedule"], ["glossary", "Glossary"], ["tips", "News tips"], ["drafts", "Drafts"], ["manage", "Manage / delete"], ["stats", "Statistics"], ["presskit", "Press kit numbers"]].map(([k, l]) => `<button class="chip" data-t="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
 
   /* publishes a built file: file + index (one place, used by Publish and by "Publish now" on a draft) */
   async function publishBuilt(F, built) {
@@ -76,6 +107,7 @@
     const pane = app.querySelector("#pane");
     if (cur === "manage") return manage(pane);
     if (cur === "stats") return stats(pane);
+    if (cur === "presskit") return presskitPane(pane);
     if (cur === "results") return results(pane);
     if (cur === "glossary") return glossary(pane);
     if (cur === "tips") return tipsPane(pane);

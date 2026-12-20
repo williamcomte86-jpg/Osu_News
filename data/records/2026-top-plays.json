@@ -1,0 +1,159 @@
+{
+ "snapshot": "2026-12-20",
+ "source": "https://osu.ppy.sh/rankings/top-plays/osu",
+ "in_top_500": 264,
+ "players": [
+  [
+   "mrekk",
+   68,
+   7562902,
+   "AU"
+  ],
+  [
+   "cryshina",
+   45,
+   14715160,
+   "RU"
+  ],
+  [
+   "Ivaxa",
+   44,
+   15406985,
+   "PL"
+  ],
+  [
+   "lifeline",
+   17,
+   11367222,
+   "ID"
+  ],
+  [
+   "Akolibed",
+   12,
+   9269034,
+   "GB"
+  ]
+ ],
+ "plays": [
+  {
+   "pp": 2005,
+   "name": "cryshina",
+   "cc": "RU",
+   "uid": 14715160,
+   "map": "Kardashev - Cellar of Ghosts [shoyeu's Faint Whisper]",
+   "mods": "HRDT",
+   "acc": 97.48,
+   "miss": 0,
+   "date": "2026-07-05",
+   "score": "https://osu.ppy.sh/scores/7013726950"
+  },
+  {
+   "pp": 1857,
+   "name": "mrekk",
+   "cc": "AU",
+   "uid": 7562902,
+   "map": "DJ TOTTO - Crystalia [Meal's Ultra]",
+   "mods": "HDDT",
+   "acc": 97.44,
+   "miss": 0,
+   "date": "2026-01-24",
+   "score": "https://osu.ppy.sh/scores/6108359037"
+  },
+  {
+   "pp": 1791,
+   "name": "Ivaxa",
+   "cc": "PL",
+   "uid": 15406985,
+   "map": "Fleshgod Apocalypse - The Violation [pishi's Extra]",
+   "mods": "DT",
+   "acc": 96.37,
+   "miss": 2,
+   "date": "2026-08-26",
+   "score": "https://osu.ppy.sh/scores/7349512976"
+  },
+  {
+   "pp": 1782,
+   "name": "mrekk",
+   "cc": "AU",
+   "uid": 7562902,
+   "map": "Lady Gaga - The Edge Of Glory [lady gaga motorcycle]",
+   "mods": "HDNC",
+   "acc": 98.18,
+   "miss": 6,
+   "date": "2026-06-18",
+   "score": "https://osu.ppy.sh/scores/6905105961"
+  },
+  {
+   "pp": 1772,
+   "name": "mrekk",
+   "cc": "AU",
+   "uid": 7562902,
+   "map": "Yamajet feat. haru*ama*nya - Sweets Holic (Cut Ver.) [Lemaire's Ex]",
+   "mods": "HDDT",
+   "acc": 99.08,
+   "miss": 1,
+   "date": "2026-01-29",
+   "score": "https://osu.ppy.sh/scores/6133985137"
+  },
+  {
+   "pp": 1764,
+   "name": "cryshina",
+   "cc": "RU",
+   "uid": 14715160,
+   "map": "Rhapsody - Power of the Dragonflame [Uri's Extreme]",
+   "mods": "HRDT",
+   "acc": 97.96,
+   "miss": 3,
+   "date": "2026-04-13",
+   "score": "https://osu.ppy.sh/scores/6523047647"
+  },
+  {
+   "pp": 1748,
+   "name": "mrekk",
+   "cc": "AU",
+   "uid": 7562902,
+   "map": "Yousei Teikoku - Zetsubou plantation (Cut Ver.) [-AzuMi's Extreme]",
+   "mods": "HDDT",
+   "acc": 98.91,
+   "miss": 0,
+   "date": "2026-01-29",
+   "score": "https://osu.ppy.sh/scores/6133770871"
+  },
+  {
+   "pp": 1744,
+   "name": "Ivaxa",
+   "cc": "PL",
+   "uid": 15406985,
+   "map": "Zektbach - L'erisia (Primary Logic) [Roll_Pan's SPECIAL]",
+   "mods": "DT",
+   "acc": 97.61,
+   "miss": 3,
+   "date": "2026-08-25",
+   "score": "https://osu.ppy.sh/scores/7344842802"
+  },
+  {
+   "pp": 1726,
+   "name": "Ivaxa",
+   "cc": "PL",
+   "uid": 15406985,
+   "map": "Zektbach - L'erisia (Primary Logic) [sstari's Extreme]",
+   "mods": "HDDT",
+   "acc": 98.82,
+   "miss": 3,
+   "date": "2026-06-14",
+   "score": "https://osu.ppy.sh/scores/6878838215"
+  },
+  {
+   "pp": 1723,
+   "name": "mrekk",
+   "cc": "AU",
+   "uid": 7562902,
+   "map": "Light - Anoneanoneanoneanoneanoneanoneanoneanone Kouji ga Okureteruno [Anone]",
+   "mods": "HDHRNC",
+   "acc": 96.7,
+   "miss": 5,
+   "date": "2026-06-24",
+   "score": "https://osu.ppy.sh/scores/6945693401"
+  }
+ ]
+}
