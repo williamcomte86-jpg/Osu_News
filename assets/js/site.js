@@ -656,7 +656,42 @@ const evLogo = (e, cls = "ev-logo") => {
   return src ? `<span class="${cls}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="${cls} ev-ini" aria-hidden="true">${esc((e.title || "?").replace(/^osu!\s*/i, "").trim().charAt(0).toUpperCase())}</span>`;
 };
 const evWinner = e => { const w = (e.results || []).find(r => String(r.place).replace(/\D/g, "") === "1"); return w ? w.name : ""; };
-const evHasMatchToday = e => { const t = new Date().toDateString(); return (e.matches || []).some(m => m && m.time && new Date(m.time).toDateString() === t); };
+/* Play days read from the "## Schedule" table in an event's details (e.g. "| Qualifiers | 9–10 Jan 2027 |").
+   Sign-up, registration, screening and mappool lines are not play days. Dates are UTC days. */
+const EV_MON = {jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11};
+const evPlayDays = e => {
+  if (e._days) return e._days;
+  const days = new Set(), md = String(e.details || ""), i = md.search(/^#{1,3}\s*schedule\b/im);
+  if (i >= 0) {
+    const rows = md.slice(i).split("\n").slice(1);
+    for (const row of rows) {
+      if (/^#{1,3}\s/.test(row)) break;
+      const c = row.split("|").map(x => x.trim()).filter(Boolean);
+      if (c.length < 2 || /^-+$/.test(c[1]) || /^date$/i.test(c[1])) continue;
+      if (/regist|sign.?up|screening|mappool|applica|recruit/i.test(c[0])) continue;
+      const txt = c.slice(1).join(" ").replace(/\([^)]*\)/g, " ");
+      // a date: day, optional range "9–10" or "30 Jan – 1 Feb", month, optional year
+      const re = /(\d{1,2})(?:\s*([A-Za-z]{3,9}))?\s*(?:[–\-→]|to)\s*(\d{1,2})\s+([A-Za-z]{3,9})\.?(?:\s+(\d{4}))?|(\d{1,2})\s+([A-Za-z]{3,9})\.?(?:\s+(\d{4}))?/g;
+      let m, yDef = +String(e.start || "").slice(0, 4) || new Date().getUTCFullYear();
+      while ((m = re.exec(txt))) {
+        let a, b;
+        if (m[1]) {
+          const mb = EV_MON[m[4].slice(0, 3).toLowerCase()], ma = m[2] ? EV_MON[m[2].slice(0, 3).toLowerCase()] : mb;
+          if (mb === undefined || ma === undefined) continue;
+          const yb = +m[5] || yDef, ya = ma > mb ? yb - 1 : yb;
+          a = Date.UTC(ya, ma, +m[1]); b = Date.UTC(yb, mb, +m[3]);
+        } else {
+          const mo = EV_MON[m[7].slice(0, 3).toLowerCase()]; if (mo === undefined) continue;
+          a = b = Date.UTC(+m[8] || yDef, mo, +m[6]);
+        }
+        if (!(b >= a) || b - a > 14 * 864e5) continue;
+        for (let t = a; t <= b; t += 864e5) days.add(new Date(t).toISOString().slice(0, 10));
+      }
+    }
+  }
+  return (e._days = days);
+};
+const evHasMatchToday = e => { const t = new Date().toDateString(); return (e.matches || []).some(m => m && m.time && new Date(m.time).toDateString() === t) || evPlayDays(e).has(new Date().toISOString().slice(0, 10)); };
 const evBadges = e => {
   const now = Date.now(), start = +evStart(e), out = [];
   const f = evFormat(e); if (f) out.push(`<span class="ev-badge ${f === "Online" ? "ev-on" : "ev-lan"}">${f}</span>`);
