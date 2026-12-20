@@ -488,8 +488,9 @@ const upcomingMap = maps => maps.filter(m => !m.error && mapRelease(m) > Date.no
   .sort((a, b) => mapRelease(a) - mapRelease(b))[0];
 const leftTxt = ms => { const s = Math.max(0, Math.floor(ms / 1e3)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60;
   return (d ? `${d}d ` : "") + `${String(h).padStart(2, "0")}h ${String(mi).padStart(2, "0")}m ${String(se).padStart(2, "0")}s`; };
-/* Spoiler card: never puts the hidden map's title in the page. It shows spoiler-free hints and the cover as big pixels
-   that get sharper as Monday gets closer (never sharp before the episode). */
+/* Spoiler card: never puts the hidden map's title or its real image in the page. It shows spoiler-free hints and a
+   teaser: tiny pictures of a few pixels made in advance (data "teaser" + "teaserLevels"), shown as big blocks.
+   The real image is never loaded before the episode, so there is nothing sharp to find with "Inspect". */
 const spHints = m => {
   const h = [];
   if (m.stars) h.push(`★ ${Math.floor(+m.stars)}+`);
@@ -500,26 +501,20 @@ const spHints = m => {
   for (const x of (Array.isArray(m.hints) ? m.hints : String(m.hints || "").split(","))) if (String(x).trim()) h.push(String(x).trim());
   return h.slice(0, 6);
 };
-const spImg = m => [m.custom, m.background, m.image].find(x => x && okUrl(x)) || "";
+const spLevel = m => { const n = +m.teaserLevels || 0, p = 1 - (mapRelease(m) - Date.now()) / (7 * 864e5); return Math.min(n - 1, Math.max(0, Math.floor(p * n))); };
+const spTeaser = m => m.teaser && okUrl(m.teaser) && +m.teaserLevels ? `${m.teaser}-${spLevel(m)}.png` : "";
 const spoilerCard = (m, small) => `<div class="mw-spoiler${small ? " small" : ""}" role="note" aria-label="Map of the week, hidden until the episode is out">
-  <div class="mw-sp-pix">${spImg(m) ? `<canvas width="320" height="180" data-src="${esc(spImg(m))}" data-release="${mapRelease(m)}" aria-hidden="true"></canvas>` : ""}<span class="mw-sp-q" aria-hidden="true">?</span></div>
+  <div class="mw-sp-pix">${spTeaser(m) ? `<img src="${esc(spTeaser(m))}" alt="" data-teaser="${esc(m.teaser)}" data-levels="${+m.teaserLevels}" data-release="${mapRelease(m)}">` : ""}<span class="mw-sp-q" aria-hidden="true">?</span></div>
   <div class="mw-sp-txt"><p class="mw-sp-k">Guess the map</p><b>${small ? "Next map of the week" : "The next map of the week is hidden"}</b>
   ${spHints(m).length ? `<ul class="mw-sp-hints" aria-label="Hints">${spHints(m).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
   <span class="mw-sp-left mono" data-release="${mapRelease(m)}">${leftTxt(mapRelease(m) - Date.now())}</span>
-  <small>The picture gets sharper every hour. Revealed with the episode on ${new Date(mapRelease(m)).toLocaleString("en-GB", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC"})} GMT.</small>
+  <small>The picture gets a little sharper every day. Revealed with the episode on ${new Date(mapRelease(m)).toLocaleString("en-GB", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC"})} GMT.</small>
   ${small ? "" : `<a class="mw-sp-dc" href="${esc(CONFIG.discord)}" target="_blank" rel="noopener">Post your guess on Discord</a>`}</div></div>`;
-/* draws the cover as big blocks: 5 columns a week before, 26 in the last hour */
-const drawPix = () => document.querySelectorAll(".mw-sp-pix canvas[data-src]").forEach(c => {
-  const left = +c.dataset.release - Date.now(), p = Math.min(1, Math.max(0, 1 - left / (7 * 864e5)));
-  const cols = Math.round(5 + p * p * 21), rows = Math.max(3, Math.round(cols * 9 / 16));
-  const go = im => {
-    const t = document.createElement("canvas"); t.width = cols; t.height = rows;
-    const tx = t.getContext("2d"), s = Math.max(cols / im.naturalWidth, rows / im.naturalHeight);
-    tx.drawImage(im, (cols - im.naturalWidth * s) / 2, (rows - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s);
-    const x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, c.width, c.height); c.classList.add("on");
-  };
-  if (c._im) return c._im.complete && c._im.naturalWidth && go(c._im);
-  const im = new Image(); im.decoding = "async"; im.onload = () => go(im); im.src = c.dataset.src; c._im = im;
+/* moves each teaser to its next, slightly sharper level */
+const drawPix = () => document.querySelectorAll(".mw-sp-pix img[data-teaser]").forEach(im => {
+  const m = {date: "", teaserLevels: +im.dataset.levels}, n = m.teaserLevels, p = 1 - (+im.dataset.release - Date.now()) / (7 * 864e5);
+  const lv = Math.min(n - 1, Math.max(0, Math.floor(p * n))), src = `${im.dataset.teaser}-${lv}.png`;
+  if (!im.src.endsWith(src)) im.src = src;
 });
 /* ticks every countdown on the page, and reloads the block once the episode is out */
 const tickSpoilers = onReveal => {
@@ -528,7 +523,7 @@ const tickSpoilers = onReveal => {
     if (!els.length) return clearInterval(t);
     els.forEach(el => { const ms = +el.dataset.release - Date.now(); el.textContent = leftTxt(ms); if (ms <= 0) { clearInterval(t); onReveal(); } });
   }, 1000);
-  setTimeout(drawPix, 0); const t2 = setInterval(() => document.querySelector(".mw-sp-pix canvas") ? drawPix() : clearInterval(t2), 10 * 60e3);
+  const t2 = setInterval(() => document.querySelector(".mw-sp-pix img") ? drawPix() : clearInterval(t2), 10 * 60e3);
 };
 const link = (u, label) => okUrl(u) && u ? `<p><a href="${esc(u)}" target="_blank" rel="noopener">${label}</a></p>` : "";
 const mapsEl = document.getElementById("maps-list");
