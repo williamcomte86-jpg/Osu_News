@@ -1,0 +1,321 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Osu_News//Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:osu! calendar (Osu_News)
+X-WR-CALDESC:osu! tournaments, contests, Project Loved votes and Osu News episodes. osu-news.com/calendar
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:P1D
+BEGIN:VEVENT
+UID:2026-10-24-osu-world-cup-2026-starts@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20261024
+DTEND;VALUE=DATE:20261025
+SUMMARY:osu! World Cup 2026 starts
+URL:https://osu-news.com/event?id=2026-10-24-osu-world-cup-2026
+DESCRIPTION:osu! World Cup 2026 starts - https://osu-news.com/event?id=202
+ 6-10-24-osu-world-cup-2026
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-13-osu-world-cup-2026-ends@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:osu! World Cup 2026 ends
+URL:https://osu-news.com/event?id=2026-10-24-osu-world-cup-2026
+DESCRIPTION:osu! World Cup 2026 ends - https://osu-news.com/event?id=2026-
+ 10-24-osu-world-cup-2026
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-11-20-winter-2026-fanart-contest-starts@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20261120
+DTEND;VALUE=DATE:20261121
+SUMMARY:Winter 2026 Fanart Contest starts
+URL:https://osu-news.com/event?id=2026-11-20-winter-2026-fanart-contest
+DESCRIPTION:Winter 2026 Fanart Contest starts - https://osu-news.com/event
+ ?id=2026-11-20-winter-2026-fanart-contest
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-11-winter-2026-fanart-contest-closes@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:Winter 2026 Fanart Contest closes
+URL:https://osu-news.com/event?id=2026-11-20-winter-2026-fanart-contest
+DESCRIPTION:Winter 2026 Fanart Contest closes - https://osu-news.com/event
+ ?id=2026-11-20-winter-2026-fanart-contest
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-26-osu-mania-7k-world-cup-registrations-close@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261227
+SUMMARY:osu!mania 7K World Cup: Registrations close
+URL:https://osu-news.com/event?id=2026-12-11-osu-mania-7k-world-cup-2027
+DESCRIPTION:osu!mania 7K World Cup: Registrations close - https://osu-news
+ .com/event?id=2026-12-11-osu-mania-7k-world-cup-2027
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-03-osu-mania-7k-world-cup-qualifier-showcase@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:osu!mania 7K World Cup: Qualifier showcase
+URL:https://osu-news.com/event?id=2026-12-11-osu-mania-7k-world-cup-2027
+DESCRIPTION:osu!mania 7K World Cup: Qualifier showcase - https://osu-news.
+ com/event?id=2026-12-11-osu-mania-7k-world-cup-2027
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-09-osu-mania-7k-world-cup-qualifiers@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270111
+SUMMARY:osu!mania 7K World Cup: Qualifiers
+URL:https://osu-news.com/event?id=2026-12-11-osu-mania-7k-world-cup-2027
+DESCRIPTION:osu!mania 7K World Cup: Qualifiers - https://osu-news.com/even
+ t?id=2026-12-11-osu-mania-7k-world-cup-2027
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-16-osu-mania-7k-world-cup-round-of-32@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270118
+SUMMARY:osu!mania 7K World Cup: Round of 32
+URL:https://osu-news.com/event?id=2026-12-11-osu-mania-7k-world-cup-2027
+DESCRIPTION:osu!mania 7K World Cup: Round of 32 - https://osu-news.com/eve
+ nt?id=2026-12-11-osu-mania-7k-world-cup-2027
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-23-osu-mania-7k-world-cup-round-of-16@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270125
+SUMMARY:osu!mania 7K World Cup: Round of 16
+URL:https://osu-news.com/event?id=2026-12-11-osu-mania-7k-world-cup-2027
+DESCRIPTION:osu!mania 7K World Cup: Round of 16 - https://osu-news.com/eve
+ nt?id=2026-12-11-osu-mania-7k-world-cup-2027
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-30-osu-mania-7k-world-cup-quarterfinals@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270201
+SUMMARY:osu!mania 7K World Cup: Quarterfinals
+URL:https://osu-news.com/event?id=2026-12-11-osu-mania-7k-world-cup-2027
+DESCRIPTION:osu!mania 7K World Cup: Quarterfinals - https://osu-news.com/e
+ vent?id=2026-12-11-osu-mania-7k-world-cup-2027
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-06-osu-mania-7k-world-cup-semifinals@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270208
+SUMMARY:osu!mania 7K World Cup: Semifinals
+URL:https://osu-news.com/event?id=2026-12-11-osu-mania-7k-world-cup-2027
+DESCRIPTION:osu!mania 7K World Cup: Semifinals - https://osu-news.com/even
+ t?id=2026-12-11-osu-mania-7k-world-cup-2027
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-13-osu-mania-7k-world-cup-finals@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270215
+SUMMARY:osu!mania 7K World Cup: Finals
+URL:https://osu-news.com/event?id=2026-12-11-osu-mania-7k-world-cup-2027
+DESCRIPTION:osu!mania 7K World Cup: Finals - https://osu-news.com/event?id
+ =2026-12-11-osu-mania-7k-world-cup-2027
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-20-osu-mania-7k-world-cup-grand-finals@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270222
+SUMMARY:osu!mania 7K World Cup: Grand Finals
+URL:https://osu-news.com/event?id=2026-12-11-osu-mania-7k-world-cup-2027
+DESCRIPTION:osu!mania 7K World Cup: Grand Finals - https://osu-news.com/ev
+ ent?id=2026-12-11-osu-mania-7k-world-cup-2027
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-14-16-00-00-00-00-osu-news-1-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20261214T160000Z
+DTEND:20261214T163000Z
+SUMMARY:Osu News #1 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #1 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-21-16-00-00-00-00-osu-news-2-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20261221T160000Z
+DTEND:20261221T163000Z
+SUMMARY:Osu News #2 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #2 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-28-16-00-00-00-00-osu-news-3-christmas-special@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20261228T160000Z
+DTEND:20261228T163000Z
+SUMMARY:Osu News #3: Christmas special
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #3: Christmas special - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-04-16-00-00-00-00-osu-news-4-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270104T160000Z
+DTEND:20270104T163000Z
+SUMMARY:Osu News #4 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #4 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-11-16-00-00-00-00-osu-news-5-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270111T160000Z
+DTEND:20270111T163000Z
+SUMMARY:Osu News #5 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #5 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-18-16-00-00-00-00-osu-news-6-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270118T160000Z
+DTEND:20270118T163000Z
+SUMMARY:Osu News #6 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #6 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-25-16-00-00-00-00-osu-news-7-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270125T160000Z
+DTEND:20270125T163000Z
+SUMMARY:Osu News #7 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #7 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-01-16-00-00-00-00-osu-news-8-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270201T160000Z
+DTEND:20270201T163000Z
+SUMMARY:Osu News #8 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #8 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-08-16-00-00-00-00-osu-news-9-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270208T160000Z
+DTEND:20270208T163000Z
+SUMMARY:Osu News #9 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #9 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-15-16-00-00-00-00-osu-news-10-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270215T160000Z
+DTEND:20270215T163000Z
+SUMMARY:Osu News #10 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #10 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-22-16-00-00-00-00-osu-news-11-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270222T160000Z
+DTEND:20270222T163000Z
+SUMMARY:Osu News #11 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #11 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-03-01-16-00-00-00-00-osu-news-12-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270301T160000Z
+DTEND:20270301T163000Z
+SUMMARY:Osu News #12 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #12 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-03-08-16-00-00-00-00-osu-news-13-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270308T160000Z
+DTEND:20270308T163000Z
+SUMMARY:Osu News #13 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #13 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-03-15-16-00-00-00-00-osu-news-14-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270315T160000Z
+DTEND:20270315T163000Z
+SUMMARY:Osu News #14 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #14 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-03-22-16-00-00-00-00-osu-news-15-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270322T160000Z
+DTEND:20270322T163000Z
+SUMMARY:Osu News #15 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #15 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-03-29-16-00-00-00-00-osu-news-16-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270329T160000Z
+DTEND:20270329T163000Z
+SUMMARY:Osu News #16 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #16 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-04-05-16-00-00-00-00-osu-news-17-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270405T160000Z
+DTEND:20270405T163000Z
+SUMMARY:Osu News #17 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #17 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-04-12-16-00-00-00-00-osu-news-18-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270412T160000Z
+DTEND:20270412T163000Z
+SUMMARY:Osu News #18 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #18 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-04-19-16-00-00-00-00-osu-news-19-map-of-the-week@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20270419T160000Z
+DTEND:20270419T163000Z
+SUMMARY:Osu News #19 + Map of the Week
+URL:https://osu-news.com/episodes
+DESCRIPTION:Osu News #19 + Map of the Week - https://osu-news.com/episodes
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-30-12-30-00-00-00-project-loved-december-2026-voting-closes@osu-news.com
+DTSTAMP:20261221T144849Z
+DTSTART:20261230T123000Z
+DTEND:20261230T130000Z
+SUMMARY:Project Loved: December 2026: voting closes
+URL:https://osu-news.com/loved
+DESCRIPTION:Project Loved: December 2026: voting closes - https://osu-news
+ .com/loved
+END:VEVENT
+END:VCALENDAR

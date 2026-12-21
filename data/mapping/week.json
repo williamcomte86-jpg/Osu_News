@@ -1,0 +1,1159 @@
+{
+ "updated": "2026-12-21",
+ "since": "2026-12-14",
+ "maps": [
+  {
+   "id": 2662391,
+   "artist": "DELA",
+   "title": "NOVA",
+   "creator": "Seiran-",
+   "modes": [
+    "mania"
+   ],
+   "diffs": 1,
+   "stars": [
+    3.62,
+    3.62
+   ],
+   "bpm": 126,
+   "length": 177,
+   "ranked": "2026-12-21",
+   "status": "ranked",
+   "favourites": 3,
+   "plays": 95,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2416902,
+   "artist": "HyuN",
+   "title": "Legend of Genesis",
+   "creator": "[-E S I A-]",
+   "modes": [
+    "taiko"
+   ],
+   "diffs": 7,
+   "stars": [
+    1.45,
+    6.14
+   ],
+   "bpm": 190,
+   "length": 134,
+   "ranked": "2026-12-21",
+   "status": "ranked",
+   "favourites": 4,
+   "plays": 316,
+   "fa": true,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2620668,
+   "artist": "cygnus",
+   "title": "Sky Lantern",
+   "creator": "dogeosu",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 4,
+   "stars": [
+    2.58,
+    5.23
+   ],
+   "bpm": 170,
+   "length": 175,
+   "ranked": "2026-12-21",
+   "status": "ranked",
+   "favourites": 15,
+   "plays": 3144,
+   "fa": true,
+   "storyboard": true,
+   "video": false
+  },
+  {
+   "id": 1947918,
+   "artist": "Tohsaka Yura",
+   "title": "-Vol-",
+   "creator": "SkyFlame",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 3,
+   "stars": [
+    6.9,
+    7.88
+   ],
+   "bpm": 207,
+   "length": 251,
+   "ranked": "2026-12-21",
+   "status": "ranked",
+   "favourites": 50,
+   "plays": 14052,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2585453,
+   "artist": "Trial & Error",
+   "title": "Ashita e tobutameni (TV Size)",
+   "creator": "- zw[A 3Q]-K bg",
+   "modes": [
+    "fruits",
+    "mania",
+    "osu",
+    "taiko"
+   ],
+   "diffs": 20,
+   "stars": [
+    1.16,
+    4.7
+   ],
+   "bpm": 168,
+   "length": 85,
+   "ranked": "2026-12-21",
+   "status": "ranked",
+   "favourites": 5,
+   "plays": 1211,
+   "fa": true,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2421173,
+   "artist": "rusino",
+   "title": "Debug Drug feat. Kasane Teto",
+   "creator": "Femme Soule",
+   "modes": [
+    "taiko"
+   ],
+   "diffs": 6,
+   "stars": [
+    1.73,
+    6.7
+   ],
+   "bpm": 216,
+   "length": 157,
+   "ranked": "2026-12-21",
+   "status": "ranked",
+   "favourites": 14,
+   "plays": 840,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 640759,
+   "artist": "Function Phantom",
+   "title": "Integral Cube",
+   "creator": "Nerova Riuz GX",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 1,
+   "stars": [
+    6.21,
+    6.21
+   ],
+   "bpm": 180,
+   "length": 256,
+   "ranked": "2026-12-21",
+   "status": "ranked",
+   "favourites": 19,
+   "plays": 874,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2595920,
+   "artist": "Another Infinity",
+   "title": "405nm (Ryu* mix)",
+   "creator": "menphiss",
+   "modes": [
+    "mania"
+   ],
+   "diffs": 6,
+   "stars": [
+    1.88,
+    4.67
+   ],
+   "bpm": 177,
+   "length": 95,
+   "ranked": "2026-12-21",
+   "status": "ranked",
+   "favourites": 26,
+   "plays": 4176,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2527074,
+   "artist": "Cansol",
+   "title": "Out of Place",
+   "creator": "Nurend",
+   "modes": [
+    "taiko"
+   ],
+   "diffs": 1,
+   "stars": [
+    6.79,
+    6.79
+   ],
+   "bpm": 180,
+   "length": 254,
+   "ranked": "2026-12-21",
+   "status": "ranked",
+   "favourites": 12,
+   "plays": 1578,
+   "fa": true,
+   "storyboard": true,
+   "video": false
+  },
+  {
+   "id": 2519815,
+   "artist": "Daily Tian Li & Cream",
+   "title": "Mora -Her Harmonic Legacy-",
+   "creator": "Melomanic",
+   "modes": [
+    "taiko"
+   ],
+   "diffs": 1,
+   "stars": [
+    6.88,
+    6.88
+   ],
+   "bpm": 205,
+   "length": 454,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 14,
+   "plays": 231,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2654499,
+   "artist": "coaltar of the deepers",
+   "title": "DEAR FUTURE",
+   "creator": "Chaoslitz",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 1,
+   "stars": [
+    5.27,
+    5.27
+   ],
+   "bpm": 126,
+   "length": 268,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 41,
+   "plays": 3234,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 1096881,
+   "artist": "Junko Ohashi",
+   "title": "In Your Lovin'",
+   "creator": "Lesjuh",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 1,
+   "stars": [
+    5.35,
+    5.35
+   ],
+   "bpm": 176,
+   "length": 188,
+   "ranked": "2026-12-20",
+   "status": "loved",
+   "favourites": 41,
+   "plays": 2467,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2485591,
+   "artist": "Yuragi",
+   "title": "night is young",
+   "creator": "aash",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 1,
+   "stars": [
+    6.54,
+    6.54
+   ],
+   "bpm": 124,
+   "length": 329,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 51,
+   "plays": 722,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2450488,
+   "artist": "Suzumiya Haruhi (CV: Aya Hirano)",
+   "title": "Super Driver (TV Size)",
+   "creator": "for",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 5,
+   "stars": [
+    2.9,
+    7.01
+   ],
+   "bpm": 203,
+   "length": 85,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 26,
+   "plays": 5341,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2655135,
+   "artist": "nekodex",
+   "title": "welcome to christmas!",
+   "creator": "Indicolite",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 4,
+   "stars": [
+    1.64,
+    4.68
+   ],
+   "bpm": 140,
+   "length": 144,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 17,
+   "plays": 1894,
+   "fa": true,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2591014,
+   "artist": "Radiohead",
+   "title": "Paranoid Android (TV Size)",
+   "creator": "chinchilla",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 4,
+   "stars": [
+    1.94,
+    5.19
+   ],
+   "bpm": 164,
+   "length": 80,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 28,
+   "plays": 2074,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2637511,
+   "artist": "SALEM",
+   "title": "Tair",
+   "creator": "xornado",
+   "modes": [
+    "fruits"
+   ],
+   "diffs": 4,
+   "stars": [
+    1.39,
+    3.21
+   ],
+   "bpm": 137,
+   "length": 125,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 8,
+   "plays": 353,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2603716,
+   "artist": "KISIDA KYODAN & THE AKEBOSI ROCKETS",
+   "title": "Level wo Agete Butsuri de Naguru (TV Size)",
+   "creator": "Sayuka",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 6,
+   "stars": [
+    2.38,
+    6
+   ],
+   "bpm": 156,
+   "length": 87,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 17,
+   "plays": 4241,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2539408,
+   "artist": "StylipS",
+   "title": "STUDYxSTUDY (TV Size)",
+   "creator": "Kukkai",
+   "modes": [
+    "fruits"
+   ],
+   "diffs": 5,
+   "stars": [
+    1.52,
+    5.05
+   ],
+   "bpm": 170,
+   "length": 88,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 2,
+   "plays": 1006,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2554134,
+   "artist": "mikitoP",
+   "title": "Shoujo Rei",
+   "creator": "LINQAQ",
+   "modes": [
+    "mania"
+   ],
+   "diffs": 1,
+   "stars": [
+    2.91,
+    2.91
+   ],
+   "bpm": 150,
+   "length": 273,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 23,
+   "plays": 670,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2641008,
+   "artist": "xKore",
+   "title": "Stress",
+   "creator": "YunoMaya",
+   "modes": [
+    "mania"
+   ],
+   "diffs": 1,
+   "stars": [
+    3.32,
+    3.32
+   ],
+   "bpm": 140,
+   "length": 197,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 7,
+   "plays": 283,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2509844,
+   "artist": "C3NTELL4",
+   "title": "Heavenly",
+   "creator": "oid45",
+   "modes": [
+    "mania"
+   ],
+   "diffs": 1,
+   "stars": [
+    6.27,
+    6.27
+   ],
+   "bpm": 160,
+   "length": 277,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 23,
+   "plays": 774,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2556680,
+   "artist": "miwa",
+   "title": "chAngE",
+   "creator": "Hinsvar",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 4,
+   "stars": [
+    1.89,
+    5.16
+   ],
+   "bpm": 165,
+   "length": 243,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 26,
+   "plays": 2342,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2575814,
+   "artist": "=LOVE",
+   "title": "Ohimesama no Tsukurikata",
+   "creator": "karupa",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 4,
+   "stars": [
+    2.61,
+    5.17
+   ],
+   "bpm": 170,
+   "length": 228,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 41,
+   "plays": 3153,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2639795,
+   "artist": "Sena Wataru feat. sana",
+   "title": "Hitori Tabi",
+   "creator": "Amasugi",
+   "modes": [
+    "taiko"
+   ],
+   "diffs": 1,
+   "stars": [
+    3.5,
+    3.5
+   ],
+   "bpm": 140,
+   "length": 288,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 5,
+   "plays": 52,
+   "fa": false,
+   "storyboard": false,
+   "video": true
+  },
+  {
+   "id": 2651834,
+   "artist": "Sammy Sound Team",
+   "title": "Straight To The Top ~DJ ZONE Campbell part2~ (Cut Ver.)",
+   "creator": "Charlotte",
+   "modes": [
+    "taiko"
+   ],
+   "diffs": 4,
+   "stars": [
+    1.1,
+    3.19
+   ],
+   "bpm": 140,
+   "length": 44,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 1,
+   "plays": 332,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2257393,
+   "artist": "Mike Koenig",
+   "title": "Halloween Break 8 (Extended Edit)",
+   "creator": "iiJohn0",
+   "modes": [
+    "mania"
+   ],
+   "diffs": 6,
+   "stars": [
+    1.11,
+    3.22
+   ],
+   "bpm": 140,
+   "length": 41,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 26,
+   "plays": 2732,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 1980216,
+   "artist": "rejection",
+   "title": "Signal feat. Such",
+   "creator": "Fyuni",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 1,
+   "stars": [
+    7.6,
+    7.6
+   ],
+   "bpm": 175,
+   "length": 308,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 154,
+   "plays": 8691,
+   "fa": true,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2490855,
+   "artist": "Kuroneko Dungeon",
+   "title": "Ryoushi no Umi no Lindwurm",
+   "creator": "Meteo L-Drago",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 13,
+   "stars": [
+    1.76,
+    9.38
+   ],
+   "bpm": 280,
+   "length": 104,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 48,
+   "plays": 10327,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2602455,
+   "artist": "SOPHIE",
+   "title": "OOH",
+   "creator": "effyl",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 5,
+   "stars": [
+    2.12,
+    5.3
+   ],
+   "bpm": 127,
+   "length": 147,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 32,
+   "plays": 2464,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2651918,
+   "artist": "seleP feat. IA",
+   "title": "Monochrome",
+   "creator": "P_O",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 1,
+   "stars": [
+    5.42,
+    5.42
+   ],
+   "bpm": 135,
+   "length": 300,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 29,
+   "plays": 2290,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2662928,
+   "artist": "Imperial Circus Dead Decadence",
+   "title": "Yuuaku no Inori - Anima immortalis est. -",
+   "creator": "reisen91937",
+   "modes": [
+    "taiko"
+   ],
+   "diffs": 1,
+   "stars": [
+    9.08,
+    9.08
+   ],
+   "bpm": 135,
+   "length": 469,
+   "ranked": "2026-12-20",
+   "status": "ranked",
+   "favourites": 16,
+   "plays": 435,
+   "fa": true,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 1174197,
+   "artist": "Camellia",
+   "title": "This Future (we didn't expect)",
+   "creator": "Tolyan",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 5,
+   "stars": [
+    4,
+    7.63
+   ],
+   "bpm": 180,
+   "length": 239,
+   "ranked": "2026-12-19",
+   "status": "ranked",
+   "favourites": 64,
+   "plays": 5961,
+   "fa": true,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2668036,
+   "artist": "Cyber Plums vs. Hilma",
+   "title": "Jingle Bells",
+   "creator": "Take",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 2,
+   "stars": [
+    4.37,
+    5
+   ],
+   "bpm": 136,
+   "length": 205,
+   "ranked": "2026-12-19",
+   "status": "ranked",
+   "favourites": 32,
+   "plays": 6555,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2556829,
+   "artist": "Wakeshima Kanon",
+   "title": "World's End, Girl's Rondo (Asterisk DnB Remix)",
+   "creator": "Syncro",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 1,
+   "stars": [
+    6.15,
+    6.15
+   ],
+   "bpm": 175,
+   "length": 341,
+   "ranked": "2026-12-19",
+   "status": "ranked",
+   "favourites": 30,
+   "plays": 3077,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2466006,
+   "artist": "polysha feat. Miyo Takashiro",
+   "title": "Logos",
+   "creator": "Randomness64",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 7,
+   "stars": [
+    1.98,
+    6.53
+   ],
+   "bpm": 189,
+   "length": 132,
+   "ranked": "2026-12-19",
+   "status": "ranked",
+   "favourites": 41,
+   "plays": 7193,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2175508,
+   "artist": "yoho",
+   "title": "Ocean's Sahara",
+   "creator": "Hoshimegu Mio",
+   "modes": [
+    "mania"
+   ],
+   "diffs": 11,
+   "stars": [
+    1.55,
+    9.65
+   ],
+   "bpm": 287,
+   "length": 130,
+   "ranked": "2026-12-19",
+   "status": "ranked",
+   "favourites": 48,
+   "plays": 4883,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2541714,
+   "artist": "Metal Scar Radio",
+   "title": "Strings of Hue",
+   "creator": "Chubby Lung",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 5,
+   "stars": [
+    2.48,
+    5.67
+   ],
+   "bpm": 115,
+   "length": 84,
+   "ranked": "2026-12-19",
+   "status": "ranked",
+   "favourites": 19,
+   "plays": 3650,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2622966,
+   "artist": "TrySail",
+   "title": "Utsuroi",
+   "creator": "yakisode",
+   "modes": [
+    "taiko"
+   ],
+   "diffs": 5,
+   "stars": [
+    1.54,
+    6.5
+   ],
+   "bpm": 208,
+   "length": 228,
+   "ranked": "2026-12-19",
+   "status": "ranked",
+   "favourites": 20,
+   "plays": 988,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2333808,
+   "artist": "Anamanaguchi",
+   "title": "Miku",
+   "creator": "mieldeprairie",
+   "modes": [
+    "fruits"
+   ],
+   "diffs": 1,
+   "stars": [
+    3.53,
+    3.53
+   ],
+   "bpm": 128,
+   "length": 196,
+   "ranked": "2026-12-18",
+   "status": "ranked",
+   "favourites": 220,
+   "plays": 3837,
+   "fa": true,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2650828,
+   "artist": "Risa Yuzuki (Prod. Feryquitous)",
+   "title": "EtE",
+   "creator": "seros",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 6,
+   "stars": [
+    2.67,
+    6.61
+   ],
+   "bpm": 190,
+   "length": 189,
+   "ranked": "2026-12-18",
+   "status": "ranked",
+   "favourites": 157,
+   "plays": 15124,
+   "fa": true,
+   "storyboard": true,
+   "video": false
+  },
+  {
+   "id": 2129057,
+   "artist": "hololive English",
+   "title": "Snow halation (Cut Ver.)",
+   "creator": "Abyssgard",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 5,
+   "stars": [
+    2.33,
+    5.49
+   ],
+   "bpm": 173,
+   "length": 109,
+   "ranked": "2026-12-18",
+   "status": "ranked",
+   "favourites": 39,
+   "plays": 10404,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2575708,
+   "artist": "Toby Fox",
+   "title": "Sunset of Seven Suns",
+   "creator": "Lightin",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 15,
+   "stars": [
+    1.45,
+    7.27
+   ],
+   "bpm": 120,
+   "length": 96,
+   "ranked": "2026-12-18",
+   "status": "ranked",
+   "favourites": 157,
+   "plays": 40584,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2624148,
+   "artist": "Kicco",
+   "title": "Amazing Sky",
+   "creator": "Kumocha",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 2,
+   "stars": [
+    4.55,
+    5.04
+   ],
+   "bpm": 150,
+   "length": 259,
+   "ranked": "2026-12-18",
+   "status": "ranked",
+   "favourites": 28,
+   "plays": 6779,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2472552,
+   "artist": "Ayako Ikeda",
+   "title": "Prism",
+   "creator": "Orkay",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 7,
+   "stars": [
+    2.03,
+    5.98
+   ],
+   "bpm": 110,
+   "length": 234,
+   "ranked": "2026-12-18",
+   "status": "ranked",
+   "favourites": 50,
+   "plays": 3454,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2545707,
+   "artist": "gmtn. (witch's slave)",
+   "title": "Daraku no Sono -Illegal Paradise- (Extended Ver.)",
+   "creator": "Reol",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 1,
+   "stars": [
+    7.91,
+    7.91
+   ],
+   "bpm": 168,
+   "length": 361,
+   "ranked": "2026-12-18",
+   "status": "ranked",
+   "favourites": 26,
+   "plays": 2205,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2552809,
+   "artist": "Kano",
+   "title": "Unhappy Refrain",
+   "creator": "oTwinkle",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 3,
+   "stars": [
+    3.89,
+    5.81
+   ],
+   "bpm": 205,
+   "length": 217,
+   "ranked": "2026-12-18",
+   "status": "ranked",
+   "favourites": 20,
+   "plays": 2840,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2117306,
+   "artist": "Nanawoakari",
+   "title": "Kien Romance",
+   "creator": "Loneight",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 2,
+   "stars": [
+    4.19,
+    5.1
+   ],
+   "bpm": 103,
+   "length": 220,
+   "ranked": "2026-12-18",
+   "status": "ranked",
+   "favourites": 36,
+   "plays": 3230,
+   "fa": false,
+   "storyboard": false,
+   "video": true
+  },
+  {
+   "id": 2642700,
+   "artist": "Fractal",
+   "title": "Itvara",
+   "creator": "RyoKazuka",
+   "modes": [
+    "osu"
+   ],
+   "diffs": 1,
+   "stars": [
+    5.75,
+    5.75
+   ],
+   "bpm": 128,
+   "length": 314,
+   "ranked": "2026-12-18",
+   "status": "ranked",
+   "favourites": 16,
+   "plays": 589,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  },
+  {
+   "id": 2643383,
+   "artist": "Poppin'Party",
+   "title": "Kira Kira datoka Yume datoka ~Sing Girls~ (TV Size)",
+   "creator": "1208",
+   "modes": [
+    "taiko"
+   ],
+   "diffs": 5,
+   "stars": [
+    1.4,
+    4.75
+   ],
+   "bpm": 180,
+   "length": 90,
+   "ranked": "2026-12-18",
+   "status": "ranked",
+   "favourites": 6,
+   "plays": 673,
+   "fa": false,
+   "storyboard": false,
+   "video": false
+  }
+ ]
+}
