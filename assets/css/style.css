@@ -1722,3 +1722,11 @@ header .theme .i{width:18px;height:18px;color:currentColor;vertical-align:middle
 .gm-form[hidden],.gm-art [hidden],.gm-end[hidden]{display:none}
 /* 12 menu links: between 1001 and 1330 px wide the menu does not fit on one line, so it opens from the Menu button like on tablets */
 @media (min-width:1001px) and (max-width:1330px){.burger{display:block}header nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;gap:.8rem;padding:1rem;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:var(--shadow-md)}.open header nav{display:flex}header nav a{font-size:1rem}}
+/* About: money, values */
+.ab-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}.ab-values{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ab-card{padding:1.1rem 1.2rem;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:.25rem}
+.ab-card strong{font-size:1.02rem}.ab-card p{margin:0;color:var(--soft);font-size:.93rem}
+.ab-big{font-size:2.2rem;font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--accent-text);margin-bottom:.2rem}
+.ab-commit li{padding-left:1.7rem}
+@media (max-width:1000px){.ab-values{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.ab-cards,.ab-values{grid-template-columns:1fr}}
