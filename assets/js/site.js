@@ -24,7 +24,7 @@ const CONFIG = {
   youtubeChannelId: "UC4izmRi5D5MACagvP1NrY4g"
 };
 /* =========================================================================== */
-const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["episodes.html","Episodes"],["maps.html","Map of the week"],["artists.html","Artists"],["rankings.html","Rankings"],["events.html","Events"],["socials.html","Socials"],["about.html","About"]];
+const PAGES = [["index.html","Home"],["news.html","News"],["articles.html","Articles"],["episodes.html","Episodes"],["maps.html","Map of the week"],["artists.html","Artists"],["rankings.html","Rankings"],["events.html","Events"],["calendar.html","Calendar"],["guess.html","Guess the map"],["socials.html","Socials"],["about.html","About"]];
 const url = h => h === "index.html" ? "./" : h.replace(".html", "");
 const page = document.body.dataset.page;
 document.querySelector("header").innerHTML = `
@@ -39,7 +39,7 @@ document.querySelector("footer").innerHTML = `
   <p><a href="${CONFIG.youtube}" target="_blank" rel="noopener">YouTube</a>
   <a href="${CONFIG.tiktok}" target="_blank" rel="noopener">TikTok</a>
   <a href="${CONFIG.instagram}" target="_blank" rel="noopener">Instagram</a>
-  <a href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a> <a href="partners">Partners</a> <a href="start">New to osu!</a> <a href="records">Hall of fame</a> <a href="2026">2026 in osu!</a> <a href="glossary">Glossary</a> <a href="saved">Saved</a> <a href="submit">Send a news</a> <a href="legal">Legal &amp; privacy</a> <a href="feed.xml">RSS</a></p>
+  <a href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a> <a href="partners">Partners</a> <a href="start">New to osu!</a> <a href="records">Hall of fame</a> <a href="mapping">Mapping hub</a> <a href="loved">Project Loved</a> <a href="2026">2026 in osu!</a> <a href="glossary">Glossary</a> <a href="saved">Saved</a> <a href="submit">Send a news</a> <a href="legal">Legal &amp; privacy</a> <a href="feed.xml">RSS</a></p>
   <p><button type="button" class="btn ghost small" data-install hidden>Install the app</button> <button type="button" class="btn ghost small" data-push hidden>Get notifications</button></p>`;
 const b = document.querySelector(".burger");
 b.onclick = () => { const o = document.body.classList.toggle("open"); b.setAttribute("aria-expanded", o); };
@@ -61,7 +61,7 @@ tabbar.innerHTML = TABS.map(([h, t, i]) => `<a href="${url(h)}" ${h.startsWith(p
 const sheet = document.createElement("div");
 sheet.className = "sheet"; sheet.id = "sheet"; sheet.hidden = true;
 sheet.innerHTML = `<div class="sheet-bg"></div><div class="sheet-card" role="dialog" aria-label="Menu"><span class="sheet-grip"></span>
-  <div class="sheet-links">${[...PAGES, ["saved.html", "Saved"], ["glossary.html", "Glossary"], ["submit.html", "Send a news"], ["partners.html", "Partners"]].map(([h, t]) => `<a href="${url(h)}" ${h.startsWith(page) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</div>
+  <div class="sheet-links">${[...PAGES, ["saved.html", "Saved"], ["glossary.html", "Glossary"], ["submit.html", "Send a news"], ["mapping.html", "Mapping hub"], ["loved.html", "Project Loved"], ["partners.html", "Partners"]].map(([h, t]) => `<a href="${url(h)}" ${h.startsWith(page) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</div>
   <div class="sheet-actions"><button type="button" class="btn small" data-install hidden>Install the app</button><button type="button" class="btn small" data-push hidden>Get notifications</button><a class="btn small" href="${CONFIG.discord}" target="_blank" rel="noopener">Discord</a><button type="button" class="btn ghost small sheet-theme">Light / dark</button></div></div>`;
 if (page !== "admin.html") document.body.append(tabbar, sheet); else document.body.classList.add("no-tabbar");
 const more = tabbar.querySelector(".more");
@@ -1581,3 +1581,303 @@ if (epTop) fetch("data/videos/top-shorts.json?v=" + Date.now()).then(r => r.ok ?
   $id("ep-top-upd").textContent = "Updated " + new Date(d.updated + "T12:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
   $id("ep-top-wrap").hidden = false;
 }).catch(() => {});
+
+/* ---------- Calendar page (calendar.html): tournaments (play days + registration deadlines from each event's "## Schedule"),
+   contests, Osu News episodes (every release day), Project Loved vote deadline (data/loved/current.json)
+   and optional extra dates (data/calendar-extra.json: [{"date","end","title","kind","url"}]). Subscription feed: calendar.ics ---------- */
+const CAL_KINDS = {match: ["Tournaments", "#f5c842"], deadline: ["Deadlines", "#e8455a"], contest: ["Contests", "#c77dff"], episode: ["Osu News", "#ff66aa"], loved: ["Project Loved", "#5bb8f5"], other: ["Other", "#8a8a8a"]};
+const calDay = t => new Date(t).toISOString().slice(0, 10);
+const calScheduleRows = e => {
+  const md = String(e.details || ""), i = md.search(/^#{1,3}\s*schedule\b/im), rows = [];
+  if (i < 0) return rows;
+  for (const row of md.slice(i).split("\n").slice(1)) {
+    if (/^#{1,3}\s/.test(row)) break;
+    const c = row.split("|").map(x => x.trim()).filter(Boolean);
+    if (c.length < 2 || /^-+$/.test(c[1]) || /^date$/i.test(c[1])) continue;
+    rows.push([c[0].replace(/\*\*/g, ""), c.slice(1).join(" ")]);
+  }
+  return rows;
+};
+const calDates = (txt, yDef) => { // every date written in a schedule cell, in order (ranges give their two ends)
+  const out = [], re = /(\d{1,2})(?:\s*([A-Za-z]{3,9}))?\s*(?:[–\-]|to)\s*(\d{1,2})\s+([A-Za-z]{3,9})\.?(?:\s+(\d{4}))?|(\d{1,2})\s+([A-Za-z]{3,9})\.?(?:\s+(\d{4}))?/g;
+  let m; txt = txt.replace(/\([^)]*\)/g, " ");
+  while ((m = re.exec(txt))) {
+    if (m[1]) {
+      const mb = EV_MON[m[4].slice(0, 3).toLowerCase()], ma = m[2] ? EV_MON[m[2].slice(0, 3).toLowerCase()] : mb;
+      if (mb === undefined || ma === undefined) continue;
+      const yb = +m[5] || yDef, ya = ma > mb ? yb - 1 : yb;
+      out.push([Date.UTC(ya, ma, +m[1]), Date.UTC(yb, mb, +m[3])]);
+    } else {
+      const mo = EV_MON[m[7].slice(0, 3).toLowerCase()]; if (mo === undefined) continue;
+      const t = Date.UTC(+m[8] || yDef, mo, +m[6]); out.push([t, t]);
+    }
+  }
+  return out;
+};
+const calShort = e => String(e.title || "").replace(/\s+\d{4}$/, "");
+function calItems(events, loved, extra) {
+  const items = [];
+  for (const e of events) {
+    const isContest = evCats(e).some(c => /contest|art|fanart|mapping/i.test(c)) && !evCats(e).some(c => /tournament/i.test(c));
+    const rows = calScheduleRows(e), yDef = +String(e.start || e.date || "").slice(0, 4) || new Date().getUTCFullYear(), link = `event?id=${encodeURIComponent(e._id)}`;
+    let used = false;
+    for (const [stage, cell] of rows) {
+      const ds = calDates(cell, yDef); if (!ds.length) continue;
+      used = true;
+      if (/regist|sign.?up|applica/i.test(stage)) { items.push({date: calDay(ds[ds.length - 1][1]), title: `${calShort(e)}: ${stage} close`, kind: "deadline", url: link}); continue; }
+      if (/screening|mappool|recruit/i.test(stage)) continue;
+      for (const [a, b] of ds) if (b >= a && b - a <= 14 * 864e5) items.push({date: calDay(a), end: b > a ? calDay(b) : "", title: `${calShort(e)}: ${stage}`, kind: "match", url: link});
+    }
+    if (!used || isContest) { // long events: their first and last day only (a bar on every day would hide everything else)
+      const k = isContest ? "contest" : "match";
+      if (e.end && e.end > e.date) items.push({date: e.date, title: `${e.title} starts`, kind: k, url: link}, {date: e.end, title: `${e.title} ${isContest ? "closes" : "ends"}`, kind: k, url: link});
+      else items.push({date: e.date, title: e.title, kind: k, url: link});
+    }
+  }
+  // Osu News: one episode every release day, from the first one
+  const first = Date.UTC(2026, 11, 14, CONFIG.releaseHourGMT), now = Date.now();
+  for (let t = first, n = 1; t < now + 120 * 864e5; t += 7 * 864e5, n++) {
+    if (new Date(t).getUTCDay() !== CONFIG.releaseDay) continue;
+    items.push({date: calDay(t), time: new Date(t).toISOString().slice(11, 16), title: `Osu News #${n} + Map of the Week`, kind: "episode", url: "episodes"});
+  }
+  if (loved && loved.ends) items.push({date: loved.ends.slice(0, 10), time: loved.ends.slice(11, 16), title: `${loved.title || "Project Loved"}: voting closes`, kind: "loved", url: "loved"});
+  for (const x of extra || []) if (x && /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") && x.title) {
+    const ep = items.find(i => i.kind === "episode" && i.date === x.date && x.kind === "episode");
+    if (ep) { ep.title = x.title; continue; }
+    items.push({date: x.date, end: x.end || "", title: x.title, kind: CAL_KINDS[x.kind] ? x.kind : "other", url: x.url && okUrl(x.url) ? x.url : ""});
+  }
+  return items.sort((a, b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || ""));
+}
+const calOn = (it, d) => it.end ? d >= it.date && d <= it.end : d === it.date;
+const calLocalTime = it => it.time ? new Date(`${it.date}T${it.time}:00Z`).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) : "";
+if (page === "calendar.html") (async () => {
+  const get = u => fetch(u + "?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  const [events, loved, extra] = await Promise.all([loadEvents().catch(() => []), get("data/loved/current.json"), get("data/calendar-extra.json")]);
+  const all = calItems(events, loved, extra);
+  let off = new Set(); try { off = new Set(JSON.parse(localStorage.getItem("calOff") || "[]")); } catch (e) {}
+  const today = calDay(Date.now());
+  let cur = new Date(today + "T12:00:00Z"); cur.setUTCDate(1);
+  const vis = () => all.filter(i => !off.has(i.kind));
+  const chip = it => `<a class="cal-it cal-${it.kind}" href="${esc(it.url || "#")}" style="--k:${CAL_KINDS[it.kind][1]}" title="${esc(it.title)}">${it.time ? `<b>${calLocalTime(it)}</b> ` : ""}${esc(it.title)}</a>`;
+  const $f = $id("cal-filters");
+  $f.innerHTML = Object.entries(CAL_KINDS).filter(([k]) => all.some(i => i.kind === k)).map(([k, [l, c]]) => `<button type="button" class="chip cal-f" data-k="${k}" aria-pressed="${!off.has(k)}" style="--k:${c}"><span class="cal-dot"></span>${l}</button>`).join("");
+  $f.onclick = ev => { const b = ev.target.closest(".cal-f"); if (!b) return; const k = b.dataset.k; off.has(k) ? off.delete(k) : off.add(k); b.setAttribute("aria-pressed", !off.has(k)); try { localStorage.setItem("calOff", JSON.stringify([...off])); } catch (e) {} draw(); };
+  function draw() {
+    const y = cur.getUTCFullYear(), m = cur.getUTCMonth(), items = vis();
+    $id("cal-month").textContent = cur.toLocaleDateString("en-GB", {month: "long", year: "numeric", timeZone: "UTC"});
+    const startDow = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    let h = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<div class="cal-h">${d}</div>`).join("");
+    for (let i = 0; i < startDow; i++) h += '<div class="cal-d cal-x"></div>';
+    for (let d = 1; d <= days; d++) {
+      const ds = calDay(Date.UTC(y, m, d)), its = items.filter(it => calOn(it, ds));
+      h += `<div class="cal-d${ds === today ? " cal-today" : ""}${ds < today ? " cal-past" : ""}"><span class="cal-n">${d}</span>${its.slice(0, 3).map(chip).join("")}${its.length > 3 ? `<span class="cal-more">+${its.length - 3} more</span>` : ""}</div>`;
+    }
+    $id("cal-grid").innerHTML = h;
+    // agenda: the rest of this month (from today) or the whole month when browsing another one
+    const from = ds => ds >= (y === new Date().getUTCFullYear() && m === new Date().getUTCMonth() ? today : calDay(Date.UTC(y, m, 1)));
+    const mEnd = calDay(Date.UTC(y, m, days)), ag = items.filter(it => (it.end || it.date) >= calDay(Date.UTC(y, m, 1)) && it.date <= mEnd && from(it.end || it.date));
+    const byDay = {}; ag.forEach(it => { const k = it.date < calDay(Date.UTC(y, m, 1)) ? calDay(Date.UTC(y, m, 1)) : it.date; (byDay[k] = byDay[k] || []).push(it); });
+    $id("cal-agenda").innerHTML = Object.keys(byDay).sort().map(k => `<div class="cal-ag"><div class="cal-ag-d"><b>${+k.slice(8)}</b><span>${new Date(k + "T12:00:00Z").toLocaleDateString("en-GB", {weekday: "short", timeZone: "UTC"})}</span></div><ul>${byDay[k].map(it => `<li style="--k:${CAL_KINDS[it.kind][1]}"><span class="cal-dot"></span><a href="${esc(it.url || "#")}">${esc(it.title)}</a>${it.time ? ` <small>${calLocalTime(it)} your time</small>` : it.end ? ` <small>until ${fmt(it.end)}</small>` : ""}</li>`).join("")}</ul></div>`).join("") || empty("Nothing planned this month yet.");
+  }
+  $id("cal-prev").onclick = () => { cur.setUTCMonth(cur.getUTCMonth() - 1); draw(); };
+  $id("cal-next").onclick = () => { cur.setUTCMonth(cur.getUTCMonth() + 1); draw(); };
+  $id("cal-now").onclick = () => { cur = new Date(today + "T12:00:00Z"); cur.setUTCDate(1); draw(); };
+  draw();
+  const feed = location.host ? `webcal://${location.host}/calendar.ics` : "calendar.ics";
+  $id("cal-sub").href = feed;
+  $id("cal-gcal").href = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(feed);
+  $id("cal-copy").onclick = () => { const u = `https://${location.host || "osu-news.com"}/calendar.ics`; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { $id("cal-copy").textContent = "Link copied"; }, () => prompt("Calendar link:", u)); };
+})();
+
+/* ---------- Guess the map (guess.html): one popular map a day, its cover starts as a few big pixels and gets sharper
+   after each wrong guess or skip. Answers: data/guess/pool.json ("start", "maps", "schedule"), kept by tools/guess_pool.py ---------- */
+if (page === "guess.html") (async () => {
+  const MAX = 6, PIX = [7, 12, 20, 34, 60, 110], el = $id("gm");
+  const pool = await fetch("data/guess/pool.json?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!pool || !pool.schedule || !pool.schedule.length) { el.innerHTML = empty("The game starts very soon: come back tomorrow!"); return; }
+  const dayMs = 864e5, start = Date.parse(pool.start + "T00:00:00Z"), dayN = Math.floor((Date.now() - start) / dayMs);
+  if (dayN < 0 || dayN >= pool.schedule.length) { el.innerHTML = empty("No map today. Come back tomorrow!"); return; }
+  const ansId = String(pool.schedule[dayN]), ans = pool.maps[ansId] || ["", "", "", ""], no = dayN + 1;
+  const norm = s => String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\(.*?\)|\[.*?\]/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+  const all = Object.entries(pool.maps).map(([id, m]) => ({id, artist: m[0], title: m[1], label: `${m[0]} - ${m[1]}`, n: norm(`${m[0]} ${m[1]}`), nt: norm(m[1])}));
+  const KEY = "guess:" + pool.start + ":" + no;
+  let st = {guesses: [], done: false, win: false};
+  try { st = JSON.parse(localStorage.getItem(KEY)) || st; } catch (e) {}
+  let stats = {played: 0, wins: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0, 0], last: 0};
+  try { stats = {...stats, ...JSON.parse(localStorage.getItem("guess:stats") || "{}")}; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); localStorage.setItem("guess:stats", JSON.stringify(stats)); } catch (e) {} };
+  const cover = `https://assets.ppy.sh/beatmaps/${ansId}/covers/cover.jpg`;
+  el.innerHTML = `<div class="gm-top"><span class="gm-no">Guess the map #${no}</span><span class="gm-tries" id="gm-tries"></span></div>
+    <div class="gm-art"><canvas id="gm-cv" width="900" height="250" aria-label="Pixelated cover of today's map"></canvas><img id="gm-full" alt="" hidden></div>
+    <div class="gm-hints" id="gm-hints"></div>
+    <form class="gm-form" id="gm-form" autocomplete="off"><div class="gm-box"><input id="gm-in" type="text" placeholder="Type the song or artist…" aria-label="Your guess" aria-autocomplete="list" aria-controls="gm-sug" autocapitalize="off" spellcheck="false"><ul class="gm-sug" id="gm-sug" role="listbox" hidden></ul></div>
+    <button class="btn" type="submit">Guess</button><button class="btn ghost" type="button" id="gm-skip">Skip</button></form>
+    <ol class="gm-list" id="gm-list"></ol><div class="gm-end" id="gm-end" hidden></div>`;
+  const cv = $id("gm-cv"), ctx = cv.getContext("2d"), img = new Image();
+  img.referrerPolicy = "no-referrer";
+  img.onerror = () => { cv.hidden = true; $id("gm-hints").insertAdjacentHTML("afterbegin", '<p class="gm-hint">The cover could not load: try with the hints!</p>'); };
+  const draw = () => {
+    if (!img.complete || !img.naturalWidth) return;
+    if (st.done) { cv.hidden = true; const f = $id("gm-full"); f.src = cover; f.hidden = false; return; }
+    const w = PIX[Math.min(st.guesses.length, MAX - 1)], h = Math.max(2, Math.round(w * 250 / 900)), t = document.createElement("canvas");
+    t.width = w; t.height = h; t.getContext("2d").drawImage(img, 0, 0, w, h);
+    ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, 900, 250); ctx.drawImage(t, 0, 0, 900, 250);
+  };
+  img.onload = draw; img.src = cover;
+  const hints = () => {
+    const n = st.guesses.length, H = [];
+    if (n >= 2 || st.done) H.push(["Ranked", ans[3] || "?"]);
+    if (n >= 3 || st.done) H.push(["Mapped by", ans[2]]);
+    if (n >= 4 || st.done) H.push(["Artist", st.done || n >= 5 ? ans[0] : ans[0].split(" ").map(w => w.charAt(0) + "•".repeat(Math.max(0, w.length - 1))).join(" ")]);
+    $id("gm-hints").innerHTML = H.map(([k, v]) => `<span class="gm-hint"><small>${k}</small>${esc(v)}</span>`).join("") || '<span class="gm-hint gm-dim">Hints appear after your 2nd guess</span>';
+  };
+  const render = () => {
+    $id("gm-tries").textContent = st.done ? "" : `${MAX - st.guesses.length} ${MAX - st.guesses.length > 1 ? "tries" : "try"} left`;
+    $id("gm-list").innerHTML = st.guesses.map(g => `<li class="${g.ok ? "ok" : g.skip ? "skip" : "ko"}">${g.ok ? "✓" : g.skip ? "–" : "✗"} ${esc(g.skip ? "Skipped" : g.label)}</li>`).join("");
+    hints(); draw();
+    $id("gm-form").hidden = st.done;
+    if (st.done) {
+      const sq = st.guesses.map(g => g.ok ? "🟩" : g.skip ? "⬛" : "🟥").join("") + "⬜".repeat(MAX - st.guesses.length);
+      const share = `Osu_News Guess the map #${no} ${st.win ? st.guesses.length : "X"}/${MAX}\n${sq}\nosu-news.com/guess`;
+      const nextIn = () => { const ms = start + (dayN + 1) * dayMs - Date.now(), s = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+      const e = $id("gm-end"); e.hidden = false;
+      e.innerHTML = `<h2>${st.win ? ["Incredible!", "Amazing!", "Great!", "Nice!", "Good job!", "Phew!"][st.guesses.length - 1] : "Not this time!"}</h2>
+        <p class="gm-ans"><a href="https://osu.ppy.sh/beatmapsets/${ansId}" target="_blank" rel="noopener"><strong>${esc(ans[0])} - ${esc(ans[1])}</strong></a><br><small>mapped by ${esc(ans[2])} · ranked ${esc(ans[3])}</small></p>
+        <p class="gm-sq">${sq}</p>
+        <div class="cta"><button type="button" class="btn" id="gm-share">Share my result</button><a class="btn ghost" href="https://osu.ppy.sh/beatmapsets/${ansId}" target="_blank" rel="noopener">Open the map</a></div>
+        <div class="gm-stats"><div><b>${stats.played}</b><small>Played</small></div><div><b>${stats.played ? Math.round(stats.wins / stats.played * 100) : 0}%</b><small>Won</small></div><div><b>${stats.streak}</b><small>Streak</small></div><div><b>${stats.best}</b><small>Best streak</small></div></div>
+        <div class="gm-dist">${stats.dist.map((v, i) => `<div><span>${i + 1}</span><i style="width:${Math.max(6, v / Math.max(1, ...stats.dist) * 100)}%"${st.win && st.guesses.length === i + 1 ? ' class="me"' : ""}>${v}</i></div>`).join("")}</div>
+        <p class="gm-next">Next map in <b class="mono" id="gm-next">${nextIn()}</b></p>`;
+      setInterval(() => { const n = $id("gm-next"); if (n) n.textContent = nextIn(); }, 1000);
+      $id("gm-share").onclick = () => {
+        const b = $id("gm-share");
+        if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({text: share}).catch(() => {});
+        else (navigator.clipboard ? navigator.clipboard.writeText(share) : Promise.reject()).then(() => { b.textContent = "Copied! Paste it on Discord"; }, () => prompt("Copy your result:", share));
+      };
+    }
+  };
+  const finish = win => {
+    st.done = true; st.win = win;
+    if (stats.last !== no) {
+      stats.played++; if (win) { stats.wins++; stats.dist[st.guesses.length - 1]++; stats.streak = stats.last === no - 1 || stats.played === 1 ? stats.streak + 1 : 1; stats.best = Math.max(stats.best, stats.streak); } else stats.streak = 0;
+      stats.last = no;
+    }
+  };
+  const guess = (g) => {
+    if (st.done) return;
+    st.guesses.push(g);
+    if (g.ok) finish(true); else if (st.guesses.length >= MAX) finish(false);
+    save(); render();
+  };
+  // suggestions
+  const inp = $id("gm-in"), sug = $id("gm-sug");
+  let list = [], sel = -1;
+  const showSug = () => {
+    const q = norm(inp.value);
+    list = q.length < 2 ? [] : all.filter(m => m.n.includes(q)).sort((a, b) => (b.nt.startsWith(q) - a.nt.startsWith(q)) || a.label.length - b.label.length).slice(0, 8);
+    sel = -1; sug.hidden = !list.length;
+    sug.innerHTML = list.map((m, i) => `<li role="option" data-i="${i}">${esc(m.label)}</li>`).join("");
+  };
+  const pick = i => { const m = list[i]; if (!m) return; inp.value = m.label; sug.hidden = true; inp.dataset.id = m.id; };
+  inp.oninput = () => { delete inp.dataset.id; showSug(); };
+  inp.onkeydown = e => {
+    if (sug.hidden) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length; [...sug.children].forEach((li, i) => li.setAttribute("aria-selected", i === sel)); }
+    else if (e.key === "Enter" && sel >= 0) { e.preventDefault(); pick(sel); }
+    else if (e.key === "Escape") sug.hidden = true;
+  };
+  sug.onmousedown = e => { const li = e.target.closest("li"); if (li) { e.preventDefault(); pick(+li.dataset.i); } };
+  inp.onblur = () => setTimeout(() => { sug.hidden = true; }, 150);
+  $id("gm-form").onsubmit = e => {
+    e.preventDefault();
+    const v = inp.value.trim(); if (!v) return;
+    let m = inp.dataset.id ? all.find(x => x.id === inp.dataset.id) : null;
+    if (!m) { const q = norm(v); m = all.find(x => x.nt === q || x.n === q || norm(x.label) === q); }
+    if (!m) { inp.classList.add("gm-bad"); setTimeout(() => inp.classList.remove("gm-bad"), 600); list = []; showSug(); return; }
+    if (st.guesses.some(g => g.id === m.id)) { inp.value = ""; return; }
+    const ok = m.id === ansId || norm(m.title) === norm(ans[1]) && norm(m.artist) === norm(ans[0]);
+    guess({id: m.id, label: m.label, ok}); inp.value = ""; delete inp.dataset.id; sug.hidden = true;
+  };
+  $id("gm-skip").onclick = () => guess({skip: true, ok: false});
+  render();
+})();
+
+/* ---------- Project Loved page (loved.html): the current round (data/loved/current.json) and past rounds (data/loved/history.json),
+   both kept by tools/project_loved.py ---------- */
+if (page === "loved.html") (async () => {
+  const get = u => fetch(u + "?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  const [cur, hist] = await Promise.all([get("data/loved/current.json"), get("data/loved/history.json")]);
+  const box = $id("lv-round");
+  if (!cur || !cur.modes) { box.innerHTML = empty("No Project Loved round yet."); return; }
+  const ends = Date.parse(cur.ends), open = ends > Date.now();
+  const left = () => { const s = Math.max(0, Math.floor((ends - Date.now()) / 1000)), d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60; return d ? `${d} day${d > 1 ? "s" : ""} ${h} h` : `${h} h ${m} min`; };
+  $id("lv-title").textContent = cur.title;
+  $id("lv-status").innerHTML = open
+    ? `<span class="lv-live">Voting open</span> closes in <b id="lv-left">${left()}</b> · around ${new Date(ends).toLocaleString([], {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"})} your time`
+    : `<span class="lv-closed">Voting closed</span> on ${fmt(cur.ends)}. The maps that passed join the Loved category soon after.`;
+  if (open) setInterval(() => { const x = $id("lv-left"); if (x) x.textContent = left(); }, 30000);
+  $id("lv-news").href = cur.url;
+  const total = cur.modes.reduce((n, m) => n + m.maps.length, 0);
+  $id("lv-count").textContent = `${total} maps nominated in ${cur.modes.length} modes`;
+  const tabs = $id("lv-tabs");
+  tabs.innerHTML = cur.modes.map((m, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${i === 0}">${esc(m.mode)} <small>${m.maps.length}</small></button>`).join("");
+  const show = i => {
+    const m = cur.modes[i];
+    [...tabs.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+    box.innerHTML = `<p class="xp-note">Picked by ${esc(m.captains || "the captains")}.${m.pack && okUrl(m.pack) ? ` <a href="${esc(m.pack)}" target="_blank" rel="noopener">Download all ${esc(m.mode)} picks (pack)</a>` : ""}</p>
+      <div class="lv-grid">${m.maps.map(x => `<article class="lv-card">
+        <a class="lv-img" href="https://osu.ppy.sh/beatmapsets/${+x.set}" target="_blank" rel="noopener"><img src="${esc(okUrl(x.image) && x.image ? x.image : `https://assets.ppy.sh/beatmaps/${+x.set}/covers/cover.jpg`)}" alt="" loading="lazy" decoding="async" onerror="this.src='https://assets.ppy.sh/beatmaps/${+x.set}/covers/cover.jpg'"></a>
+        <div class="lv-body"><h3><a href="https://osu.ppy.sh/beatmapsets/${+x.set}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>
+        <p class="lv-by">by ${esc(x.mappers)}</p><p class="lv-info mono">${esc(x.info)}</p>
+        ${x.note ? `<p class="lv-note">${esc(x.note)}</p>` : ""}
+        ${x.desc ? `<p class="lv-desc">${esc(x.desc)}${x.by ? ` <small>— ${esc(x.by)}</small>` : ""}</p>` : ""}
+        <div class="lv-act">${x.poll && okUrl(x.poll) && open ? `<a class="btn small" href="${esc(x.poll)}" target="_blank" rel="noopener">Vote</a>` : x.poll && okUrl(x.poll) ? `<a class="btn ghost small" href="${esc(x.poll)}" target="_blank" rel="noopener">See the poll</a>` : ""}<a class="btn ghost small" href="https://osu.ppy.sh/beatmapsets/${+x.set}" target="_blank" rel="noopener">Map page</a></div></div></article>`).join("")}</div>`;
+  };
+  tabs.onclick = e => { const b = e.target.closest("[data-i]"); if (b) show(+b.dataset.i); };
+  show(0);
+  const past = ((hist && hist.rounds) || []).filter(r => r.url !== cur.url);
+  $id("lv-past").innerHTML = past.length ? past.slice(0, 24).map(r => `<a class="lv-past" href="${esc(r.url)}" target="_blank" rel="noopener"><b>${esc(r.title.replace(/^Project Loved:\s*/, ""))}</b><small>${fmt(r.published)}${r.count ? ` · ${r.count} maps` : ""}</small></a>`).join("") : empty("Past rounds will appear here.");
+})();
+
+/* ---------- Mapping hub (mapping.html): maps ranked this week (data/mapping/week.json, tools/mapping_week.py),
+   Map of the Week archive (data/maps), mappers featured in our episodes (data/mapping/featured.json, edit by hand),
+   mapping contests (events with a "Mapping" category) and the current Project Loved round ---------- */
+if (page === "mapping.html") (async () => {
+  const get = u => fetch(u + "?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+  const released = d => Date.now() >= Date.parse(`${d}T${String(CONFIG.releaseHourGMT).padStart(2, "0")}:00:00Z`);
+  const [week, feat, loved, mapNames, events] = await Promise.all([get("data/mapping/week.json"), get("data/mapping/featured.json"), get("data/loved/current.json"), get("data/maps/index.json"), loadEvents().catch(() => [])]);
+  const MODE = {osu: "osu!", taiko: "osu!taiko", fruits: "osu!catch", mania: "osu!mania"};
+  const len = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const cover = id => `https://assets.ppy.sh/beatmaps/${+id}/covers/cover.jpg`;
+  // ranked this week
+  const maps = (week && week.maps) || [];
+  let mode = "", sort = "new";
+  const draw = () => {
+    let L = maps.filter(m => !mode || (m.modes || []).includes(mode));
+    if (sort === "fav") L = [...L].sort((a, b) => b.favourites - a.favourites); else if (sort === "plays") L = [...L].sort((a, b) => b.plays - a.plays);
+    $id("mh-week").innerHTML = L.length ? L.map(m => `<a class="mh-card" href="https://osu.ppy.sh/beatmapsets/${+m.id}" target="_blank" rel="noopener">
+      <span class="mh-img"><img src="${cover(m.id)}" alt="" loading="lazy" decoding="async"><span class="mh-st">${m.stars[0] === m.stars[1] ? m.stars[1].toFixed(2) : `${m.stars[0].toFixed(1)}–${m.stars[1].toFixed(1)}`}★</span>${m.status && m.status !== "ranked" ? `<span class="mh-status">${esc(m.status)}</span>` : ""}</span>
+      <span class="mh-b"><strong>${esc(m.title)}</strong><span class="mh-a">${esc(m.artist)}</span><span class="mh-m">mapped by <b>${esc(m.creator)}</b></span>
+      <span class="mh-meta">${(m.modes || []).map(x => `<span>${MODE[x] || esc(x)}</span>`).join("")}<span>${m.diffs} diff${m.diffs > 1 ? "s" : ""}</span><span>${m.bpm} BPM</span><span>${len(m.length)}</span>${m.fa ? "<span>FA</span>" : ""}${m.storyboard ? "<span>Storyboard</span>" : ""}</span>
+      <span class="mh-n"><span>♥ ${num(m.favourites)}</span><span>▶ ${num(m.plays)}</span><span>${fmt(m.ranked)}</span></span></span></a>`).join("") : empty("No map in this mode this week.");
+    $id("mh-count").textContent = `${L.length} map${L.length > 1 ? "s" : ""}` + (week && week.updated ? ` · updated ${fmt(week.updated)}` : "");
+  };
+  const modes = [...new Set(maps.flatMap(m => m.modes || []))].sort((a, b) => Object.keys(MODE).indexOf(a) - Object.keys(MODE).indexOf(b));
+  $id("mh-modes").innerHTML = [["", "All modes"], ...modes.map(m => [m, MODE[m] || m])].map(([k, l]) => `<button type="button" class="chip" data-m="${k}" aria-pressed="${k === ""}">${esc(l)}</button>`).join("");
+  $id("mh-modes").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; mode = b.dataset.m; [...$id("mh-modes").children].forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); };
+  $id("mh-sort").onchange = e => { sort = e.target.value; draw(); };
+  draw();
+  // featured in our episodes
+  const F = (feat || []).filter(f => f && f.date && released(f.date)).sort((a, b) => b.date.localeCompare(a.date));
+  $id("mh-feat").innerHTML = F.length ? F.map(f => `<a class="mh-f" href="https://osu.ppy.sh/beatmapsets/${+f.set}" target="_blank" rel="noopener"><img src="${cover(f.set)}" alt="" loading="lazy"><span><small>${esc(f.episode)}</small><strong>${esc(f.who)}</strong><em>${esc(f.what)}</em><span>${esc(f.why || "")}</span></span></a>`).join("") : empty("Coming with the next episode.");
+  // map of the week archive (only once released)
+  const mw = ((await Promise.all((mapNames || []).map(n => get(`data/maps/${n}`)))) || []).filter(m => m && m.date && m.title && released(m.date)).sort((a, b) => b.date.localeCompare(a.date));
+  $id("mh-motw").innerHTML = mw.length ? mw.map(m => `<a class="mh-w" href="${esc(okUrl(m.link) ? m.link : "maps")}" target="_blank" rel="noopener"><small>${fmt(m.date)}</small><strong>${esc(m.artist)} - ${esc(m.title)}</strong><span>${esc(m.mapper || "")}${m.difficulty ? ` · [${esc(m.difficulty)}]` : ""}${m.stars ? ` · ${m.stars}★` : ""}</span></a>`).join("") : empty("The first Map of the Week is on its way.");
+  // contests + loved
+  const C = events.filter(e => evCats(e).some(c => /mapping|beatmapping|bwc|contest/i.test(c)) || /beatmapping|mapping/i.test(e.title || "")).slice(-4).reverse();
+  $id("mh-contests").innerHTML = `<a class="mh-w" href="article?id=obwc-2026-results"><small>16 December 2026</small><strong>China win the o!bwc 2026</strong><span>Results, podium and the winning maps</span></a>` + C.map(e => `<a class="mh-w" href="event?id=${encodeURIComponent(e._id)}"><small>${esc(evRange(e))}</small><strong>${esc(e.title)}</strong><span>${esc(evStatus(e))}</span></a>`).join("");
+  if (loved && loved.modes) {
+    const n = loved.modes.reduce((s, m) => s + m.maps.length, 0), open = Date.parse(loved.ends) > Date.now();
+    $id("mh-loved").innerHTML = `<a class="mh-loved" href="loved"><strong>${esc(loved.title)}</strong><span>${n} maps nominated · ${open ? `voting closes ${fmt(loved.ends)}` : "voting closed"}</span><span class="btn small">See the maps</span></a>`;
+  }
+})();
