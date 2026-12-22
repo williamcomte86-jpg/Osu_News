@@ -1730,3 +1730,15 @@ header .theme .i{width:18px;height:18px;color:currentColor;vertical-align:middle
 .ab-commit li{padding-left:1.7rem}
 @media (max-width:1000px){.ab-values{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.ab-cards,.ab-values{grid-template-columns:1fr}}
+/* Horizontal rows: no scrollbar, side arrows */
+.ep-shorts{scrollbar-width:none;padding-bottom:0}.ep-shorts::-webkit-scrollbar{display:none}
+.sc-wrap{position:relative}
+.sc-wrap>.ep-shorts{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 2.5rem,#000 calc(100% - 2.5rem),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 2.5rem,#000 calc(100% - 2.5rem),transparent 100%)}
+.sc-wrap.at-start>.ep-shorts{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 2.5rem),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 2.5rem),transparent 100%)}
+.sc-wrap.at-end>.ep-shorts{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 2.5rem);mask-image:linear-gradient(90deg,transparent 0,#000 2.5rem)}
+.sc-wrap.at-start.at-end>.ep-shorts{-webkit-mask-image:none;mask-image:none}
+.sc-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text,inherit);font-size:1.7rem;line-height:1;display:grid;place-items:center;padding:0 0 .2rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;transition:opacity .2s,background .2s}
+.sc-arrow.prev{left:-.6rem}.sc-arrow.next{right:-.6rem}
+.sc-arrow[hidden]{display:none}
+.sc-wrap:hover .sc-arrow,.sc-arrow:focus-visible{opacity:1}.sc-arrow:hover{background:var(--surface-2)}
+@media (hover:none){.sc-arrow{display:none}}

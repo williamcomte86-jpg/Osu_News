@@ -1484,6 +1484,7 @@ if (epFeat) {
     if (shorts.length) {
       document.getElementById("ep-shorts-wrap").hidden = false;
       document.getElementById("ep-shorts").innerHTML = shorts.slice(0, 12).map(s => `<a class="hm-short" href="https://www.youtube.com/shorts/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">${ytImg(s.id, true)}<span>${esc(cleanTitle(s.title))}</span><small>${fmt(s.published)} · ${views(s.views)}</small></a>`).join("");
+      scrollArrows(document.getElementById("ep-shorts"));
     }
   });
 }
@@ -1650,6 +1651,21 @@ function calItems(events, loved, extra) {
 }
 const calOn = (it, d) => it.end ? d >= it.date && d <= it.end : d === it.date;
 const calLocalTime = it => it.time ? new Date(`${it.date}T${it.time}:00Z`).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) : "";
+
+// Horizontal row: hidden scrollbar, round arrows on the sides (hidden at each end).
+function scrollArrows(row) {
+  if (!row || row.parentNode.classList.contains("sc-wrap")) return;
+  const wrap = document.createElement("div"); wrap.className = "sc-wrap";
+  row.parentNode.insertBefore(wrap, row); wrap.appendChild(row);
+  const mk = (dir, label) => { const b = document.createElement("button"); b.type = "button"; b.className = "sc-arrow " + dir; b.setAttribute("aria-label", label); b.innerHTML = dir === "prev" ? "&#8249;" : "&#8250;"; wrap.appendChild(b); return b; };
+  const prev = mk("prev", "Scroll left"), next = mk("next", "Scroll right");
+  const step = () => Math.max(200, row.clientWidth * 0.8);
+  prev.onclick = () => row.scrollBy({left: -step(), behavior: "smooth"});
+  next.onclick = () => row.scrollBy({left: step(), behavior: "smooth"});
+  const upd = () => { const max = row.scrollWidth - row.clientWidth - 2; prev.hidden = row.scrollLeft <= 2; next.hidden = row.scrollLeft >= max; wrap.classList.toggle("at-start", prev.hidden); wrap.classList.toggle("at-end", next.hidden); };
+  row.addEventListener("scroll", upd, {passive: true}); addEventListener("resize", upd); upd();
+}
+
 if (page === "calendar.html") (async () => {
   const get = u => fetch(u + "?v=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
   const [events, loved, extra] = await Promise.all([loadEvents().catch(() => []), get("data/loved/current.json"), get("data/calendar-extra.json")]);
