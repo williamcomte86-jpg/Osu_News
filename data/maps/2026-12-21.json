@@ -13,5 +13,6 @@
   "background": "assets/images/maps/2026-12-21-fuck-my-computer.jpg",
   "focus": "center",
   "teaser": "assets/images/maps/t/173b16434331",
-  "teaserLevels": 8
+  "teaserLevels": 8,
+  "announced": true
 }
