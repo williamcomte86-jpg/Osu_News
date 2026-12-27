@@ -194,6 +194,11 @@ function md(src) {
 }
 
 /* ---------- "New" badge: items not seen since the visitor's last visit (kept for the whole visit) ---------- */
+/* items the visitor has read during this visit: an opened article, or every news once the News page is opened */
+const readIds = type => { try { return JSON.parse(sessionStorage.getItem("read-" + type) || "[]"); } catch (e) { return []; } };
+function markRead(type, ids) {
+  try { sessionStorage.setItem("read-" + type, JSON.stringify([...new Set([...readIds(type), ...ids])])); } catch (e) {}
+}
 const NEW_BADGE = '<span class="new-badge">New</span>';
 function markNew(type, list, key) {
   try {
@@ -202,7 +207,8 @@ function markNew(type, list, key) {
     const seen = JSON.parse(localStorage.getItem("seen-" + type) || "null");
     if (!fresh) { fresh = seen ? ids.filter(i => !seen.includes(i)) : []; sessionStorage.setItem("fresh-" + type, JSON.stringify(fresh)); }
     localStorage.setItem("seen-" + type, JSON.stringify([...new Set([...ids, ...(seen || [])])].slice(0, 400)));
-    list.forEach(x => { x._new = fresh.includes(x[key]); });
+    const read = type === "news" && page === "news.html" ? [] : readIds(type); // on the News page, keep the "New" badges for this visit
+    list.forEach(x => { x._new = fresh.includes(x[key]) && !read.includes(x[key]); });
   } catch (e) {}
   return list;
 }
@@ -1188,7 +1194,10 @@ if (CONFIG.onesignalAppId && page !== "admin.html" && location.protocol === "htt
 /* ---------- Tab bar / menu: dot on News and Articles when there is something new ---------- */
 if (page !== "admin.html") Promise.all([loadNews().catch(() => []), loadArticles().catch(() => [])]).then(([n, a]) => {
   const dot = (href, count) => { if (!count) return; document.querySelectorAll(`header nav a[href="${href}"], .tabbar a[href="${href}"], .sheet a[href="${href}"]`).forEach(l => { if (!l.querySelector(".new-dot")) l.insertAdjacentHTML("beforeend", `<span class="new-dot" title="${count} new">${count}</span>`); }); };
-  dot("news", n.filter(x => x._new).length); dot("articles", a.filter(x => x._new).length);
+  if (page === "news.html") markRead("news", n.map(x => x._id)); // the News page shows every news in full
+  if (/\/article(\.html)?$/.test(location.pathname)) { /* the article page (its data-page is articles.html) */ const id = new URLSearchParams(location.search).get("id"); if (id) markRead("articles", [id]); }
+  const left = (type, list, key) => { const r = readIds(type); return list.filter(x => x._new && !r.includes(x[key])).length; };
+  dot("news", left("news", n, "_id")); dot("articles", left("articles", a, "id"));
 });
 
 /* ---------- Rankings page ----------
