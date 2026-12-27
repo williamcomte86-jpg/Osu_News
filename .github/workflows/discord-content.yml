@@ -3,6 +3,14 @@ on:
   push:
     branches: [main]
     paths: ['data/news/*.json', 'data/articles/*.md', 'data/announcements/*.json']
+  workflow_dispatch:   # to send again something that was missed
+    inputs:
+      before:
+        description: 'Commit BEFORE the missed post (e.g. 9e6f251~1)'
+        required: true
+      after:
+        description: 'Commit that added the post (e.g. 9e6f251)'
+        required: true
 permissions:
   contents: read
 jobs:
@@ -14,8 +22,8 @@ jobs:
           fetch-depth: 0
       - name: Post new content to Discord
         env:
-          BEFORE: ${{ github.event.before }}
-          AFTER: ${{ github.sha }}
+          BEFORE: ${{ inputs.before || github.event.before }}
+          AFTER: ${{ inputs.after || github.sha }}
           WH_NEWS: ${{ secrets.DISCORD_WEBHOOK_NEWS }}
           WH_ARTICLES: ${{ secrets.DISCORD_WEBHOOK_ARTICLES }}
           WH_ANN: ${{ secrets.DISCORD_WEBHOOK_ANNOUNCEMENTS }}

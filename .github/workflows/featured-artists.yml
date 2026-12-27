@@ -20,14 +20,17 @@ jobs:
       - name: Read the osu! Featured Artist listing
         run: python3 .github/scripts/featured_artists.py
       - name: Save
+        id: save
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          echo "before=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A data/artists data/news
           git diff --cached --quiet && exit 0
           git commit -m "Featured Artists update"
+          echo "after=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           ok=0
           for i in 1 2 3; do
             if git pull --rebase origin main && git push origin HEAD:main; then ok=1; break; fi
@@ -35,3 +38,13 @@ jobs:
           done
           if [ $ok = 0 ]; then echo "::error::Could not save to the repository."; exit 1; fi
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages rebuild request failed (the site will update on the next push)"
+      # a commit made by this workflow does not start the Discord workflow: post the new news from here
+      - name: Announce on Discord
+        if: steps.save.outputs.after != ''
+        env:
+          BEFORE: ${{ steps.save.outputs.before }}
+          AFTER: ${{ steps.save.outputs.after }}
+          WH_NEWS: ${{ secrets.DISCORD_WEBHOOK_NEWS }}
+          WH_ARTICLES: ${{ secrets.DISCORD_WEBHOOK_ARTICLES }}
+          WH_ANN: ${{ secrets.DISCORD_WEBHOOK_ANNOUNCEMENTS }}
+        run: python3 .github/scripts/notify.py
