@@ -7,7 +7,17 @@
 <language>en</language>
 <atom:link href="https://osu-news.com/feed.xml" rel="self" type="application/rss+xml"/>
 <image><url>https://osu-news.com/assets/images/og-image.png</url><title>Osu_News</title><link>https://osu-news.com/</link></image>
-<lastBuildDate>Sun, 27 Dec 2026 12:00:00 +0000</lastBuildDate>
+<lastBuildDate>Fri, 01 Jan 2027 12:00:00 +0000</lastBuildDate>
+<item>
+<title>What's coming in osu! in 2027</title><link>https://osu-news.com/article?id=whats-coming-in-osu-2027</link><guid isPermaLink="false">article-whats-coming-in-osu-2027</guid>
+<pubDate>Fri, 01 Jan 2027 12:00:00 +0000</pubDate><category>Article</category><description>Happy new year! Three World Cup-style tournaments are already running or about to start: the osu!mania 7K World Cup, the 4 Digit osu!mania World Cup and the 5 Digit European Cup. Here are all the dates for the start of 2027.</description>
+<enclosure url="https://osu.ppy.sh/wiki/images/Tournaments/4DM/2027/img/banner.jpg" length="0" type="image/jpeg"/><media:content url="https://osu.ppy.sh/wiki/images/Tournaments/4DM/2027/img/banner.jpg" medium="image" type="image/jpeg"/><media:thumbnail url="https://osu.ppy.sh/wiki/images/Tournaments/4DM/2027/img/banner.jpg"/>
+</item>
+<item>
+<title>New Featured Artist on osu!: Parannoul</title><link>https://osu-news.com/artists#a593</link><guid isPermaLink="false">news-2026-12-30-new-featured-artist-593</guid>
+<pubDate>Wed, 30 Dec 2026 12:00:00 +0000</pubDate><category>News</category><description>Parannoul has joined the osu! Featured Artist library with 7 licensed tracks (Shoegaze). Every song is free to map and to use in your videos. Listen and find your next map on our Featured Artists page.</description>
+<enclosure url="https://assets.ppy.sh/artists/593/header.jpg" length="0" type="image/jpeg"/><media:content url="https://assets.ppy.sh/artists/593/header.jpg" medium="image" type="image/jpeg"/><media:thumbnail url="https://assets.ppy.sh/artists/593/header.jpg"/>
+</item>
 <item>
 <title>Thank you for our first month</title><link>https://osu-news.com/article?id=thank-you-first-month</link><guid isPermaLink="false">article-thank-you-first-month</guid>
 <pubDate>Sun, 27 Dec 2026 12:00:00 +0000</pubDate><category>Article</category><description>osu-news.com opened one month ago. 3 episodes, 10 Shorts, more than 8,700 views and a small community that keeps growing: thank you to everyone who watched, shared, voted and sent us maps.</description>
